@@ -19,7 +19,7 @@ import { NuevoViajePage } from "./features/transporte/viajes/NuevoViajePage";
 import { InstallAppPage } from "./features/pwa/InstallAppPage";
 import { OfflineGate } from "./features/pwa/OfflineGate";
 import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
-import { SiloPage, TurneroShell } from "./features/turnero";
+import { GranoPage, SiloPage, TurneroShell } from "./features/turnero";
 import { OcrPage } from "./features/documentos/OcrPage";
 
 function App() {
@@ -64,6 +64,7 @@ function App() {
                                             <Route path="silo" element={<TurneroShell />}>
                                                 <Route index element={<SiloPage />} />
                                             </Route>
+                                            <Route path="silo/grano" element={<GranoPage />} />
                                         </Route>
                                         <Route path="instalar" element={<InstallAppPage />} />
                                     </Route>

@@ -18,7 +18,7 @@ const NAV_TRANSPORTE = [
 const NAV_POR_ROL: Record<UserRole, { value: string; label: string; icon: string }[]> = {
     transporte: NAV_TRANSPORTE,
     admin: NAV_TRANSPORTE,
-    silo: [{ value: "silo", label: "Turnos", icon: "building-2" }],
+    silo: [{ value: "silo", label: "Turnos", icon: "calendar" }, { value: "silo/grano", label: "Grano", icon: "building-2" }],
     camionero: []
 };
 

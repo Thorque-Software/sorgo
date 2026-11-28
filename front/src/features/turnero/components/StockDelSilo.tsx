@@ -30,6 +30,22 @@ const COLUMNAS: TableColumn<CamionEntrante>[] = [
     { header: "Turno", cell: (c) => c.turno ?? "—", muted: true }
 ];
 
+// Cada silo en su panel: los dos se leen como piezas hermanas, no como un gráfico suelto.
+const PANEL = {
+    margin: 0,
+    display: "flex",
+    flexDirection: "column" as const,
+    alignItems: "center",
+    gap: "var(--space-3)",
+    textAlign: "center" as const,
+    padding: "var(--space-4)",
+    border: "1px solid var(--border-subtle)",
+    borderRadius: "var(--radius-md)",
+    background: "var(--asfalto-50)"
+};
+
+const TITULO_PANEL = { margin: 0, alignSelf: "flex-start", font: "var(--weight-bold) var(--text-lg) var(--font-display)" };
+
 function Leyenda() {
     const muestra = { width: 14, height: 14, borderRadius: 3, display: "inline-block" };
     return (
@@ -56,14 +72,17 @@ function Silos({ stock }: { stock: Stock }) {
 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "var(--space-4)", alignItems: "start" }}>
-                <figure style={{ margin: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--space-2)", textAlign: "center" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "var(--space-4)", alignItems: "start" }}>
+                <figure style={PANEL}>
+                    <h3 style={TITULO_PANEL}>Lo que va a entrar</h3>
                     <SiloVisual
                         titulo="Carga que va a entrar"
+                        conEscala={false}
                         bloques={conCarga.map((c) => ({
                             clave: c.parada,
                             fraccion: (c.kg ?? 0) / escala,
                             titulo: `${c.patente} · ${c.chofer} · ${formatKg(c.kg ?? 0)}`,
+                            etiqueta: `${c.patente} · ${formatToneladas(c.kg ?? 0)}`,
                             proyectado: true
                         }))}
                     />
@@ -75,9 +94,11 @@ function Silos({ stock }: { stock: Stock }) {
                     </figcaption>
                 </figure>
 
-                <figure style={{ margin: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--space-2)", textAlign: "center" }}>
+                <figure style={PANEL}>
+                    <h3 style={TITULO_PANEL}>Stock actual</h3>
                     <SiloVisual
                         titulo="Stock actual"
+                        nivel={stock.stockKg / stock.capacidadKg}
                         bloques={[
                             { clave: "stock", fraccion: stock.stockKg / stock.capacidadKg, titulo: `Stock: ${formatToneladas(stock.stockKg)}` },
                             {
@@ -117,7 +138,7 @@ export function StockDelSilo() {
 
     return (
         <>
-            <Card title="Grano en el silo" subtitle="Cuando un camión termina de descargar, su carga pasa al stock">
+            <Card title={estado.dato.nombre} subtitle="Cuando un camión termina de descargar, su carga pasa al stock">
                 <Silos stock={estado.dato} />
             </Card>
             <Card title="Camiones que traen grano" subtitle="Viajes en curso con parada en este silo" padded={false}>
