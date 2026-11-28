@@ -1,5 +1,6 @@
-import { pgTable, integer, varchar, timestamp, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, integer, varchar, primaryKey } from "drizzle-orm/pg-core";
 import { usersTable } from "../user/user.schema";
+import { instante } from "../../db/columns";
 
 export const vehiculosTable = pgTable(
     "vehiculos",
@@ -8,7 +9,7 @@ export const vehiculosTable = pgTable(
         user: integer("user").notNull().references(() => usersTable.id),
         patenteTractor: varchar("patente_tractor", { length: 7 }).notNull(),
         patenteAcoplado: varchar("patente_acoplado", { length: 7 }).notNull(),
-        deletedAt: timestamp("deleted_at")
+        deletedAt: instante("deleted_at")
     },
     (table) => [primaryKey({ columns: [table.id, table.user] })]
 );

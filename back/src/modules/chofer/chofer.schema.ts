@@ -1,5 +1,6 @@
-import { pgTable, integer, varchar, timestamp, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, integer, varchar, primaryKey } from "drizzle-orm/pg-core";
 import { usersTable } from "../user/user.schema";
+import { instante } from "../../db/columns";
 
 // `user` es la cuenta del transporte dueño del chofer (PK compuesta, ver
 // ARCHITECTURE.md); `cuenta` es el login propio del camionero, que sube
@@ -14,7 +15,7 @@ export const choferesTable = pgTable(
         apellido: varchar("apellido", { length: 60 }).notNull(),
         dni: varchar("dni", { length: 8 }).notNull(),
         cuit: varchar("cuit", { length: 11 }).notNull(),
-        deletedAt: timestamp("deleted_at")
+        deletedAt: instante("deleted_at")
     },
     (table) => [primaryKey({ columns: [table.id, table.user] })]
 );

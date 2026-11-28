@@ -1,5 +1,6 @@
-import { pgTable, pgEnum, integer, varchar, text, date, timestamp, check } from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, integer, varchar, text, date, check } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { instante } from "../../db/columns";
 import { choferesTable } from "../chofer/chofer.schema";
 import { vehiculosTable } from "../vehiculo/vehiculo.schema";
 import { viajesTable } from "../viaje/viaje.schema";
@@ -40,7 +41,7 @@ export const documentosTable = pgTable(
         chofer: integer("chofer").references(() => choferesTable.id),
         vehiculo: integer("vehiculo").references(() => vehiculosTable.id),
         viaje: integer("viaje").references(() => viajesTable.id),
-        createdAt: timestamp("created_at").notNull().defaultNow()
+        createdAt: instante("created_at").notNull().defaultNow()
     },
     (table) => [
         check(

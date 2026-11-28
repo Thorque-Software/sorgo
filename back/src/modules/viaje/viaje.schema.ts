@@ -3,7 +3,6 @@ import {
     pgEnum,
     integer,
     varchar,
-    timestamp,
     doublePrecision,
     primaryKey,
     unique
@@ -11,6 +10,7 @@ import {
 import { usersTable } from "../user/user.schema";
 import { choferesTable } from "../chofer/chofer.schema";
 import { vehiculosTable } from "../vehiculo/vehiculo.schema";
+import { instante } from "../../db/columns";
 
 export const viajeEstadoEnum = pgEnum("viaje_estado", [
     "planificado",
@@ -33,12 +33,12 @@ export const viajesTable = pgTable(
         origenNombre: varchar("origen_nombre", { length: 120 }).notNull(),
         origenLat: doublePrecision("origen_lat").notNull(),
         origenLon: doublePrecision("origen_lon").notNull(),
-        salidaPrevista: timestamp("salida_prevista").notNull(),
+        salidaPrevista: instante("salida_prevista").notNull(),
         distanciaMetros: integer("distancia_metros"),
         duracionSegundos: integer("duracion_segundos"),
         demoraTransitoSegundos: integer("demora_transito_segundos"),
-        createdAt: timestamp("created_at").notNull().defaultNow(),
-        deletedAt: timestamp("deleted_at")
+        createdAt: instante("created_at").notNull().defaultNow(),
+        deletedAt: instante("deleted_at")
     },
     (table) => [primaryKey({ columns: [table.id, table.user] })]
 );
@@ -59,7 +59,7 @@ export const viajeDestinosTable = pgTable(
         distanciaMetros: integer("distancia_metros"),
         duracionSegundos: integer("duracion_segundos"),
         demoraTransitoSegundos: integer("demora_transito_segundos"),
-        llegadaEstimada: timestamp("llegada_estimada")
+        llegadaEstimada: instante("llegada_estimada")
     },
     (table) => [unique().on(table.viaje, table.orden)]
 );
