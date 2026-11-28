@@ -55,38 +55,47 @@ describe('POST user/register', () => {
 
         expectBadRequest(res);
     });
+
+    it('Email repetido', async () => {
+        const res = await request(app)
+            .post('/user/register').send({ ...newUser, username: "otro_testing", email: "USUARIO_UNO@example.com" });
+
+        expectBadRequest(res);
+    });
 });
 
 describe('POST user/login', () => {
     it('Usuario inexistente', async () => {
         const res = await request(app)
-            .post('/user/login').send({ username: "no_existe", password: "x" });
+            .post('/user/login').send({ email: "no_existe@example.com", password: "x" });
 
-        expectNotFound(res);
+        expectUnauthorized(res);
     });
 
     it('Password incorrecta', async () => {
         const res = await request(app)
-            .post('/user/login').send({ username: newUser.username, password: "incorrecta" });
+            .post('/user/login').send({ email: newUser.email, password: "incorrecta" });
 
         expectUnauthorized(res);
     });
 
     it('Login exitoso', async () => {
         const res = await request(app)
-            .post('/user/login').send({ username: newUser.username, password: newUser.password });
+            .post('/user/login').send({ email: newUser.email.toUpperCase(), password: newUser.password });
 
         expect(res.status).toEqual(200);
         expect(res.body.token).toBeDefined();
+        expect(res.body.username).toEqual(newUser.username);
     });
 });
 
+// usuario_dos y no usuario_uno: el PUT de acá le cambia el email, y viaje.test.ts entra como usuario_uno.
 describe('Usuario autenticado', () => {
     let token: string;
 
     beforeAll(async () => {
         const res = await request(app)
-            .post('/user/login').send({ username: "usuario_uno", password: PASSWORD_SEED });
+            .post('/user/login').send({ email: "usuario_dos@example.com", password: PASSWORD_SEED });
 
         token = res.body.token;
     });
@@ -103,7 +112,7 @@ describe('Usuario autenticado', () => {
         const res = await request(app).get('/user').set({ Authorization: `Bearer ${token}` });
 
         expectDataResponse(res, 200);
-        expect(res.body.data.username).toEqual("usuario_uno");
+        expect(res.body.data.username).toEqual("usuario_dos");
         expect(res.body.data.password).not.toBeDefined();
     });
 

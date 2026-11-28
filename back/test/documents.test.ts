@@ -82,7 +82,10 @@ beforeAll(async () => {
 
     const login = await request(app)
         .post("/user/login")
-        .send({ username: "usuario_uno", password: PASSWORD_SEED });
+        .send({
+            email: "usuario_uno@example.com",
+            password: PASSWORD_SEED
+        });
     token = login.body.token;
 });
 

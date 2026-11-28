@@ -20,8 +20,12 @@
 
   /* ---- Raw semantic hues ---- */
   --exito-600:#0B6A40;--exito-100:#CFE6D8;
-  --aviso-600:#8A6800;--aviso-100:#FFF0A8;
-  --error-600:#B3261E;--error-100:#FBE4E2;
+  --exito-200:#C3DEDB;
+  --aviso-600:#8A6800;--aviso-100:#FFF0A8;--aviso-200:#EFDCB4;--aviso-800:#7A5210;
+  --error-600:#B3261E;--error-100:#FBE4E2;--error-200:#EDCBC7;
+  --error-700:#8E2A23;--error-800:#7A241E;--error-900:#76221C;
+  /* Texto de error/aviso sobre la superficie oscura del toast. */
+  --error-300:#F3C7C3;--aviso-300:#F1DAAE;
   --info-600:#1F57A8;--info-100:#E8F0FA;
 
   /* ================= Semantic aliases ================= */
@@ -55,4 +59,9 @@
   --border-accent:var(--senal-500);
   --border-error:var(--error-600);
   --focus-ring:var(--asfalto-900);
+
+  /* Sobre la barra verde oscura (sidebar, sesión) y detrás de un diálogo. */
+  --border-inverse:rgba(255,255,255,.16);
+  --surface-inverse-hover:rgba(255,255,255,.10);
+  --surface-scrim:rgba(12,33,32,.42);
 }

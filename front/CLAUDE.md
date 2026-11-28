@@ -49,7 +49,7 @@ ellos (un boundary, un estado de error mostrable), no con try/catch
 disperso "por las dudas" en cada llamada.
 
 ## Tipado
-Proyecto en TypeScript. Los componentes del sistema de diseño vienen como
-`.jsx` + `.d.ts` (contrato de props ya tipado): se consumen con ese tipado,
+Proyecto en TypeScript. Los componentes del sistema de diseño son
+`.tsx` (con su contrato de props tipado): se consumen con ese tipado,
 nunca se les agrega `any` para forzar el import. Evitar `any` en general,
 salvo en el borde con una librería sin tipos.

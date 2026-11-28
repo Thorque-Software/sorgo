@@ -1,5 +1,6 @@
-import { Avatar, Badge, Button, Card, Icon, Topbar } from "../../design-system";
-import { useAuth } from "../../auth/AuthContext";
+import { Badge, Button, Card, Icon, Topbar } from "../../design-system";
+import { AccountMenu } from "../../layout/AccountMenu";
+import { PageBody } from "../../layout/PageBody";
 import { isIos, isSafariDesktop } from "./platform";
 import { useInstallPrompt } from "./useInstallPrompt";
 
@@ -34,20 +35,11 @@ function manualSteps(): string[] {
 
 function BenefitList() {
     return (
-        <ul
-            style={{
-                margin: 0,
-                padding: 0,
-                listStyle: "none",
-                display: "flex",
-                flexDirection: "column",
-                gap: "var(--space-3)"
-            }}
-        >
+        <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {BENEFITS.map((benefit) => (
-                <li key={benefit.icon} style={{ display: "flex", alignItems: "flex-start", gap: "var(--space-3)" }}>
+                <li key={benefit.icon} className="flex items-start gap-3">
                     <Icon name={benefit.icon} size={18} color="var(--ruta-600)" style={{ marginTop: 1 }} />
-                    <span style={{ fontSize: "var(--text-sm)", textWrap: "pretty" }}>{benefit.text}</span>
+                    <span className="text-sm text-pretty">{benefit.text}</span>
                 </li>
             ))}
         </ul>
@@ -56,22 +48,13 @@ function BenefitList() {
 
 function InstallSteps() {
     return (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-            <p style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)", textWrap: "pretty" }}>
+        <div className="flex flex-col gap-4">
+            <p className="text-sm text-text-muted text-pretty">
                 Este navegador no ofrece el botón de instalación. Se puede instalar igual, en dos pasos:
             </p>
-            <ol
-                style={{
-                    margin: 0,
-                    paddingLeft: "var(--space-5)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "var(--space-2)",
-                    fontSize: "var(--text-sm)"
-                }}
-            >
+            <ol className="m-0 flex flex-col gap-2 pl-5 text-sm">
                 {manualSteps().map((step) => (
-                    <li key={step} style={{ textWrap: "pretty" }}>
+                    <li key={step} className="text-pretty">
                         {step}
                     </li>
                 ))}
@@ -84,50 +67,35 @@ function InstallSteps() {
 // prompt nativo cuando el navegador lo permite. Es la versión extensa de lo que
 // el aviso del feed ofrece en una línea.
 export function InstallAppPage() {
-    const { user } = useAuth();
     const { canInstall, isInstalled, install } = useInstallPrompt();
 
     return (
         <>
-            <Topbar
-                breadcrumb="Aplicación"
-                title="Instalar app"
-                user={user ? <Avatar name={user.username} size="sm" /> : null}
-            />
-            <div style={{ padding: "var(--gutter-page)", display: "flex", justifyContent: "center" }}>
-                <div
-                    style={{
-                        width: "100%",
-                        maxWidth: 640,
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "var(--space-4)"
-                    }}
+            <Topbar title="Instalar app" user={<AccountMenu />} />
+            <PageBody>
+                <Card
+                    title="Sorgo en tu dispositivo"
+                    subtitle="Instalada se abre como una app, no como una pestaña."
+                    actions={isInstalled ? <Badge tone="success" dot>Instalada</Badge> : null}
                 >
-                    <Card
-                        title="Sorgo en tu dispositivo"
-                        subtitle="Instalada se abre como una app, no como una pestaña."
-                        actions={isInstalled ? <Badge tone="success" dot>Instalada</Badge> : null}
-                    >
-                        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
-                            <BenefitList />
-                            {isInstalled ? (
-                                <p style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)", textWrap: "pretty" }}>
-                                    Ya la estás usando desde el ícono de este dispositivo y no hace falta hacer nada más.
-                                </p>
-                            ) : canInstall ? (
-                                <div>
-                                    <Button iconStart="download" onClick={install}>
-                                        Instalar Sorgo
-                                    </Button>
-                                </div>
-                            ) : (
-                                <InstallSteps />
-                            )}
-                        </div>
-                    </Card>
-                </div>
-            </div>
+                    <div className="flex flex-col gap-5">
+                        <BenefitList />
+                        {isInstalled ? (
+                            <p className="text-sm text-text-muted text-pretty">
+                                Ya la estás usando desde el ícono de este dispositivo y no hace falta hacer nada más.
+                            </p>
+                        ) : canInstall ? (
+                            <div>
+                                <Button iconStart="download" onClick={install}>
+                                    Instalar Sorgo
+                                </Button>
+                            </div>
+                        ) : (
+                            <InstallSteps />
+                        )}
+                    </div>
+                </Card>
+            </PageBody>
         </>
     );
 }

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { Toast } from "../design-system";
+import "./ToastProvider.css";
 
 type ToastTone = "success" | "warning" | "error";
 type ToastItem = { id: number; tone: ToastTone; message: string };
@@ -33,17 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return (
         <ToastContext.Provider value={{ showToast }}>
             {children}
-            <div
-                style={{
-                    position: "fixed",
-                    left: "var(--space-5)",
-                    bottom: "var(--space-5)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "var(--space-2)",
-                    zIndex: 1000
-                }}
-            >
+            <div className="toast-region">
                 {toasts.map((t) => (
                     <Toast key={t.id} tone={t.tone} message={t.message} onClose={() => dismiss(t.id)} />
                 ))}

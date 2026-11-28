@@ -1,0 +1,237 @@
+{
+  "title": "Sorgo: elegí el mundo visual",
+  "question": "Cinco direcciones para el sistema de diseño, dibujadas sobre la pantalla principal del camionero (turno, ETA real, documentos, QR). Quedate con una, tomá otra o pedí otra mano.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Panoja",
+      "kicker": "THE ROLL",
+      "lineage": "el sorgo en el lote: panoja rojo ladrillo, hoja verde, tierra negra",
+      "thesis": "El mundo del cultivo que le da nombre: color comprometido, nada de crema.",
+      "palette": [
+        "#5E1A12",
+        "#C8501E",
+        "#2F5A2E",
+        "#2A211C",
+        "#FFFFFF"
+      ],
+      "materials": [
+        "colores planos del lote",
+        "una grotesca (Archivo) en todos los tamaños"
+      ],
+      "viewport": "Barra ladrillo arriba, turno y hora de llegada grandes, el surco del ETA, documentos y el botón del QR.",
+      "risk": "Si el rojo ladrillo se usa tímido queda como un tema de color y no como un mundo.",
+      "raised": [
+        {
+          "from": "challenger-laban",
+          "raise": "El surco mide tiempo, no distancia: cada tramo es tan largo como los minutos que cuesta."
+        },
+        {
+          "from": "challenger-ikeda",
+          "raise": "Todo número (hora, minutos, CTG, CUIT) va en cifras tabulares."
+        },
+        {
+          "from": "challenger-annual",
+          "raise": "Una sola familia tipográfica del título al rótulo."
+        },
+        {
+          "from": "challenger-zoo",
+          "raise": "Color plano sin degradés: cada campo de color hace un trabajo."
+        }
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Ruta Nacional",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "cartelería de Vialidad Nacional: carteles verdes, escudos de ruta, mojones",
+      "thesis": "Lo que el camionero lee todo el día en la ruta, aplicado a su viaje.",
+      "palette": [
+        "#0B5E3B",
+        "#FFFFFF",
+        "#F5C400",
+        "#111111"
+      ],
+      "materials": [
+        "paneles de cartel",
+        "Barlow Semi Condensed, letra de ruta"
+      ],
+      "viewport": "Un panel de cartel verde con destino, km y hora de llegada; mojones marcan el avance.",
+      "risk": "Verde y blanco es lo más cercano al default de logística; el cartel puede volverse disfraz.",
+      "html": ".impeccable/mocks/decision/model-pick.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "challenger-pass",
+      "kind": "challenger",
+      "catalogId": "vernacular-ephemera-boarding-pass-and-gate-board",
+      "label": "Pase de silo",
+      "verdict": "competitive",
+      "lineage": "pasaje con código y tablero de partidas de terminal",
+      "thesis": "El turno es un pasaje: segmentos, número de orden y un bloque escaneable.",
+      "palette": [
+        "#111315",
+        "#FFFFFF",
+        "#FFB000",
+        "#1E9E5A"
+      ],
+      "materials": [
+        "paneles neutros de alto contraste",
+        "mono solo para códigos (CTG, turno)"
+      ],
+      "viewport": "El pase del turno con QR arriba; abajo el tablero del silo reordenado por ETA real.",
+      "case": "Encaja directo: QR de ingreso y turnero son el pase y el tablero; pierde algo de identidad local.",
+      "risk": "Puede leerse como app de aerolínea si el tablero no habla de silos y camiones.",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-boarding-pass-and-gate-board-hero.webp",
+      "html": ".impeccable/mocks/decision/challenger-pass.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "challenger-feed",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-vertical-video-feed-surface",
+      "label": "Una cosa por pantalla",
+      "verdict": "competitive",
+      "lineage": "feed vertical a pantalla completa",
+      "thesis": "El estado del viaje llena el teléfono; lo siguiente está a un deslizamiento.",
+      "palette": [
+        "#0F3D2E",
+        "#FFFFFF",
+        "#F2A900",
+        "#C62828"
+      ],
+      "materials": [
+        "campos de color por estado",
+        "riel de acciones a la derecha"
+      ],
+      "viewport": "Pantalla completa verde 'Llegás a tiempo' con riel de acciones (QR, papeles, clima) y lo próximo asomando.",
+      "case": "El camionero vive en este gesto; pero esconde el panorama y no sirve para el escritorio de transporte.",
+      "risk": "Una cosa a la vez vuelve lento revisar varios documentos.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-vertical-video-feed-surface-hero.webp",
+      "html": ".impeccable/mocks/decision/challenger-feed.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "challenger-laban",
+      "kind": "challenger",
+      "catalogId": "notation-diagram-systems-labanotation",
+      "label": "Labanotation",
+      "verdict": "declined",
+      "lineage": "partitura de danza",
+      "thesis": "El tiempo como largo exacto.",
+      "palette": [
+        "#FFFFFF",
+        "#111111",
+        "#D9D9D9"
+      ],
+      "materials": [
+        "bloques con duración",
+        "pentagrama central"
+      ],
+      "viewport": "Pentagrama vertical leído hacia arriba.",
+      "case": "Nadie en el campo se reconoce en una partitura de danza.",
+      "kept": "El largo de cada tramo es su duración exacta.",
+      "risk": "Ilegible para el camionero."
+    },
+    {
+      "id": "challenger-ikeda",
+      "kind": "challenger",
+      "catalogId": "ikeda-datamatics",
+      "label": "Datamatics",
+      "verdict": "declined",
+      "lineage": "instalación de datos en blanco y negro",
+      "thesis": "Datos densos en estroboscopio.",
+      "palette": [
+        "#000000",
+        "#FFFFFF"
+      ],
+      "materials": [
+        "barras de código",
+        "mono denso"
+      ],
+      "viewport": "Campo de barras y números.",
+      "case": "Estroboscopio y densidad extrema chocan con uso al sol y con una mano.",
+      "kept": "Cifras tabulares en todo número.",
+      "risk": "Agresivo e inaccesible."
+    },
+    {
+      "id": "challenger-annual",
+      "kind": "challenger",
+      "catalogId": "design-annual-s-plate-section",
+      "label": "Anuario de diseño",
+      "verdict": "declined",
+      "lineage": "láminas de un anuario impreso",
+      "thesis": "Hoja casi blanca con marcas de registro.",
+      "palette": [
+        "#F5F4F6",
+        "#16181A",
+        "#DCDDF3"
+      ],
+      "materials": [
+        "marcas de registro",
+        "una grotesca"
+      ],
+      "viewport": "Hoja continua con cruces de registro.",
+      "case": "Mundo de imprenta de diseño, lejos del acopio.",
+      "kept": "Una sola familia tipográfica en todos los tamaños.",
+      "risk": "Frío y ajeno."
+    },
+    {
+      "id": "challenger-zoo",
+      "kind": "challenger",
+      "catalogId": "aww2-zoo-gardens-guide-map",
+      "label": "Mapa de zoológico",
+      "verdict": "declined",
+      "lineage": "mapa guía ilustrado",
+      "thesis": "Lóbulos de color plano.",
+      "palette": [
+        "#8ED462",
+        "#F5F1E4",
+        "#FF705D"
+      ],
+      "materials": [
+        "color plano",
+        "cápsulas"
+      ],
+      "viewport": "Un lóbulo verde domina la pantalla.",
+      "case": "Tono de paseo; rebotes y lóbulos estorban la tarea.",
+      "kept": "Color plano, sin degradés.",
+      "risk": "Infantil para la tarea."
+    }
+  ],
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "buildPath": {
+    "value": "code"
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "El estándar de la categoría",
+    "thesis": "Lo que ship cualquier app de logística, bien hecho.",
+    "palette": [
+      "#FFFFFF",
+      "#0F172A",
+      "#2563EB",
+      "#E2E8F0"
+    ],
+    "materials": [
+      "tarjetas blancas",
+      "mapa arriba",
+      "tabs abajo"
+    ],
+    "viewport": "Mapa con la ruta arriba, tarjetas de turno y documentos, tabs abajo.",
+    "risk": "Indistinguible de cualquier otra app por diseño.",
+    "html": ".impeccable/mocks/decision/canon.html",
+    "htmlFrame": "390x844"
+  },
+  "steer": true
+}
