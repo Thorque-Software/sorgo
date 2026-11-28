@@ -1,0 +1,190 @@
+.descarga {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    width: 100%;
+    min-width: 0;
+}
+
+.descarga__escenario {
+    position: relative;
+    width: 100%;
+    height: clamp(340px, 68vh, 780px);
+    height: clamp(340px, 68dvh, 780px);
+    overflow: hidden;
+    background: var(--surface-sunken);
+}
+
+.descarga__poster,
+.descarga__lienzo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.descarga__poster {
+    display: block;
+    transition:
+        opacity var(--dur-slow) var(--ease-out),
+        visibility 0s linear var(--dur-slow);
+}
+
+.descarga__poster[data-oculto] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.descarga__arranque {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+.descarga__controles {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+}
+
+/* El escenario va a todo el ancho; los pasos y la leyenda vuelven a los bordes del texto de la página. */
+.descarga__ruta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: var(--width-content);
+    margin-inline: auto;
+    padding-inline: var(--gutter-page);
+}
+
+.descarga__pasos {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* La línea de ruta corre por el pie de los mojones, como en KmPosts. */
+.descarga__pasos::before {
+    content: "";
+    position: absolute;
+    top: 30px;
+    left: calc(100% / 12);
+    right: calc(100% / 12);
+    height: 4px;
+    border-radius: 2px;
+    background: var(--asfalto-900);
+}
+
+.descarga__paso {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--text-muted);
+    font: var(--weight-semibold) var(--text-sm) / var(--leading-tight) var(--font-display);
+    text-align: center;
+}
+
+.descarga__mojon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 32px;
+    border: 2px solid var(--asfalto-900);
+    border-radius: 4px 4px 0 0;
+    background: var(--asfalto-0);
+    color: var(--asfalto-900);
+    font: var(--weight-bold) var(--text-xs) / 1 var(--font-display);
+    transition: var(--transition-control);
+}
+
+.descarga__paso[data-estado="hecho"] .descarga__mojon {
+    border-color: var(--ruta-700);
+    background: var(--ruta-700);
+    color: var(--asfalto-0);
+}
+
+.descarga__paso[data-estado="actual"] {
+    color: var(--text-body);
+}
+
+.descarga__paso[data-estado="actual"] .descarga__mojon {
+    border-color: var(--asfalto-900);
+    background: var(--senal-400);
+    color: var(--asfalto-900);
+}
+
+.descarga__leyenda {
+    max-width: var(--width-prose);
+    min-height: calc(2 * var(--leading-snug) * 1em);
+    margin: 0;
+    color: var(--text-body);
+    font: var(--weight-semibold) var(--text-lg) / var(--leading-snug) var(--font-display);
+}
+
+@media (max-width: 640px) {
+    .descarga__escenario {
+        height: clamp(300px, 56vh, 520px);
+        height: clamp(300px, 56dvh, 520px);
+    }
+
+    .descarga__controles {
+        top: auto;
+        bottom: var(--space-3);
+    }
+
+    /* Seis nombres no entran a 360 px: queda el del paso actual y el resto sigue para lectores de pantalla. */
+    .descarga__paso:not([data-estado="actual"]) .descarga__etiqueta {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .descarga__poster {
+        transition: none;
+    }
+}
+
+.poster-cielo { fill: var(--servicio-50); }
+.poster-campo { fill: var(--ruta-100); }
+.poster-surco { fill: var(--senal-200); }
+.poster-surco--alt { fill: var(--ruta-200); }
+.poster-ruta { fill: var(--asfalto-700); }
+.poster-banquina,
+.poster-linea { fill: var(--asfalto-0); }
+.poster-silo { fill: var(--asfalto-200); }
+.poster-silo--b { fill: var(--asfalto-300); }
+.poster-techo { fill: var(--ruta-700); }
+.poster-faja { fill: var(--ruta-700); }
+.poster-cinta { stroke: var(--asfalto-600); stroke-width: 12; }
+.poster-nave { fill: var(--asfalto-100); }
+.poster-nave-techo { fill: var(--ruta-800); }
+.poster-nave-boca { fill: var(--asfalto-800); }
+.poster-balanza { fill: var(--asfalto-400); }
+.poster-calador { fill: var(--senal-500); }
+.poster-sonda { fill: var(--asfalto-500); }
+.poster-caja { fill: var(--asfalto-0); stroke: var(--asfalto-500); stroke-width: 2; }
+.poster-carga { fill: var(--senal-400); }
+.poster-cabina { fill: var(--servicio-600); }
+.poster-vidrio { fill: var(--servicio-100); }
+.poster-chasis { fill: var(--asfalto-800); }
+.poster-rueda { fill: var(--asfalto-900); }
+.poster-poste { fill: var(--asfalto-800); }
+.poster-cartel { fill: var(--ruta-700); }
+.poster-barrera { fill: var(--error-600); }

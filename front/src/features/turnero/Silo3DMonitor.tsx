@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Badge, BrandLockup, Button, Card, IconButton } from "../../design-system";
 import { formatDate } from "../../lib/format";
 import type { Turno } from "./engine/types";
-import { crearMonitor3D } from "./silo3DEscena";
 import type { Controlador3D, EstadoMonitor3D, PasoDescarga, VistaCamara } from "./silo3DEscena";
 
 type Props = {
@@ -24,10 +23,13 @@ const PASOS: { etapa: PasoDescarga; etiqueta: string }[] = [
 const INDICE_PASO: Record<PasoDescarga, number> = {
     arrive: 0,
     scan: 1,
+    calado: 1,
+    bruto: 1,
     wait: 1,
     gate: 2,
     enter: 3,
     unload: 4,
+    tara: 5,
     leave: 5
 };
 
@@ -69,41 +71,62 @@ export function Silo3DMonitor({ fecha, turnos, nivelInicial, nombreSilo }: Props
     const controladorRef = useRef<Controlador3D | null>(null);
     const procesadosRef = useRef(new Set<string>());
     const idsTurnosRef = useRef("");
-    const turnosInicialesRef = useRef(turnos);
+    const turnosRef = useRef(turnos);
     const nivelInicialRef = useRef(nivelInicial);
     const [estado, setEstado] = useState(estadoInicial);
     const [velocidad, setVelocidad] = useState(1);
     const [vista, setVista] = useState<VistaCamara>("g");
     const [siguiendo, setSiguiendo] = useState(false);
 
+    function sincronizarTurnos(controlador: Controlador3D, lista: Turno[]): void {
+        const ids = lista.map((turno) => turno.turnoId).join("|");
+        if (ids !== idsTurnosRef.current) {
+            idsTurnosRef.current = ids;
+            controlador.establecerTurnos(lista);
+        }
+        const pendientes = lista.filter(
+            (turno) => turno.estado === "INGRESADO" && !procesadosRef.current.has(turno.turnoId)
+        );
+        pendientes.forEach((turno) => {
+            procesadosRef.current.add(turno.turnoId);
+            controlador.encolarTurno(turno);
+        });
+    }
+
     useEffect(() => {
         const contenedor = contenedorRef.current;
         if (!contenedor) return;
-        const controlador = crearMonitor3D(contenedor, {
-            nivelInicial: nivelInicialRef.current,
-            turnos: turnosInicialesRef.current,
-            onEstado: setEstado
+        let cancelado = false;
+        let controlador: Controlador3D | null = null;
+        const mostrarSinVista = () =>
+            setEstado({ ...estadoInicial, mensaje: "Este navegador no pudo abrir la vista 3D." });
+        // three va en un chunk aparte: la pantalla del silo carga sin esperar la escena.
+        void import("./silo3DEscena").then(({ crearMonitor3D }) => {
+            if (cancelado) return;
+            controlador = crearMonitor3D(contenedor, {
+                nivelInicial: nivelInicialRef.current,
+                turnos: turnosRef.current,
+                onEstado: setEstado
+            });
+            if (!controlador) {
+                mostrarSinVista();
+                return;
+            }
+            controladorRef.current = controlador;
+            sincronizarTurnos(controlador, turnosRef.current);
+        }, () => {
+            if (!cancelado) mostrarSinVista();
         });
-        controladorRef.current = controlador;
         return () => {
-            controlador.destruir();
+            cancelado = true;
+            controlador?.destruir();
             controladorRef.current = null;
         };
     }, []);
 
     useEffect(() => {
-        const ids = turnos.map((turno) => turno.turnoId).join("|");
-        if (ids !== idsTurnosRef.current) {
-            idsTurnosRef.current = ids;
-            controladorRef.current?.establecerTurnos(turnos);
-        }
-        const pendientes = turnos.filter(
-            (turno) => turno.estado === "INGRESADO" && !procesadosRef.current.has(turno.turnoId)
-        );
-        pendientes.forEach((turno) => {
-            procesadosRef.current.add(turno.turnoId);
-            controladorRef.current?.encolarTurno(turno);
-        });
+        turnosRef.current = turnos;
+        if (controladorRef.current) sincronizarTurnos(controladorRef.current, turnos);
     }, [turnos]);
 
     const seleccionarVista = (clave: VistaCamara) => {

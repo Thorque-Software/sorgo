@@ -1,8 +1,18 @@
 import * as THREE from "three";
 import type { Turno } from "./engine/types";
 
-export type VistaCamara = "g" | "a" | "i";
-export type PasoDescarga = "arrive" | "scan" | "wait" | "gate" | "enter" | "unload" | "leave";
+export type VistaCamara = "g" | "a" | "i" | "t";
+export type PasoDescarga =
+    | "arrive"
+    | "scan"
+    | "calado"
+    | "bruto"
+    | "wait"
+    | "gate"
+    | "enter"
+    | "unload"
+    | "tara"
+    | "leave";
 
 export type EstadoMonitor3D = {
     paso: PasoDescarga | null;
@@ -20,13 +30,24 @@ export type Controlador3D = {
     cambiarVelocidad: () => number;
     acercar: () => void;
     alejar: () => void;
+    pausar: (pausado: boolean) => void;
     destruir: () => void;
 };
 
-type OpcionesMonitor3D = {
+export type OpcionesMonitor3D = {
     nivelInicial: number;
     turnos: Turno[];
     onEstado: (estado: EstadoMonitor3D) => void;
+    /** "liviana" baja resolución y sombras para una página pública que corre en cualquier celular. */
+    calidad?: "completa" | "liviana";
+    /** false deja la rueda y el scroll vertical táctil a la página. */
+    capturarRueda?: boolean;
+    /** Suma calado, balanza bruta y tara al recorrido. */
+    recorridoCompleto?: boolean;
+    maxCamiones?: number;
+    nombreAccesible?: string;
+    onArrastre?: () => void;
+    onContextoPerdido?: () => void;
 };
 
 type Camion = {
@@ -34,6 +55,8 @@ type Camion = {
     cama: THREE.Group;
     carga: THREE.Mesh;
     ruedas: THREE.Mesh[];
+    qr: { textura: THREE.CanvasTexture; material: THREE.MeshBasicMaterial };
+    tarado: boolean;
     x: number;
     etapa: PasoDescarga;
     t: number;
@@ -53,35 +76,48 @@ const CAPACIDAD_SILO = 900;
 const APORTE_POR_CAMION = CAPACIDAD_SILO / 10;
 const P45 = Math.PI / 4;
 const SCANX = -24.8;
+const TARAX = 24;
 const BAY = 5;
 const GAP = 11.5;
 const INTERVALO_ENTRADA = 13;
 const MAX_CAMIONES_EN_PREDIO = 3;
+const MAX_GRANOS = 420;
+const MAX_BULTOS = 24;
+const SONDA_REPOSO = 6.1;
+const RECORRIDO_SONDA = 2.3;
+const TANGENTE_HORIZONTAL_MINIMA = Math.tan(THREE.MathUtils.degToRad(22.5)) * 1.6;
 const CAB_COLORS = [0xb53a2c, 0x2f6aa8, 0xdba324, 0x3d8b5a, 0xe4e7e9];
 const BED_COLORS = [0xe9e2cf, 0xb9c6d2, 0xd8c9a0];
 
 const VISTAS: Record<VistaCamara, Vista> = {
     g: { theta: 0.55, phi: 1.08, radio: 80, objetivo: [-6, 4, -3] },
-    a: { theta: 0.6, phi: 1.25, radio: 24, objetivo: [-19, 2.5, 0] },
-    i: { theta: 0.55, phi: 1.15, radio: 34, objetivo: [3, 3, 0] }
+    a: { theta: 0.6, phi: 0.95, radio: 24, objetivo: [-19, 2.5, 0] },
+    i: { theta: 0.55, phi: 1.15, radio: 34, objetivo: [3, 3, 0] },
+    t: { theta: 0.5, phi: 1.2, radio: 30, objetivo: [20, 2.5, 0] }
 };
 
 const PASO_A_INDICE: Partial<Record<PasoDescarga, number>> = {
     arrive: 0,
     scan: 1,
+    calado: 1,
+    bruto: 1,
     wait: 1,
     gate: 2,
     enter: 3,
-    unload: 4
+    unload: 4,
+    tara: 5
 };
 
 const MENSAJES: Record<Exclude<PasoDescarga, "leave">, string> = {
     arrive: "Camión llegando al acceso…",
     scan: "Escaneando el QR del parabrisas…",
-    wait: "QR válido ✓ · esperando lugar en la tolva",
+    calado: "Calando una muestra de la carga…",
+    bruto: "Pesando el camión cargado…",
+    wait: "QR válido · esperando lugar en la tolva",
     gate: "Barrera levantada, pasá",
     enter: "Ingresando a la nave del silo",
-    unload: "Descargando a 45° en la tolva"
+    unload: "Descargando a 45° en la tolva",
+    tara: "Pesando la tara del camión vacío…"
 };
 
 function suavizar(valor: number): number {
@@ -94,6 +130,12 @@ function contexto(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
     return ctx;
 }
 
+function texturaSuelta(canvas: HTMLCanvasElement): THREE.CanvasTexture {
+    const textura = new THREE.CanvasTexture(canvas);
+    textura.colorSpace = THREE.SRGBColorSpace;
+    return textura;
+}
+
 function colorToken(nombre: string): string {
     return getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
 }
@@ -103,19 +145,37 @@ function clonarVista(vista: VistaCamara): Vista {
     return { ...original, objetivo: [...original.objetivo] };
 }
 
-export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonitor3D): Controlador3D {
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonitor3D): Controlador3D | null {
+    const liviana = opciones.calidad === "liviana";
+    const pantallaChica = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+    const sombras = !(liviana && pantallaChica);
+    const recorridoCompleto = opciones.recorridoCompleto ?? false;
+    const maxCamiones = opciones.maxCamiones ?? MAX_CAMIONES_EN_PREDIO;
+    let renderer: THREE.WebGLRenderer;
+    try {
+        renderer = new THREE.WebGLRenderer({ antialias: !liviana || window.devicePixelRatio < 2 });
+    } catch {
+        // Sin WebGL (GPU bloqueada, driver viejo) three tira al crear el contexto: quien llama muestra su alternativa.
+        return null;
+    }
+    renderer.setPixelRatio(
+        liviana ? (pantallaChica ? 1 : Math.min(window.devicePixelRatio, 1.5)) : Math.min(window.devicePixelRatio, 2)
+    );
+    renderer.shadowMap.enabled = sombras;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.domElement.style.display = "block";
     renderer.domElement.style.height = "100%";
-    renderer.domElement.style.touchAction = "none";
+    const capturaRueda = opciones.capturarRueda !== false;
+    renderer.domElement.style.touchAction = capturaRueda ? "none" : "pan-y";
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.cursor = "grab";
+    if (opciones.nombreAccesible) {
+        renderer.domElement.setAttribute("role", "img");
+        renderer.domElement.setAttribute("aria-label", opciones.nombreAccesible);
+    }
     contenedor.appendChild(renderer.domElement);
 
     const escena = new THREE.Scene();
@@ -134,10 +194,35 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
     }
 
     function texturaDe(canvas: HTMLCanvasElement): THREE.CanvasTexture {
-        const textura = new THREE.CanvasTexture(canvas);
-        textura.colorSpace = THREE.SRGBColorSpace;
+        const textura = texturaSuelta(canvas);
         texturas.add(textura);
         return textura;
+    }
+
+    // Los camiones entran sin fin: compartir geometrías y materiales por clave evita que cada camión sume recursos a la GPU.
+    const geometriasPorClave = new Map<string, THREE.BufferGeometry>();
+    const materialesPorClave = new Map<string, THREE.MeshStandardMaterial>();
+
+    function geometriaCompartida(clave: string, crear: () => THREE.BufferGeometry): THREE.BufferGeometry {
+        const existente = geometriasPorClave.get(clave);
+        if (existente) return existente;
+        const geometria = registrarGeometria(crear());
+        geometriasPorClave.set(clave, geometria);
+        return geometria;
+    }
+
+    function materialCompartido(
+        color: THREE.ColorRepresentation,
+        opcionesMaterial: THREE.MeshStandardMaterialParameters
+    ): THREE.MeshStandardMaterial {
+        const clave = JSON.stringify([color, opcionesMaterial]);
+        const existente = materialesPorClave.get(clave);
+        if (existente) return existente;
+        const material = registrarMaterial(
+            new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0, ...opcionesMaterial })
+        );
+        materialesPorClave.set(clave, material);
+        return material;
     }
 
     const cielo = document.createElement("canvas");
@@ -158,8 +243,8 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
     escena.add(new THREE.HemisphereLight(0xcfe2ff, 0x8f7a4a, 0.8));
     const sol = new THREE.DirectionalLight(0xffd9a0, 1.25);
     sol.position.set(40, 34, 28);
-    sol.castShadow = true;
-    sol.shadow.mapSize.set(2048, 2048);
+    sol.castShadow = sombras;
+    sol.shadow.mapSize.setScalar(liviana ? 1024 : 2048);
     sol.shadow.bias = -0.0004;
     const sombra = sol.shadow.camera as THREE.OrthographicCamera;
     sombra.left = -60;
@@ -171,12 +256,15 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
     escena.add(sol);
 
     const caja = (ancho: number, alto: number, profundo: number) =>
-        registrarGeometria(new THREE.BoxGeometry(ancho, alto, profundo));
+        geometriaCompartida(`caja|${ancho}|${alto}|${profundo}`, () => new THREE.BoxGeometry(ancho, alto, profundo));
     const cilindro = (radio: number, alto: number, segmentos = 16) =>
-        registrarGeometria(new THREE.CylinderGeometry(radio, radio, alto, segmentos));
-    const plano = (ancho: number, alto: number) => registrarGeometria(new THREE.PlaneGeometry(ancho, alto));
+        geometriaCompartida(`cilindro|${radio}|${alto}|${segmentos}`, () =>
+            new THREE.CylinderGeometry(radio, radio, alto, segmentos)
+        );
+    const plano = (ancho: number, alto: number) =>
+        geometriaCompartida(`plano|${ancho}|${alto}`, () => new THREE.PlaneGeometry(ancho, alto));
     const esfera = (radio: number, anchos = 10, altos = 8) =>
-        registrarGeometria(new THREE.SphereGeometry(radio, anchos, altos));
+        geometriaCompartida(`esfera|${radio}|${anchos}|${altos}`, () => new THREE.SphereGeometry(radio, anchos, altos));
 
     function mk(
         geometria: THREE.BufferGeometry,
@@ -187,15 +275,23 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
         padre: THREE.Object3D = escena,
         opcionesMaterial: THREE.MeshStandardMaterialParameters = {}
     ): THREE.Mesh {
-        const material = registrarMaterial(
-            new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0, ...opcionesMaterial })
-        );
-        const malla = new THREE.Mesh(geometria, material);
+        const malla = new THREE.Mesh(geometria, materialCompartido(color, opcionesMaterial));
         malla.position.set(x, y, z);
         malla.castShadow = true;
         malla.receiveShadow = true;
         padre.add(malla);
         return malla;
+    }
+
+    // Material propio: el bucle le cambia el color y no puede salir del caché compartido.
+    function lampara(x: number, y: number, z: number, radio: number, color: number): THREE.MeshStandardMaterial {
+        const material = registrarMaterial(new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0 }));
+        const malla = new THREE.Mesh(esfera(radio, 10, 8), material);
+        malla.position.set(x, y, z);
+        malla.castShadow = true;
+        malla.receiveShadow = true;
+        escena.add(malla);
+        return material;
     }
 
     function etiqueta(
@@ -285,7 +381,7 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
             ctx.fillStyle = colorToken("--asfalto-900");
             ctx.fillRect((fila + 2) * tamano, (columna + 2) * tamano, 3 * tamano, 3 * tamano);
         });
-        return texturaDe(canvas);
+        return texturaSuelta(canvas);
     }
 
     const logoMaterial = registrarMaterial(
@@ -471,11 +567,9 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
         4.7,
         0
     );
-    const semaforo = mk(esfera(0.16, 10, 8), 0xffb020, GX - 0.4, 5.3, 0, escena, {
-        emissive: 0xffb020,
-        emissiveIntensity: 1
-    });
-    const materialSemaforo = semaforo.material as THREE.MeshStandardMaterial;
+    const materialSemaforo = lampara(GX - 0.4, 5.3, 0, 0.16, 0xffb020);
+    materialSemaforo.emissive.set(0xffb020);
+    const objetivoLaser = new THREE.Vector3(-20.06, 0, 0);
     const materialLaser = registrarMaterial(new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
     const materialHaz = registrarMaterial(
         new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.35, depthWrite: false })
@@ -504,8 +598,33 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
         });
     });
 
+    function balanza(x: number, xLetrero: number, zLetrero: number): THREE.MeshStandardMaterial {
+        mk(caja(11.4, 0.04, 4.2), 0x2b2e32, x, 0.1, 0);
+        mk(caja(11, 0.08, 3.8), 0x6f747a, x, 0.14, 0, escena, { metalness: 0.4, roughness: 0.5 });
+        mk(caja(0.2, 3, 0.2), 0x4b5057, xLetrero, 1.5, zLetrero);
+        mk(caja(3, 1.1, 0.1), 0x1b1d21, xLetrero, 3.2, zLetrero);
+        etiqueta("BALANZA", 2.6, 0.8, xLetrero - 0.15, 3.2, zLetrero + 0.06, 0, "#2d3a45", "#ffe9a8");
+        return lampara(xLetrero + 1.25, 3.2, zLetrero + 0.12, 0.13, 0x3a3f45);
+    }
+
+    const lamparaBruto = recorridoCompleto ? balanza(SCANX, -21.6, -5) : null;
+    const lamparaTara = recorridoCompleto ? balanza(TARAX, 27.5, -5.2) : null;
+    let sonda: THREE.Group | null = null;
+    if (recorridoCompleto) {
+        const xCalador = SCANX - 2;
+        mk(caja(0.45, 7.9, 0.45), 0xd9a21b, xCalador, 3.95, 5.6);
+        mk(caja(0.35, 0.35, 5.6), 0xd9a21b, xCalador, 7.8, 2.95);
+        mk(caja(0.6, 0.5, 0.6), 0x4b5057, xCalador, 7.8, 0.4);
+        sonda = new THREE.Group();
+        sonda.position.set(xCalador, SONDA_REPOSO, 0.4);
+        mk(cilindro(0.09, 3, 8), 0xc9ced2, 0, 0, 0, sonda, { metalness: 0.5, roughness: 0.35 });
+        escena.add(sonda);
+    }
+
     const llanta = registrarGeometria(new THREE.CylinderGeometry(0.62, 0.62, 0.46, 18).rotateX(Math.PI / 2));
     const cubo = registrarGeometria(new THREE.CylinderGeometry(0.3, 0.3, 0.5, 12).rotateX(Math.PI / 2));
+    const tanque = registrarGeometria(new THREE.CylinderGeometry(0.45, 0.45, 1.7, 14).rotateZ(Math.PI / 2));
+    const geometriaCarga = registrarGeometria(new THREE.BoxGeometry(8.2, 1, 2.5).translate(0, 0.5, 0));
 
     function crearCamion(x: number, turno: Turno): Camion {
         const grupo = new THREE.Group();
@@ -515,10 +634,9 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
         mk(caja(2.3, 2.2, 2.6), colorCabina, 3.5, 2.35, 0, grupo);
         mk(caja(1.6, 0.8, 2.4), colorCabina, 3.2, 3.7, 0, grupo);
         mk(caja(0.08, 1.1, 2.25), 0x7fb2d6, 4.66, 2.8, 0, grupo, { roughness: 0.2 });
-        const codigoQr = new THREE.Mesh(
-            plano(1.05, 1.05),
-            registrarMaterial(new THREE.MeshBasicMaterial({ map: texturaQr(turno) }))
-        );
+        const texturaCodigo = texturaQr(turno);
+        const materialCodigo = new THREE.MeshBasicMaterial({ map: texturaCodigo });
+        const codigoQr = new THREE.Mesh(plano(1.05, 1.05), materialCodigo);
         codigoQr.position.set(4.72, 2.8, 0);
         codigoQr.rotation.y = Math.PI / 2;
         grupo.add(codigoQr);
@@ -529,14 +647,7 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
                 emissiveIntensity: 0.9
             });
             mk(cilindro(0.09, 2.6, 8), 0xc9ced2, 2.2, 3.2, lado * 1.5, grupo);
-            mk(
-                registrarGeometria(new THREE.CylinderGeometry(0.45, 0.45, 1.7, 14).rotateZ(Math.PI / 2)),
-                0x9aa0a6,
-                1,
-                0.85,
-                lado * 1.5,
-                grupo
-            );
+            mk(tanque, 0x9aa0a6, 1, 0.85, lado * 1.5, grupo);
         });
         mk(caja(0.1, 0.7, 1.7), 0x1c1c1c, 4.7, 1.5, 0, grupo);
         mk(caja(0.3, 0.35, 2.7), 0xcfd3d6, 4.72, 1, 0, grupo, { roughness: 0.3 });
@@ -570,15 +681,7 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
             if (lado < 0) marca.rotation.y = Math.PI;
             cama.add(marca);
         });
-        const carga = mk(
-            registrarGeometria(new THREE.BoxGeometry(8.2, 1, 2.5).translate(0, 0.5, 0)),
-            0xe6b937,
-            4.3,
-            0.1,
-            0,
-            cama,
-            { roughness: 0.95 }
-        );
+        const carga = mk(geometriaCarga, 0xe6b937, 4.3, 0.1, 0, cama, { roughness: 0.95 });
         carga.scale.y = 1.45;
         grupo.position.set(x, 0, 0);
         escena.add(grupo);
@@ -587,6 +690,8 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
             cama,
             carga,
             ruedas,
+            qr: { textura: texturaCodigo, material: materialCodigo },
+            tarado: false,
             x,
             etapa: "arrive",
             t: 0,
@@ -596,11 +701,48 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
         };
     }
 
+    function quitarCamion(camion: Camion): void {
+        escena.remove(camion.grupo);
+        camion.qr.textura.dispose();
+        camion.qr.material.dispose();
+    }
+
     const camiones: Camion[] = [];
-    const granos: { malla: THREE.Mesh; velocidad: THREE.Vector3 }[] = [];
-    const bultos: { malla: THREE.Mesh; u: number }[] = [];
     const geometriaGrano = caja(0.2, 0.2, 0.2);
     const materialGrano = registrarMaterial(new THREE.MeshStandardMaterial({ color: 0xe6b937, roughness: 0.9 }));
+    const granosMalla = enjambre(MAX_GRANOS);
+    const posicionGranos = new Float32Array(MAX_GRANOS * 3);
+    const velocidadGranos = new Float32Array(MAX_GRANOS * 3);
+    const giroGranos = new Float32Array(MAX_GRANOS);
+    let cantidadGranos = 0;
+    const bultosMalla = enjambre(MAX_BULTOS);
+    const avanceBultos = new Float32Array(MAX_BULTOS);
+    let cantidadBultos = 0;
+    const auxiliar = new THREE.Object3D();
+    const puntoBulto = new THREE.Vector3();
+
+    function enjambre(capacidad: number): THREE.InstancedMesh {
+        const malla = new THREE.InstancedMesh(geometriaGrano, materialGrano, capacidad);
+        malla.count = 0;
+        // Las instancias se mueven por toda la escena: la esfera de recorte calculada al crearla no las contiene.
+        malla.frustumCulled = false;
+        escena.add(malla);
+        return malla;
+    }
+
+    function ubicarInstancia(
+        malla: THREE.InstancedMesh,
+        indice: number,
+        posicion: THREE.Vector3Like,
+        giro: number,
+        escala: number
+    ): void {
+        auxiliar.position.set(posicion.x, posicion.y, posicion.z);
+        auxiliar.rotation.set(giro, 0, 0);
+        auxiliar.scale.setScalar(escala);
+        auxiliar.updateMatrix();
+        malla.setMatrixAt(indice, auxiliar.matrix);
+    }
     let bahiaOcupada = false;
     let siloT = Math.max(0, Math.min(CAPACIDAD_SILO, (opciones.nivelInicial / 100) * CAPACIDAD_SILO));
     const siloMinimo = siloT;
@@ -618,17 +760,23 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
     let entradaT = 0;
 
     function apuntarLaser(altura: number): void {
-        const objetivo = new THREE.Vector3(-20.06, altura, 0);
-        haz.position.copy(puntoLaser).lerp(objetivo, 0.5);
-        haz.scale.z = puntoLaser.distanceTo(objetivo);
-        haz.lookAt(objetivo);
-        laser.position.copy(objetivo);
+        objetivoLaser.y = altura;
+        haz.position.copy(puntoLaser).lerp(objetivoLaser, 0.5);
+        haz.scale.z = puntoLaser.distanceTo(objetivoLaser);
+        haz.lookAt(objetivoLaser);
+        laser.position.copy(objetivoLaser);
     }
 
     function girarRuedas(camion: Camion, movimiento: number): void {
-        camion.ruedas.forEach((rueda) => {
-            rueda.rotation.z -= movimiento / 0.62;
-        });
+        for (const rueda of camion.ruedas) rueda.rotation.z -= movimiento / 0.62;
+    }
+
+    // Bucle sin closures: corre en cada cuadro.
+    function hayOtraDescarga(excepto: Camion | null, desdeSegundo: number): boolean {
+        for (const camion of camiones) {
+            if (camion !== excepto && camion.etapa === "unload" && camion.t > desdeSegundo) return true;
+        }
+        return false;
     }
 
     function reportar(): void {
@@ -657,9 +805,12 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
         laser.visible = false;
         haz.visible = false;
         let colorSemaforo = 0xffb020;
+        let bajadaSonda = 0;
+        let pesandoBruto = false;
+        let pesandoTara = false;
 
         entradaT -= dt;
-        if (entradaT <= 0 && camiones.length < MAX_CAMIONES_EN_PREDIO) {
+        if (entradaT <= 0 && camiones.length < maxCamiones) {
             const turno = siguienteTurno();
             if (turno) {
                 camiones.push(crearCamion(camiones.length === 0 ? -48 : -85, turno));
@@ -694,7 +845,24 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
                     haz.visible = true;
                     apuntarLaser(2.8);
                 }
-                if (camion.t >= 4.6) camion.etapa = "wait";
+                if (camion.t >= 4.6) {
+                    camion.etapa = recorridoCompleto ? "calado" : "wait";
+                    camion.t = 0;
+                }
+            } else if (camion.etapa === "calado") {
+                camion.t += dt;
+                bajadaSonda =
+                    camion.t < 1.8
+                        ? suavizar(Math.min(1, camion.t / 0.9))
+                        : 1 - suavizar(Math.min(1, (camion.t - 1.8) / 0.9));
+                if (camion.t >= 3) {
+                    camion.etapa = "bruto";
+                    camion.t = 0;
+                }
+            } else if (camion.etapa === "bruto") {
+                camion.t += dt;
+                pesandoBruto = true;
+                if (camion.t >= 2.4) camion.etapa = "wait";
             } else if (camion.etapa === "wait") {
                 colorSemaforo = 0x2ecc71;
                 if (!bahiaOcupada) {
@@ -730,29 +898,22 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
                 camion.cama.rotation.z = angulo;
 
                 const alturaCarga = 1.45 - 1.4 * suavizar(Math.min(1, Math.max(0, (tiempo - 3.2) / 6)));
+                camion.carga.scale.y = alturaCarga;
                 const diferencia = camion.cargaAnterior - alturaCarga;
                 camion.cargaAnterior = alturaCarga;
-                if (diferencia > 0 && !camiones.some((otro) => otro.etapa === "unload" && otro !== camion)) {
+                if (diferencia > 0 && !hayOtraDescarga(camion, 0)) {
                     siloT += (diferencia / 1.4) * APORTE_POR_CAMION;
                 }
-                if (angulo >= P45 - 0.001 && diferencia > 0) {
-                    if (granos.length < 420) {
-                        const grano = new THREE.Mesh(geometriaGrano, materialGrano);
-                        grano.position.set(
-                            camion.x - 4.6,
-                            1.4 + Math.sin(angulo) * 0.3,
-                            (Math.random() - 0.5) * 2.4
-                        );
-                        escena.add(grano);
-                        granos.push({
-                            malla: grano,
-                            velocidad: new THREE.Vector3(
-                                -1 - Math.random() * 1.6,
-                                Math.random() * 0.8,
-                                (Math.random() - 0.5) * 0.8
-                            )
-                        });
-                    }
+                if (angulo >= P45 - 0.001 && diferencia > 0 && cantidadGranos < MAX_GRANOS) {
+                    const base = cantidadGranos * 3;
+                    posicionGranos[base] = camion.x - 4.6;
+                    posicionGranos[base + 1] = 1.4 + Math.sin(angulo) * 0.3;
+                    posicionGranos[base + 2] = (Math.random() - 0.5) * 2.4;
+                    velocidadGranos[base] = -1 - Math.random() * 1.6;
+                    velocidadGranos[base + 1] = Math.random() * 0.8;
+                    velocidadGranos[base + 2] = (Math.random() - 0.5) * 0.8;
+                    giroGranos[cantidadGranos] = 0;
+                    cantidadGranos += 1;
                 }
                 if (tiempo >= 12.5) {
                     camion.cama.rotation.z = 0;
@@ -760,17 +921,36 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
                     bahiaOcupada = false;
                     descargados += 1;
                 }
+            } else if (camion.etapa === "tara") {
+                camion.t += dt;
+                pesandoTara = true;
+                if (camion.t >= 2.6) {
+                    camion.etapa = "leave";
+                    camion.tarado = true;
+                }
             } else {
-                camion.velocidad = Math.min(14, camion.velocidad + 6 * dt);
-                camion.x += camion.velocidad * dt;
-                girarRuedas(camion, camion.velocidad * dt);
+                const frenaEnTara = recorridoCompleto && !camion.tarado;
+                const restante = TARAX - camion.x;
+                const tope = frenaEnTara ? Math.sqrt(Math.max(0, 12 * restante)) : 14;
+                camion.velocidad = Math.min(14, tope, camion.velocidad + 6 * dt);
+                const movimiento = frenaEnTara
+                    ? Math.min(camion.velocidad * dt, restante)
+                    : camion.velocidad * dt;
+                camion.x += movimiento;
+                girarRuedas(camion, movimiento);
+                if (frenaEnTara && TARAX - camion.x < 0.02) {
+                    camion.etapa = "tara";
+                    camion.t = 0;
+                    camion.x = TARAX;
+                    camion.velocidad = 0;
+                }
             }
             camion.grupo.position.x = camion.x;
         }
 
         for (let i = camiones.length - 1; i >= 0; i -= 1) {
             if (camiones[i].x > 90) {
-                escena.remove(camiones[i].grupo);
+                quitarCamion(camiones[i]);
                 camiones.splice(i, 1);
             }
         }
@@ -779,38 +959,56 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
         materialSemaforo.emissive.set(colorSemaforo);
         anguloBarrera += (objetivoBarrera - anguloBarrera) * Math.min(1, dt * 3);
         barrera.rotation.x = anguloBarrera;
+        if (sonda) sonda.position.y = SONDA_REPOSO - RECORRIDO_SONDA * bajadaSonda;
+        lamparaBruto?.emissive.set(pesandoBruto ? 0x2ecc71 : 0x000000);
+        lamparaTara?.emissive.set(pesandoTara ? 0x2ecc71 : 0x000000);
 
-        for (let i = granos.length - 1; i >= 0; i -= 1) {
-            const grano = granos[i];
-            grano.velocidad.y -= 18 * dt;
-            grano.malla.position.addScaledVector(grano.velocidad, dt);
-            grano.malla.rotation.x += dt * 5;
-            if (grano.malla.position.y < 0.25) {
-                escena.remove(grano.malla);
-                granos.splice(i, 1);
+        // Recorre de atrás para adelante: el último ocupa el hueco del que cae y ya fue movido en esta vuelta.
+        for (let i = cantidadGranos - 1; i >= 0; i -= 1) {
+            const base = i * 3;
+            velocidadGranos[base + 1] -= 18 * dt;
+            posicionGranos[base] += velocidadGranos[base] * dt;
+            posicionGranos[base + 1] += velocidadGranos[base + 1] * dt;
+            posicionGranos[base + 2] += velocidadGranos[base + 2] * dt;
+            giroGranos[i] += dt * 5;
+            if (posicionGranos[base + 1] < 0.25) {
+                cantidadGranos -= 1;
+                const ultimo = cantidadGranos * 3;
+                posicionGranos.copyWithin(base, ultimo, ultimo + 3);
+                velocidadGranos.copyWithin(base, ultimo, ultimo + 3);
+                giroGranos[i] = giroGranos[cantidadGranos];
             }
         }
+        for (let i = 0; i < cantidadGranos; i += 1) {
+            const base = i * 3;
+            puntoBulto.set(posicionGranos[base], posicionGranos[base + 1], posicionGranos[base + 2]);
+            ubicarInstancia(granosMalla, i, puntoBulto, giroGranos[i], 1);
+        }
+        granosMalla.count = cantidadGranos;
+        granosMalla.instanceMatrix.needsUpdate = true;
 
-        if (camiones.some((camion) => camion.etapa === "unload" && camion.t > 3)) {
+        if (hayOtraDescarga(null, 3)) {
             cintaT -= dt;
-            if (cintaT <= 0) {
+            if (cintaT <= 0 && cantidadBultos < MAX_BULTOS) {
                 cintaT = 0.14;
-                const bulto = new THREE.Mesh(geometriaGrano, materialGrano);
-                bulto.scale.setScalar(2.4);
-                escena.add(bulto);
-                bultos.push({ malla: bulto, u: 0 });
+                avanceBultos[cantidadBultos] = 0;
+                cantidadBultos += 1;
             }
         }
-        for (let i = bultos.length - 1; i >= 0; i -= 1) {
-            const bulto = bultos[i];
-            bulto.u += (dt * 9) / longitudCinta;
-            bulto.malla.position.copy(puntoA).lerp(puntoB, bulto.u);
-            bulto.malla.position.y += 0.6;
-            if (bulto.u >= 1) {
-                escena.remove(bulto.malla);
-                bultos.splice(i, 1);
+        for (let i = cantidadBultos - 1; i >= 0; i -= 1) {
+            avanceBultos[i] += (dt * 9) / longitudCinta;
+            if (avanceBultos[i] >= 1) {
+                cantidadBultos -= 1;
+                avanceBultos[i] = avanceBultos[cantidadBultos];
             }
         }
+        for (let i = 0; i < cantidadBultos; i += 1) {
+            puntoBulto.copy(puntoA).lerp(puntoB, avanceBultos[i]);
+            puntoBulto.y += 0.6;
+            ubicarInstancia(bultosMalla, i, puntoBulto, 0, 2.4);
+        }
+        bultosMalla.count = cantidadBultos;
+        bultosMalla.instanceMatrix.needsUpdate = true;
 
         if (siloT >= CAPACIDAD_SILO) siloT = CAPACIDAD_SILO;
         if (siloT >= CAPACIDAD_SILO - 0.01) {
@@ -819,10 +1017,10 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
         }
         grano.scale.y = Math.max(0.01, Math.min(1, siloT / CAPACIDAD_SILO) * 13.2);
 
-        nubes.forEach((nube) => {
+        for (const nube of nubes) {
             nube.position.x += dt * 1.2;
             if (nube.position.x > 220) nube.position.x = -220;
-        });
+        }
     }
 
     function actualizarHud(): void {
@@ -834,6 +1032,14 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
                 mejor = indice;
                 camionActivo = camion;
             }
+        }
+        // El camión que sale todavía pasa por la tara: con el recorrido completo sigue siendo el activo hasta irse.
+        const saliente = recorridoCompleto && !camionActivo ? camiones.find((camion) => camion.etapa === "leave") : undefined;
+        if (saliente) {
+            camionActivo = saliente;
+            pasoActual = saliente.tarado ? "leave" : "tara";
+            mensajeActual = saliente.tarado ? "Camión descargado, saliendo del predio…" : MENSAJES.tara;
+            return;
         }
         if (!camionActivo) {
             pasoActual = null;
@@ -873,16 +1079,25 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
         const alto = Math.max(1, contenedor.clientHeight);
         renderer.setSize(ancho, alto, false);
         camara.aspect = ancho / alto;
+        // En un celular vertical el campo de 45° corta el camión a los costados: se abre hasta cubrir lo mismo que una pantalla 16:10.
+        camara.fov = Math.min(75, THREE.MathUtils.radToDeg(2 * Math.atan(TANGENTE_HORIZONTAL_MINIMA / Math.min(camara.aspect, 1.6))));
         camara.updateProjectionMatrix();
     }
 
-    const observador = new ResizeObserver(ajustarTamano);
+    actualizarCamara(0);
+    // Cambiar el tamaño borra el canvas: se redibuja ya para que no quede en blanco si el bucle está en pausa.
+    const observador = new ResizeObserver(() => {
+        ajustarTamano();
+        if (!contextoPerdido && !destruido) renderer.render(escena, camara);
+    });
     observador.observe(contenedor);
     ajustarTamano();
 
     let arrastre: [number, number] | null = null;
+    let recorridoArrastre = 0;
     function alPresionar(evento: PointerEvent): void {
         arrastre = [evento.clientX, evento.clientY];
+        recorridoArrastre = 0;
         renderer.domElement.setPointerCapture(evento.pointerId);
         renderer.domElement.style.cursor = "grabbing";
     }
@@ -895,25 +1110,72 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
     }
     function alMover(evento: PointerEvent): void {
         if (!arrastre) return;
-        objetivo.theta -= (evento.clientX - arrastre[0]) * 0.007;
-        objetivo.phi = Math.min(1.5, Math.max(0.15, objetivo.phi - (evento.clientY - arrastre[1]) * 0.007));
+        const recorridoPrevio = recorridoArrastre;
+        const dx = evento.clientX - arrastre[0];
+        // Con pan-y el dedo que baja la página manda unos píxeles verticales antes del scroll: no mueven la cámara.
+        const dy = !capturaRueda && evento.pointerType === "touch" ? 0 : evento.clientY - arrastre[1];
+        recorridoArrastre += Math.abs(dx) + Math.abs(dy);
+        // Un toque o el inicio de un scroll no cuentan: sólo un arrastre real le saca la cámara al recorrido guiado.
+        if (recorridoPrevio <= 6 && recorridoArrastre > 6) opciones.onArrastre?.();
+        objetivo.theta -= dx * 0.007;
+        objetivo.phi = Math.min(1.5, Math.max(0.15, objetivo.phi - dy * 0.007));
         arrastre = [evento.clientX, evento.clientY];
     }
+
     function alDesplazar(evento: WheelEvent): void {
         evento.preventDefault();
         objetivo.radio = Math.min(140, Math.max(10, objetivo.radio * (1 + Math.sign(evento.deltaY) * 0.08)));
     }
     renderer.domElement.addEventListener("pointerdown", alPresionar);
     renderer.domElement.addEventListener("pointerup", alSoltar);
+    renderer.domElement.addEventListener("pointercancel", alSoltar);
     renderer.domElement.addEventListener("pointermove", alMover);
-    renderer.domElement.addEventListener("wheel", alDesplazar, { passive: false });
+    if (capturaRueda) renderer.domElement.addEventListener("wheel", alDesplazar, { passive: false });
 
     let destruido = false;
+    let corriendo = false;
+    let enPantalla = true;
+    let pausadoPorUsuario = false;
+    let contextoPerdido = false;
     let identificadorAnimacion = 0;
     let ultimo = performance.now();
 
+    // Único lugar que arranca o corta el bucle: pantalla, pestaña, pausa y contexto no pueden pedir dos cuadros a la vez.
+    function sincronizarBucle(): void {
+        const debeCorrer = !destruido && enPantalla && !document.hidden && !pausadoPorUsuario && !contextoPerdido;
+        if (debeCorrer === corriendo) return;
+        corriendo = debeCorrer;
+        if (corriendo) {
+            // Reanuda desde ahora: el tiempo en pausa no se simula de golpe.
+            ultimo = performance.now();
+            identificadorAnimacion = requestAnimationFrame(bucle);
+        } else {
+            cancelAnimationFrame(identificadorAnimacion);
+        }
+    }
+
+    const observadorPantalla = new IntersectionObserver((entradas) => {
+        enPantalla = entradas[entradas.length - 1].isIntersecting;
+        sincronizarBucle();
+    });
+    observadorPantalla.observe(contenedor);
+    document.addEventListener("visibilitychange", sincronizarBucle);
+
+    function alPerderContexto(evento: Event): void {
+        evento.preventDefault();
+        contextoPerdido = true;
+        sincronizarBucle();
+        opciones.onContextoPerdido?.();
+    }
+    function alRecuperarContexto(): void {
+        contextoPerdido = false;
+        sincronizarBucle();
+    }
+    renderer.domElement.addEventListener("webglcontextlost", alPerderContexto);
+    renderer.domElement.addEventListener("webglcontextrestored", alRecuperarContexto);
+
     function bucle(ahora: number): void {
-        if (destruido) return;
+        if (!corriendo) return;
         identificadorAnimacion = requestAnimationFrame(bucle);
         const dtCrudo = Math.min(0.05, (ahora - ultimo) / 1000);
         const dt = dtCrudo * velocidad;
@@ -928,7 +1190,7 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
             reportar();
         }
     }
-    identificadorAnimacion = requestAnimationFrame(bucle);
+    sincronizarBucle();
     reportar();
 
     return {
@@ -961,19 +1223,34 @@ export function crearMonitor3D(contenedor: HTMLElement, opciones: OpcionesMonito
         alejar() {
             objetivo.radio = Math.min(140, objetivo.radio * 1.25);
         },
+        pausar(pausado) {
+            pausadoPorUsuario = pausado;
+            sincronizarBucle();
+        },
         destruir() {
             if (destruido) return;
             destruido = true;
-            cancelAnimationFrame(identificadorAnimacion);
+            sincronizarBucle();
             observador.disconnect();
+            observadorPantalla.disconnect();
+            document.removeEventListener("visibilitychange", sincronizarBucle);
             renderer.domElement.removeEventListener("pointerdown", alPresionar);
             renderer.domElement.removeEventListener("pointerup", alSoltar);
+            renderer.domElement.removeEventListener("pointercancel", alSoltar);
             renderer.domElement.removeEventListener("pointermove", alMover);
-            renderer.domElement.removeEventListener("wheel", alDesplazar);
+            if (capturaRueda) renderer.domElement.removeEventListener("wheel", alDesplazar);
+            renderer.domElement.removeEventListener("webglcontextlost", alPerderContexto);
+            renderer.domElement.removeEventListener("webglcontextrestored", alRecuperarContexto);
+            camiones.forEach(quitarCamion);
+            camiones.length = 0;
+            granosMalla.dispose();
+            bultosMalla.dispose();
             geometrias.forEach((geometria) => geometria.dispose());
             materiales.forEach((material) => material.dispose());
             texturas.forEach((textura) => textura.dispose());
             renderer.dispose();
+            // Libera el contexto ya: la landing puede montar y desmontar la escena varias veces.
+            renderer.forceContextLoss();
             renderer.domElement.remove();
         }
     };
