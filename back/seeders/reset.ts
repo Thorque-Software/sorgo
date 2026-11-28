@@ -7,7 +7,9 @@ import {
     vehiculosTable,
     viajesTable,
     viajeDestinosTable,
-    documentosTable,
+    documentosTable as documentosLegajoTable,
+    documentBatchesTable,
+    documentsTable as documentosOcrTable,
     silosTable,
     siloDiasTable,
     turnosTable
@@ -20,7 +22,9 @@ const TABLAS_SEEDEADAS = [
     vehiculosTable,
     viajesTable,
     viajeDestinosTable,
-    documentosTable,
+    documentosLegajoTable,
+    documentBatchesTable,
+    documentosOcrTable,
     silosTable,
     siloDiasTable,
     turnosTable
@@ -31,7 +35,14 @@ const TABLAS_SEEDEADAS = [
 // `generatedAlwaysAsIdentity`, así que un re-run del seeder siempre arranca
 // de ids limpios.
 export async function resetSeedData(): Promise<void> {
-    const nombresTablas = TABLAS_SEEDEADAS.map((tabla) => sql.identifier(getTableName(tabla)));
+    const nombresTablas = TABLAS_SEEDEADAS.map((tabla) =>
+        sql.identifier(getTableName(tabla))
+    );
 
-    await db.execute(sql`truncate table ${sql.join(nombresTablas, sql.raw(", "))} restart identity cascade`);
+    await db.execute(
+        sql`truncate table ${sql.join(
+            nombresTablas,
+            sql.raw(", ")
+        )} restart identity cascade`
+    );
 }

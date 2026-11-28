@@ -25,8 +25,10 @@ export const userValidator = {
     pk
 };
 
+// El campo se llama `email` por compatibilidad con el contrato existente,
+// pero acepta email o username: el repositorio resuelve cuál es.
 export const loginUserValidator = z.object({
-    email: z.string().toLowerCase(),
+    email: z.string().trim().toLowerCase(),
     password: z.string(),
 });
 

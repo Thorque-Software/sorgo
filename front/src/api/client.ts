@@ -29,7 +29,13 @@ export class ApiError extends Error {
     }
 }
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
+
+if (!API_URL) {
+    throw new Error(
+        "Falta VITE_API_URL en front/.env (ejemplo: http://localhost:3000)"
+    );
+}
 
 // Vive en memoria (no en localStorage directo): quien decide de dónde sale
 // el token y dónde persiste la sesión es `auth/AuthContext.tsx`, esto sólo

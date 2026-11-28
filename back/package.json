@@ -46,6 +46,7 @@
         "test": "./scripts/test.sh",
         "test:coverage": "./scripts/test.sh --coverage",
         "seed": "bun seeders/index.ts",
+        "seed:prod": "NODE_ENV=prod node dist/seeders/index.js",
         "ocr": "bun scripts/ocr.ts",
         "ocr:mock": "OCR_MODE=mock bun scripts/ocr.ts",
         "ocr:bench": "bun scripts/ocr-bench.ts",

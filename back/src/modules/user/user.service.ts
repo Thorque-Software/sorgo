@@ -36,11 +36,11 @@ export function createUserService({ repository }: UserServiceDeps) {
         return { user: await repository.update({ id }, data), changed: true };
     };
 
-    const authenticate = async (email: string, password: string): Promise<User> => {
-        const credentials = await repository.findCredentials(email);
+    const authenticate = async (identifier: string, password: string): Promise<User> => {
+        const credentials = await repository.findCredentials(identifier);
         const match = await verifyPassword(password, credentials?.passwordHash ?? (await DUMMY_HASH));
 
-        if (!credentials || !match) throw new Unauthorized("Email o contraseña incorrectos");
+        if (!credentials || !match) throw new Unauthorized("Email/usuario o contraseña incorrectos");
 
         return credentials.user;
     };
