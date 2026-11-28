@@ -13,9 +13,13 @@ El análisis funcional está en [validacion-documental.md](validacion-documental
 y el detalle del motor de Wade en [reuso-wade.md](reuso-wade.md). Este documento
 es el plan de ejecución.
 
-> **Estado (28/11 12:25):** Fase 1 implementada en `back/src/lib/ocr/`.
-> `bun run ocr` lee las muestras y `bun run ocr:mock` fuerza fixtures. Falta
-> probar con el proveedor real: en este entorno no hay `DEEPSEEK_API_KEY`.
+> **Estado (28/11 12:38):** Fase 1 implementada en `back/src/lib/ocr/`.
+> `bun run ocr` lee las muestras y `bun run ocr:mock` fuerza fixtures. La key
+> cargada es de OpenAI, así que el modo real usa `gpt-5.4-mini`; DeepSeek
+> sigue soportado si se configura `DEEPSEEK_API_KEY`.
+>
+> **Prueba real:** 7/7 documentos detectados, campos críticos correctos,
+> 6,3 s y ~12k tokens con `gpt-5.4-mini` sobre las muestras ficticias.
 
 ## 1. Resultado esperado
 
@@ -213,7 +217,8 @@ promesa. Si una fase se pasa, se corta por el plan de corte de la sección 7.
 - [ ] Definir los campos críticos por documento (los de la sección 3).
 - [ ] Dejar el fixture JSON de los tres casos de demo: verde, amarillo y rojo.
 - [ ] Agregar variables de entorno:
-      `DEEPSEEK_API_KEY` (opcional), `OCR_MODEL`, `OCR_MODE`, `OCR_MAX_PAGES`.
+      `OPENAI_API_KEY` / `DEEPSEEK_API_KEY` (opcionales), `OCR_MODEL`,
+      `OCR_MODE`, `OCR_MAX_PAGES`.
 - [ ] Acordar con Diego el JSON de respuesta y con Ivon el `entityType` /
       `entityId`.
 
@@ -366,13 +371,14 @@ El estado del legajo (`sin_documentos`, `en_revision`, `habilitado`,
 
 ### Modelo
 
-- Base URL: `https://api.deepseek.com`.
-- Default: `deepseek-flash` (visión, JSON mode, bajo costo).
-- Si la CPE no sale bien: subir resolución o revisar el prompt; no cambiar a
-  un modelo sin visión.
+- OpenAI: `https://api.openai.com/v1`, default `gpt-5.4-mini`.
+- DeepSeek: `https://api.deepseek.com`, default `deepseek-flash`.
+- `OCR_MODE=auto` detecta el proveedor por la key: primero DeepSeek, después
+  OpenAI; si no hay ninguna, mock.
 - `OCR_MODE=mock` para tests y demo sin key.
-- `OCR_MODE=deepseek` para la muestra real.
-- Si no hay `DEEPSEEK_API_KEY`, el servicio no falla: queda `en_revision`.
+- `OCR_MODE=openai` o `deepseek` fuerza el proveedor.
+- Si no hay key del proveedor forzado, el servicio no falla: queda
+  `en_revision`.
 
 ### Prompt
 
@@ -429,7 +435,7 @@ posibilidad de revisión manual y la relación con el QR.
 | VTV vencida | Rojo, `DOC_VENCIDO` |
 | Foto borrosa de licencia | Amarillo, `OCR_BAJA_CONFIANZA` |
 | CPE sin `N° Turno` | Amarillo, `CAMPO_ILEGIBLE` o `DOC_FALTANTE` |
-| Sin `DEEPSEEK_API_KEY` | `en_revision`, no rompe |
+| Sin `OPENAI_API_KEY` ni `DEEPSEEK_API_KEY` | `en_revision`, no rompe |
 
 ### Medición
 
@@ -449,9 +455,9 @@ medir todos los campos: alcanza con los que bloquean el ingreso.
 
 ## 10. Decisiones abiertas
 
-1. **Proveedor:** DeepSeek (`deepseek-flash`) contra
-   `https://api.deepseek.com`. El cliente es OpenAI-compatible, así que otro
-   proveedor sólo cambia la base URL y el modelo.
+1. **Proveedor:** OpenAI (`gpt-5.4-mini`) con la key cargada en el entorno.
+   DeepSeek (`deepseek-flash`) queda soportado con `DEEPSEEK_API_KEY`; el
+   cliente es OpenAI-compatible y sólo cambia la base URL y el modelo.
 2. **Key en el onebox:** si no se puede cargar, la demo usa `mock` y el flujo
    sigue.
 3. **Entidad del legajo:** `driverId` / `vehicleId` / `tripId` los define Ivon.

@@ -7,6 +7,7 @@ import {
     normalizeCuit,
     normalizeDni,
     normalizeDominio,
+    resolveOcrConfig,
     toIsoDate
 } from "../src/lib/ocr";
 import { extraccionSchema } from "../src/lib/ocr/schema";
@@ -72,12 +73,50 @@ describe("schema de extracción", () => {
 describe("configuración del lector", () => {
     it("sin API key usa el modo mock", () => {
         expect(createOcrReaderFromEnv({})).toBeDefined();
+        expect(resolveOcrConfig({})).toEqual({ mode: "mock" });
+    });
+
+    it("detecta OpenAI por su key", () => {
+        expect(
+            resolveOcrConfig({
+                OPENAI_API_KEY: "sk-test",
+                OCR_MODE: "openai",
+                OCR_MODEL: "gpt-5.4-mini"
+            })
+        ).toEqual({
+            mode: "api",
+            provider: "openai",
+            apiKey: "sk-test",
+            baseURL: "https://api.openai.com/v1",
+            model: "gpt-5.4-mini"
+        });
+    });
+
+    it("detecta DeepSeek por su key", () => {
+        expect(
+            resolveOcrConfig({
+                DEEPSEEK_API_KEY: "sk-test",
+                OCR_MODE: "deepseek"
+            })
+        ).toEqual({
+            mode: "api",
+            provider: "deepseek",
+            apiKey: "sk-test",
+            baseURL: "https://api.deepseek.com",
+            model: "deepseek-flash"
+        });
     });
 
     it("si se fuerza DeepSeek sin API key, falla con un error claro", () => {
         expect(() =>
             createOcrReaderFromEnv({ OCR_MODE: "deepseek" })
         ).toThrow(/DEEPSEEK_API_KEY/);
+    });
+
+    it("si se fuerza OpenAI sin API key, falla con un error claro", () => {
+        expect(() =>
+            createOcrReaderFromEnv({ OCR_MODE: "openai" })
+        ).toThrow(/OPENAI_API_KEY/);
     });
 });
 

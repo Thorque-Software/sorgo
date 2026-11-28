@@ -1,13 +1,19 @@
-import "dotenv/config";
+import * as dotenv from "dotenv";
 import { readFile, readdir } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { todayInArgentina } from "../src/lib/argentinaDate";
 import {
     buildOcrResult,
     createOcrReaderFromEnv,
+    resolveOcrConfig,
     toFileInput,
     type FileInput
 } from "../src/lib/ocr";
+
+// Acepta back/.env o el .env de la raíz del repo (donde el equipo suele
+// cargar la key). El primero que exista gana; no se sobreescriben variables.
+dotenv.config({ path: resolve(process.cwd(), ".env"), quiet: true });
+dotenv.config({ path: resolve(import.meta.dir, "../../.env"), quiet: true });
 
 const samplesDir = resolve(
     import.meta.dir,
@@ -48,11 +54,12 @@ async function main() {
     }
 
     const pages = await Promise.all(paths.map(toInput));
+    const config = resolveOcrConfig();
     const reader = createOcrReaderFromEnv();
-    const hasKey =
-        process.env.DEEPSEEK_API_KEY?.trim() ||
-        process.env.OPENAI_API_KEY?.trim();
-    const mode = process.env.OCR_MODE ?? (hasKey ? "deepseek" : "mock");
+    const mode =
+        config.mode === "mock"
+            ? "mock"
+            : `${config.provider}:${config.model}`;
 
     const startedAt = Date.now();
     const read = await reader.readPages(pages);
