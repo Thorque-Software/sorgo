@@ -105,7 +105,7 @@ export function valorDeSupuesto(clave: ClaveSupuesto): string {
     return `${rangoDe(clave)} ${unidad} (se usa ${numero.format(valor)})`;
 }
 
-export function origenDe(clave: ClaveSupuesto): string {
+function origenDe(clave: ClaveSupuesto): string {
     const { tipo } = SUPUESTOS[clave];
     const atribuible = tipo === "dato" || tipo === "dato_referencia";
     const { fuente, segun } = DETALLE_SUPUESTO[clave];
@@ -202,7 +202,7 @@ export const GUION: readonly PasoGuion[] = [
         horasParado: HORAS_HOY,
         horasHoyComparadas: null,
         minimoS: 9,
-        maximoS: 16
+        maximoS: 22
     },
     {
         id: "hoy-total",
@@ -289,11 +289,11 @@ export const GUION: readonly PasoGuion[] = [
                 origen: NOMBRE_TIPO.estimacion_propia
             }
         ],
-        escena: { ...MUNDO_SORGO, vista: "seguir", camionEn: "salida", duracion: 30, ingreso: "qr", descarga: true },
+        escena: { ...MUNDO_SORGO, vista: "seguir", camionEn: "tara", duracion: 30, ingreso: "qr", descarga: true },
         horasParado: HORAS_SORGO,
         horasHoyComparadas: HORAS_HOY,
         minimoS: 12,
-        maximoS: 50
+        maximoS: 90
     },
     {
         id: "resultado",

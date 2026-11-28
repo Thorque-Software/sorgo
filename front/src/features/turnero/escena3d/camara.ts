@@ -20,7 +20,7 @@ export type LiderCamara = {
 /** "ingresoManual" abre el ingreso para que entren la persona que revisa y la pizarra con los papeles. */
 export type ClaveToma = VistaGuion | "ingresoAmplia" | "seguimiento" | "ingresoManual";
 
-export type Director = {
+type Director = {
     actualizar: (dt: number, lider: LiderCamara | null, camara: THREE.PerspectiveCamera) => void;
     irA: (vista: ClaveToma) => void;
     /** El próximo cuadro salta a la toma sin viajar: va en el pico de un fundido. */

@@ -34,7 +34,7 @@ const ALTO_PLATAFORMA = 0.36;
 /** El visor de la balanza queda delante del paragolpes y mira a la cámara: no tapa al camión. */
 const VISOR = { x: 5.2, z: -5.6, rotY: Math.PI + 0.36, y: 3.95, ancho: 4.3, alto: 2.15 };
 /** El cabezal del lector gira hacia adelante: la pantalla mira a la ventanilla y a la toma del ingreso a la vez. */
-export const GIRO_LECTOR = 1.05;
+const GIRO_LECTOR = 1.05;
 /** Pizarra de la revisión manual, del lado del chofer y de cara a la toma. */
 const PIZARRA = { x: -4.6, z: -3.6, rotY: 2.3, ancho: 1.28, alto: 1.6 };
 const SEMAFORO = { x: 2.3, z: 3.2 };
@@ -42,7 +42,7 @@ const ANILLO_LECTOR: Record<EstadoLector, number> = { espera: 0x9fd3ff, leyendo:
 const ALTO_NAVE = 17;
 const RAMPA = 2.8;
 
-export type DependenciasPlanta = {
+type DependenciasPlanta = {
     escena: THREE.Scene;
     recursos: Recursos;
     paleta: Paleta;

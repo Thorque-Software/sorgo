@@ -37,7 +37,7 @@ const PUNTO_COMUN: Punto = { x: 80, z: CARRIL_IDA };
 const VELOCIDAD_TIERRA = { seca: 8, mojada: 4.5 };
 const VELOCIDAD_PLAYA = 6;
 /** Más de tres veces la velocidad real ya no se lee como un viaje: pasado ese punto la escena corta y arranca más cerca. */
-export const FACTOR_MAXIMO = 3;
+const FACTOR_MAXIMO = 3;
 const FACTOR_MINIMO = 0.5;
 export const FUNDIDO = { baja: 0.3, sube: 0.5 };
 const DT_SIMULACION = 1 / 30;
@@ -49,7 +49,7 @@ export const SEGUNDOS_POR_PAPEL = 1.6;
 export const INICIO_PAPELES = 0.8;
 /** El último papel queda tildado un momento antes de dar la revisión por terminada. */
 export const DURACION_MANUAL = INICIO_PAPELES + PAPELES.length * SEGUNDOS_POR_PAPEL + 0.6;
-export const DURACION_CERRADO = 1.2;
+const DURACION_CERRADO = 1.2;
 
 export const ESCENA_INICIAL: EscenaGuion = {
     vista: "aerea",
@@ -65,7 +65,7 @@ export const ESCENA_INICIAL: EscenaGuion = {
 
 type LugarDeRuta = "campo" | "tierra" | "anillo" | "ruta";
 
-export type RutaGuion = {
+type RutaGuion = {
     nombre: "directa" | "playa";
     trazado: Trazado;
     configuracion: { seca: ConfiguracionRecorrido; mojada: ConfiguracionRecorrido };
@@ -289,7 +289,7 @@ function indiceEstacion(ruta: RutaGuion, lugar: LugarGuion): number {
 }
 
 /** Hasta dónde va el protagonista: el lugar pedido, o con descarga la salida (o la tara, si es lo pedido). */
-export function topeDe(ruta: RutaGuion, escena: EscenaGuion, lugarEnCola: number | null): number {
+function topeDe(ruta: RutaGuion, escena: EscenaGuion, lugarEnCola: number | null): number {
     if (escena.camionEn === "playa") return sEnCola(ruta, lugarEnCola ?? 0);
     const indice = indiceEstacion(ruta, escena.camionEn);
     if (indice < 0) return ruta.lugares[escena.camionEn as LugarDeRuta];

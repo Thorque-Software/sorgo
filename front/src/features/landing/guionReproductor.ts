@@ -1,6 +1,6 @@
 export type Velocidad = 0.5 | 1 | 2;
 
-export const VELOCIDADES: readonly Velocidad[] = [0.5, 1, 2];
+const VELOCIDADES: readonly Velocidad[] = [0.5, 1, 2];
 
 /** "avance": el camión viaja hasta el lugar del paso; "salto": aparece ahí de una; "reinicio": la escena vuelve a cero antes. */
 export type Llegada = "avance" | "salto" | "reinicio";

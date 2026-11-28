@@ -50,7 +50,7 @@ export type Recorrido = {
     tope: number;
 };
 
-export type DimensionesEquipo = { ejeTractor: number; quintaRueda: number; distanciaEjeSemi: number };
+type DimensionesEquipo = { ejeTractor: number; quintaRueda: number; distanciaEjeSemi: number };
 export type PoseEquipo = { tractor: Pose; semi: Pose };
 
 export const INCLINACION_MAXIMA = (42 * Math.PI) / 180;
@@ -234,7 +234,7 @@ export function poseEquipo(trazado: Trazado, s: number, dimensiones: Dimensiones
     salida.semi.rumbo = Math.atan2(pernoZ - ejeTrasero.z, pernoX - ejeTrasero.x);
 }
 
-export function inclinacionVolcadora(t: number): number {
+function inclinacionVolcadora(t: number): number {
     const fin1 = FASES_VOLCADORA.calzas;
     const fin2 = fin1 + FASES_VOLCADORA.subida;
     const fin3 = fin2 + FASES_VOLCADORA.vuelco;
@@ -246,7 +246,7 @@ export function inclinacionVolcadora(t: number): number {
 }
 
 /** El grano empieza a correr pasada la mitad de la subida y la caja queda vacía antes de que la plataforma baje. */
-export function cargaVolcadora(t: number): number {
+function cargaVolcadora(t: number): number {
     const inicio = FASES_VOLCADORA.calzas + FASES_VOLCADORA.subida * 0.55;
     const fin = FASES_VOLCADORA.calzas + FASES_VOLCADORA.subida + FASES_VOLCADORA.vuelco - 0.6;
     return 1 - suave((t - inicio) / (fin - inicio));

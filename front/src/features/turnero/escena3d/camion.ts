@@ -5,7 +5,7 @@ import { crearLote } from "./recursos";
 import type { Lote, Paleta, Recursos } from "./recursos";
 import type { PoseEquipo } from "./recorrido";
 
-export type ColoresEquipo = { cabina: number; semi: number; lona: number };
+type ColoresEquipo = { cabina: number; semi: number; lona: number };
 
 const COLORES_CABINA = [0xc7362b, 0xe8e6df, 0x2a5aa0, 0xe0a21e, 0x2f7a4c, 0xd9622b];
 const COLORES_SEMI = [0xd8d2c0, 0x9aa5ad, 0xc2412f, 0x2f5c8a, 0xe2dccd];
@@ -41,7 +41,7 @@ const MEDIO_SEMI = (EQUIPO.frenteSemi + COLA) / 2;
 const LARGO_SEMI = EQUIPO.frenteSemi - COLA;
 
 /** Tractor con cabina adelantada; origen en el eje motriz a ras del piso, +X hacia adelante, -Z del lado del chofer. */
-export function dibujarTractor(lote: Lote, colores: ColoresEquipo, luces: boolean): void {
+function dibujarTractor(lote: Lote, colores: ColoresEquipo, luces: boolean): void {
     const cabina = colores.cabina;
     lote.caja(5.9, 0.3, 0.9, 1.85, 0.85, 0, OSCURO);
     lote.caja(2.25, 2.4, 2.5, 3.83, 2.35, 0, cabina);
@@ -82,7 +82,7 @@ export function dibujarTractor(lote: Lote, colores: ColoresEquipo, luces: boolea
 }
 
 /** Semirremolque cerealero; origen en el perno rey a ras del piso. La compuerta y la carga van aparte porque se mueven. */
-export function dibujarSemi(lote: Lote, colores: ColoresEquipo, luces: boolean): void {
+function dibujarSemi(lote: Lote, colores: ColoresEquipo, luces: boolean): void {
     const caja = colores.semi;
     const costilla = sombra(caja, 0.78);
     const piso = EQUIPO.pisoSemi;
@@ -128,14 +128,14 @@ export function dibujarSemi(lote: Lote, colores: ColoresEquipo, luces: boolean):
     lote.caja(0.05, 0.14, 0.3, COLA - 0.05, piso - 0.2, -0.92, 0x5a0d0a, { material: luces ? "freno" : "mate" });
 }
 
-export function dibujarCompuerta(lote: Lote, colores: ColoresEquipo): void {
+function dibujarCompuerta(lote: Lote, colores: ColoresEquipo): void {
     lote.caja(0.08, 1.9, 2.5, 0, -0.95, 0, colores.semi);
     for (let z = -1; z <= 1; z += 0.5) lote.caja(0.04, 1.9, 0.06, -0.06, -0.95, z, sombra(colores.semi, 0.78));
     lote.caja(0.05, 0.08, 2.5, -0.06, -1.82, 0, 0x3a3d40);
 }
 
 /** El rayo de color desparejo hace que el giro se note. */
-export function dibujarRueda(lote: Lote, x: number, y: number, z: number, rotacion = 0, simple = false): void {
+function dibujarRueda(lote: Lote, x: number, y: number, z: number, rotacion = 0, simple = false): void {
     lote.cilindro(EQUIPO.radioRueda, 0.3, x, y, z, 0x18191b, { rx: Math.PI / 2, segmentos: simple ? 10 : 16 });
     lote.pieza(new THREE.CylinderGeometry(0.3, 0.3, 0.32, simple ? 6 : 12), x, y, z, 0xa8adb2, { rx: Math.PI / 2 });
     if (simple) return;
@@ -147,7 +147,7 @@ type Rueda = { parte: "tractor" | "semi"; x: number; z: number; dirige: boolean 
 
 const ADELANTE = EQUIPO.ejeTractor - EQUIPO.ejeDelantero;
 
-export const RUEDAS: readonly Rueda[] = [
+const RUEDAS: readonly Rueda[] = [
     { parte: "tractor", x: ADELANTE, z: 1.02, dirige: true },
     { parte: "tractor", x: ADELANTE, z: -1.02, dirige: true },
     ...[0.72, 1.06, -0.72, -1.06].map((z) => ({ parte: "tractor" as const, x: 0, z, dirige: false })),
@@ -215,7 +215,7 @@ export type EstadoEquipo = {
     balanceo: number;
 };
 
-export type Flota = {
+type Flota = {
     agregar: (id: number, colores: ColoresEquipo, grano: Grano) => Equipo;
     quitar: (equipo: Equipo) => void;
     ubicar: (equipo: Equipo, estado: EstadoEquipo) => void;

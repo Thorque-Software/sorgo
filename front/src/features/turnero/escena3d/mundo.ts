@@ -41,7 +41,7 @@ export type EstadoMundo = {
     sEta: number;
 };
 
-export type Mundo = {
+type Mundo = {
     actualizar: (dt: number, tiempo: number, estado: EstadoMundo) => void;
     /** 0 seco, 1 lloviendo: la escena baja el sol con esto. */
     mojado: () => number;
@@ -49,7 +49,7 @@ export type Mundo = {
     sombraDeLaFila: (activa: boolean) => void;
 };
 
-export type DependenciasMundo = {
+type DependenciasMundo = {
     escena: THREE.Scene;
     recursos: Recursos;
     paleta: Paleta;

@@ -72,7 +72,7 @@ export type Paleta = {
 /** Hacia dónde está el sol; lo usan las luces de la escena y el sombreado horneado del paisaje lejano. */
 export const DIRECCION_SOL = new THREE.Vector3(-0.8, 0.55, 0.35).normalize();
 
-export type Transformacion = {
+type Transformacion = {
     /** Oscurece las caras que no miran al sol: da volumen a lo que se dibuja sin luz. */
     horneado?: boolean;
     rx?: number;
@@ -243,7 +243,7 @@ export type Atlas = {
 };
 
 /** Plano con la porción del atlas que tiene el dibujo, y la clave del material de su página. */
-export type PiezaAtlas = { geometria: THREE.PlaneGeometry; material: string };
+type PiezaAtlas = { geometria: THREE.PlaneGeometry; material: string };
 
 type PaginaAtlas = {
     ctx: CanvasRenderingContext2D;

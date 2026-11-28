@@ -14,7 +14,7 @@ const LARGO_RUTA = 2600;
 const PLANTA = { x0: -84, x1: 142, z0: -150, z1: -12 };
 const FIN_BANQUINA = 6.3;
 /** Fin del pasto de la ruta: los lotes y el patio arrancan justo acá, sin pisarse. */
-export const FIN_VERDE = 12;
+const FIN_VERDE = 12;
 const LINEA_BORDE = 3.45;
 const CAMINO_TIERRA_X = -330;
 
@@ -188,12 +188,12 @@ function dibujarPueblo(lote: Lote): void {
     });
 }
 
-export type Paisaje = {
+type Paisaje = {
     /** mojado oscurece el cielo; la cámara decide si vale la pena dibujar el sorgo en 3D. */
     actualizar: (dt: number, tiempo: number, camara: THREE.Vector3, mojado: number) => void;
 };
 
-export type DependenciasPaisaje = {
+type DependenciasPaisaje = {
     escena: THREE.Scene;
     recursos: Recursos;
     paleta: Paleta;
