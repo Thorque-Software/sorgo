@@ -6,10 +6,10 @@ import { z } from 'zod';
 // `select` excluye siempre `password`: estructuralmente imposible devolver el
 // hash en una respuesta, sin depender de que cada controller se acuerde de omitirlo.
 const select = createSelectSchema(usersTable).omit({ password: true });
-const insert = createInsertSchema(usersTable, { email: z.string().email() });
-const update = z.object({
-    email: z.string().email()
-}).partial();
+// Minúsculas en el borde: el email es la credencial del login y el índice único distingue mayúsculas.
+const email = z.string().email().toLowerCase();
+const insert = createInsertSchema(usersTable, { email });
+const update = z.object({ email }).partial();
 const pk = createPkSchema(usersTable);
 
 export type UserInsert = z.infer<typeof insert>;
@@ -25,7 +25,7 @@ export const userValidator = {
 };
 
 export const loginUserValidator = z.object({
-    username: z.string(),
+    email: z.string().toLowerCase(),
     password: z.string(),
 });
 

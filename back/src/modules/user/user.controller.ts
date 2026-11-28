@@ -31,12 +31,13 @@ export function createUserController({ service }: UserControllerDeps) {
     // firma acá, después de que el service sólo confirma la credencial.
     const login: RequestHandler = async (req, res) => {
         const body = loginUserValidator.parse(req.body);
-        const user = await service.authenticate(body.username, body.password);
+        const user = await service.authenticate(body.email, body.password);
 
         res.status(200).json({
             success: true,
             message: "login exitoso",
-            token: signToken(user)
+            token: signToken(user),
+            username: user.username
         });
     }
 

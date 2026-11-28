@@ -13,6 +13,9 @@ export function createUserService({ repository }: UserServiceDeps) {
         if (await repository.existsByUsername(body.username)) {
             throw new ValidationError("Ya existe un usuario con este username");
         }
+        if (await repository.existsByEmail(body.email)) {
+            throw new ValidationError("Ya existe una cuenta con este email");
+        }
 
         const password = await bcrypt.hash(body.password, 10);
 
@@ -30,11 +33,11 @@ export function createUserService({ repository }: UserServiceDeps) {
         return { user: await repository.update({ id }, data), changed: true };
     };
 
-    const authenticate = async (username: string, password: string): Promise<User> => {
-        const credentials = await repository.findCredentials(username);
+    const authenticate = async (email: string, password: string): Promise<User> => {
+        const credentials = await repository.findCredentials(email);
         const match = credentials ? await bcrypt.compare(password, credentials.passwordHash) : false;
 
-        if (!credentials || !match) throw new Unauthorized("Usuario o contraseña incorrectos");
+        if (!credentials || !match) throw new Unauthorized("Email o contraseña incorrectos");
 
         return credentials.user;
     };

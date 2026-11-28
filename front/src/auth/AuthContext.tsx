@@ -78,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const login = useCallback(async (input: LoginInput) => {
         const response = await loginRequest(input);
-        const session: Session = { username: input.username, token: response.token };
+        const session: Session = { username: response.username, token: response.token };
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
         setAuthToken(session.token);
@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const register = useCallback(
         async (input: RegisterInput) => {
             await registerRequest(input);
-            await login({ username: input.username, password: input.password });
+            await login({ email: input.email, password: input.password });
         },
         [login]
     );

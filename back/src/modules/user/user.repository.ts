@@ -47,10 +47,20 @@ export function createUserRepository({ db }: UserRepositoryDeps) {
         return rows.length > 0;
     };
 
+    const existsByEmail = async (email: string): Promise<boolean> => {
+        const rows = await db
+            .select({ id: usersTable.id })
+            .from(usersTable)
+            .where(eq(usersTable.email, email))
+            .limit(1);
+
+        return rows.length > 0;
+    };
+
     // Devuelve undefined si no existe: el login no debe distinguir "usuario
     // inexistente" de "contraseña incorrecta".
-    const findCredentials = async (username: string): Promise<{ user: User; passwordHash: string } | undefined> => {
-        const [row] = await db.select().from(usersTable).where(eq(usersTable.username, username)).limit(1);
+    const findCredentials = async (email: string): Promise<{ user: User; passwordHash: string } | undefined> => {
+        const [row] = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
 
         return row && { user: userValidator.select.parse(row), passwordHash: row.password };
     };
@@ -60,6 +70,7 @@ export function createUserRepository({ db }: UserRepositoryDeps) {
         insert,
         update,
         existsByUsername,
+        existsByEmail,
         findCredentials
     };
 }
