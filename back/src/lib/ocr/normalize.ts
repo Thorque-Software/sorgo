@@ -7,6 +7,7 @@ import {
     type OcrDocument,
     type OcrResult
 } from "./schema";
+import { criticalFields, expectedFields } from "./critical";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -89,6 +90,15 @@ export const normalizeName = (value: string | null) => {
     );
 };
 
+const trailingCuit = /\s*[-–—·]?\s*\d{2}[.\s-]?\d{8}[.\s-]?\d\s*$/;
+
+// Algunos modelos pegan el CUIT al final del nombre o de la razón social.
+function withoutTrailingCuit(value: string | null): string | null {
+    if (!value) return null;
+    const stripped = value.replace(trailingCuit, "").trim();
+    return stripped || null;
+}
+
 /** Clave para comparar nombres: sin acentos, sin puntuación y en mayúsculas. */
 export function nameKey(value: string | null): string | null {
     const normalized = normalizeName(value);
@@ -166,8 +176,12 @@ function normalizeDocumento(documento: DocumentoValido): DocumentoValido {
                     ]),
                     dominio: normalizeDominio(documento.datos.dominio),
                     polizas: documento.datos.polizas.map((p) => p.trim()),
-                    compania: normalizeUpper(documento.datos.compania),
-                    asegurado: normalizeName(documento.datos.asegurado),
+                    compania: withoutTrailingCuit(
+                        normalizeUpper(documento.datos.compania)
+                    ),
+                    asegurado: withoutTrailingCuit(
+                        normalizeName(documento.datos.asegurado)
+                    ),
                     marca: normalizeUpper(documento.datos.marca),
                     modelo: normalizeUpper(documento.datos.modelo),
                     motor: normalizeUpper(documento.datos.motor),
@@ -189,7 +203,9 @@ function normalizeDocumento(documento: DocumentoValido): DocumentoValido {
                     chasis: normalizeUpper(documento.datos.chasis),
                     motor: normalizeUpper(documento.datos.motor),
                     condicion: normalizeUpper(documento.datos.condicion),
-                    titular: normalizeName(documento.datos.titular),
+                    titular: withoutTrailingCuit(
+                        normalizeName(documento.datos.titular)
+                    ),
                     documento_titular: normalizeDni(
                         documento.datos.documento_titular
                     )
@@ -228,13 +244,17 @@ function normalizeDocumento(documento: DocumentoValido): DocumentoValido {
                     ]),
                     numero_cpe: normalizeUpper(documento.datos.numero_cpe),
                     ctg: normalizeDigits(documento.datos.ctg),
-                    titular_carta_de_porte: normalizeName(
-                        documento.datos.titular_carta_de_porte
+                    titular_carta_de_porte: withoutTrailingCuit(
+                        normalizeName(documento.datos.titular_carta_de_porte)
                     ),
-                    remitente_comercial_productor: normalizeName(
-                        documento.datos.remitente_comercial_productor
+                    remitente_comercial_productor: withoutTrailingCuit(
+                        normalizeName(
+                            documento.datos.remitente_comercial_productor
+                        )
                     ),
-                    destinatario: normalizeName(documento.datos.destinatario),
+                    destinatario: withoutTrailingCuit(
+                        normalizeName(documento.datos.destinatario)
+                    ),
                     destino: normalizeUpper(documento.datos.destino),
                     planta_codigo: normalizeDigits(documento.datos.planta_codigo),
                     planta_direccion: normalizeUpper(
@@ -246,13 +266,15 @@ function normalizeDocumento(documento: DocumentoValido): DocumentoValido {
                     provincia_destino: normalizeUpper(
                         documento.datos.provincia_destino
                     ),
-                    empresa_transportista: normalizeName(
-                        documento.datos.empresa_transportista
+                    empresa_transportista: withoutTrailingCuit(
+                        normalizeName(documento.datos.empresa_transportista)
                     ),
                     cuit_transportista: normalizeCuit(
                         documento.datos.cuit_transportista
                     ),
-                    chofer: normalizeName(documento.datos.chofer),
+                    chofer: withoutTrailingCuit(
+                        normalizeName(documento.datos.chofer)
+                    ),
                     cuit_chofer: normalizeCuit(documento.datos.cuit_chofer),
                     dominio_chasis: normalizeDominio(
                         documento.datos.dominio_chasis
@@ -278,7 +300,7 @@ function normalizeDocumento(documento: DocumentoValido): DocumentoValido {
                     procedencia_provincia: normalizeUpper(
                         documento.datos.procedencia_provincia
                     ),
-                    renspa: normalizeUpper(documento.datos.renspa),
+                    renspa: normalizeDigits(documento.datos.renspa),
                     numero_turno: normalizeCode(documento.datos.numero_turno),
                     contingencia: normalizeUpper(documento.datos.contingencia),
                     desactivacion: normalizeUpper(documento.datos.desactivacion),
@@ -307,10 +329,12 @@ function normalizeDocumento(documento: DocumentoValido): DocumentoValido {
                     cuit_transportista: normalizeCuit(
                         documento.datos.cuit_transportista
                     ),
-                    empresa_transportista: normalizeName(
-                        documento.datos.empresa_transportista
+                    empresa_transportista: withoutTrailingCuit(
+                        normalizeName(documento.datos.empresa_transportista)
                     ),
-                    chofer: normalizeName(documento.datos.chofer),
+                    chofer: withoutTrailingCuit(
+                        normalizeName(documento.datos.chofer)
+                    ),
                     dni_chofer: normalizeDni(documento.datos.dni_chofer),
                     dominio_chasis: normalizeDominio(
                         documento.datos.dominio_chasis
@@ -404,6 +428,38 @@ function withValidFields(documento: DocumentoValido, pageCount: number) {
     };
 }
 
+// Si falta un campo que el documento suele traer, lo marcamos como no leído.
+// La confianza baja cuando falta un crítico o varios campos esperados: así la
+// validación manda el documento a revisión en vez de dejarlo en verde.
+function withReviewSignal(documento: DocumentoValido): DocumentoValido {
+    const datos = documento.datos as Record<string, unknown>;
+    const missing = (fields: string[]) =>
+        fields.filter((field) => {
+            const value = datos[field];
+            if (Array.isArray(value)) return value.length === 0;
+            return value == null || value === "";
+        });
+
+    const missingCritical = missing(criticalFields[documento.tipo] ?? []);
+    const missingExpected = missing(expectedFields[documento.tipo] ?? []);
+    const noLeidos = [...new Set([...missingCritical, ...missingExpected])];
+
+    if (noLeidos.length === 0) return documento;
+
+    const lowerConfidence =
+        missingCritical.length > 0 || missingExpected.length >= 2;
+
+    return {
+        ...documento,
+        confianza: lowerConfidence
+            ? Math.min(documento.confianza, 0.79)
+            : documento.confianza,
+        campos_ilegibles: [
+            ...new Set([...documento.campos_ilegibles, ...noLeidos])
+        ]
+    };
+}
+
 /**
  * Pasa la extracción cruda al resultado de Sorgo. `today` (YYYY-MM-DD, hora
  * Argentina) define qué está vencido.
@@ -420,6 +476,7 @@ export function buildOcrResult(
         validos.map(normalizeDocumento)
     )
         .map((doc) => withValidFields(doc, pageCount))
+        .map(withReviewSignal)
         .map((doc) => ({ ...doc, vencido: isExpired(doc, today) }));
 
     return {

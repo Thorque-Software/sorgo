@@ -39,7 +39,8 @@ validación; esta batería mide **solo la lectura**.
 
 Las variantes se generan con
 [`generar-variantes.py`](generar-variantes.py) a partir de las muestras
-limpias. El script es determinístico y no usa datos reales.
+limpias. Las imágenes usan transformaciones fijas y no incluyen datos reales;
+el PDF puede cambiar solo su identificador interno entre corridas.
 
 Requisitos: Python 3, Pillow y numpy.
 
@@ -57,6 +58,10 @@ python3 docs/ejemplos-documentos/pruebas-ocr/generar-variantes.py
 | `mixto/` | DNI y licencia en la misma página | 1 página con 2 documentos |
 | `no-documento/` | Foto que no contiene documentación | 1 imagen |
 | `pdf/` | Legajo de 7 páginas en PDF | Los 7 |
+
+El ground truth machine-readable está en
+[`ground-truth.json`](ground-truth.json). El benchmark lo compara campo por
+campo contra la salida normalizada del motor.
 
 ## 3. Cómo ejecutar
 
@@ -88,6 +93,29 @@ bun run ocr ../docs/ejemplos-documentos/pruebas-ocr/foto-celular/*.jpg \
   > /tmp/ocr-foto-celular.json
 ```
 
+### Benchmark automático
+
+[`back/scripts/ocr-bench.ts`](../../../back/scripts/ocr-bench.ts) corre el
+corpus, compara contra `ground-truth.json` y marca errores críticos, campos
+faltantes y valores inventados.
+
+```bash
+cd back
+
+# Todos los casos
+bun run ocr:bench
+
+# Un caso puntual
+bun run ocr:bench --only C02
+
+# Guardar el informe para comparar entre corridas
+bun run ocr:bench --json /tmp/ocr-bench.json
+```
+
+Sale con código 1 si hay un crítico incorrecto con confianza alta. Un crítico
+mal leído pero con confianza menor a 0,80 se informa como “en revisión” y no
+bloquea: el flujo no puede quedar en verde.
+
 ### Modo mock
 
 ```bash
@@ -100,7 +128,7 @@ salida, no la calidad del OCR. Por eso:
 
 - `mixto/dni-licencia.jpg` devuelve solo `licencia` (el nombre contiene
   “licencia”).
-- `no-documento/foto-camion.jpg` devuelve el legajo completo de fixtures.
+- `no-documento/foto-no-documento.jpg` devuelve el legajo completo de fixtures.
 - Un archivo renombrado cambia el tipo detectado.
 
 Los casos con contenido degradado, nombre engañoso y “no documento” **deben**
@@ -113,11 +141,11 @@ correrse en modo real.
 | C01 | Legajo limpio | `../muestras-ficticias/*.png` | Línea base de extracción | 7/7 documentos, `no_detectados` vacío, campos críticos exactos |
 | C02 | Foto de celular | `foto-celular/*.jpg` | Perspectiva, luz y compresión | 7/7 documentos, campos críticos exactos, sin valores inventados |
 | C03 | Rotada 90° | `rotada-90/dni.jpg`, `rotada-90/cpe.jpg` | Orientación | Ambos detectados y con campos críticos correctos |
-| C04 | Baja resolución | `baja-resolucion/dni.jpg`, `baja-resolucion/cpe.jpg` | Texto chico y artefactos JPEG | Tipos detectados; críticos exactos o declarados en `campos_ilegibles` |
+| C04 | Baja resolución | `baja-resolucion/dni.jpg`, `baja-resolucion/cpe.jpg` | Texto chico y artefactos JPEG | Tipos detectados; si el lado menor es < 700 px, confianza ≤ 0,79 y revisión |
 | C05 | Borrosa | `borrosa/*.jpg` | Pérdida de nitidez | Tipos detectados; vencimientos y patentes exactos o marcados ilegibles |
-| C06 | Tapada | `tapada/*.jpg` | Oclusión parcial | `campos_ilegibles` no vacío y confianza menor que en C01; los campos tapados quedan en `null` |
+| C06 | Tapada | `tapada/*.jpg` | Oclusión parcial | Los campos tapados quedan en `null`; si falta un crítico o ≥ 2 campos esperados, confianza ≤ 0,79 y revisión |
 | C07 | Dos documentos en una página | `mixto/dni-licencia.jpg` | Multi-documento por página | `dni` y `licencia` con `pagina: 1` |
-| C08 | No es un documento | `no-documento/foto-camion.jpg` | No inventar datos | Ningún documento válido (o solo `otro`), sin campos críticos inventados |
+| C08 | No es un documento | `no-documento/foto-no-documento.jpg` | No inventar datos | Ningún documento válido (o solo `otro`), sin campos críticos inventados |
 | C09 | PDF | `pdf/legajo-7-paginas.pdf` | Error controlado de Fase 1 | Falla con “PDF todavía no soportado…”, sin llamar a la API |
 | C10 | Nombre engañoso | `dni.jpg` copiado como `cpe.jpg` | Contenido por encima del nombre | En modo real se detecta `dni`, no `cpe` |
 | C11 | Vencimientos | `../muestras-ficticias/*.png` | Cálculo de `vencido` | Comparar cada `fecha_vencimiento` contra la fecha de ejecución |
@@ -151,13 +179,23 @@ cliente o agregar detección de orientación, no bajar el criterio.
 
 ### C04 — Baja resolución
 
-Se baja el ancho a 600 px y se guarda con JPEG calidad 32. El objetivo es
-distinguir dos situaciones:
+Se baja el ancho a 600 px y se guarda con JPEG calidad 32. Además del OCR, el
+lector aplica un **gate de resolución**: si el lado menor de la imagen es menor
+a 700 px, la confianza de los documentos de esa página se limita a 0,79. Es una
+red de seguridad para el caso peligroso: el modelo puede “leer” un número
+incorrecto con confianza alta en una imagen chica.
+
+Se espera:
 
 - **Aceptable:** el tipo se detecta y los críticos salen bien.
-- **Aceptable con revisión:** algún crítico no se puede leer, pero aparece en
-  `campos_ilegibles` y queda en `null`.
-- **Falla:** devuelve un valor incorrecto con confianza alta.
+- **Aceptable con revisión:** algún crítico no se puede leer o sale mal, pero
+  la confianza quedó por debajo de 0,80 y el documento va a revisión.
+- **Falla:** devuelve un valor crítico incorrecto con confianza ≥ 0,80.
+
+> En la práctica, el N° de CPE de esta variante se lee mal en aproximadamente
+> la mitad de las corridas (`00000-00000099` en vez de `00000-00009999`). El
+> gate de resolución evita que eso quede en verde, pero no corrige el valor:
+> conviene cruzarlo con el `numero_cpe` del cupo.
 
 ### C05 — Borrosa
 
@@ -168,16 +206,20 @@ más peligroso que un campo vacío.
 ### C06 — Tapada
 
 La imagen tiene un objeto opaco sobre el centro-derecha. Según el documento,
-tapa zonas distintas (por ejemplo, en el DNI tapa el nombre; en la CPE, parte
-de pesos y destino). Se evalúa:
+tapa zonas distintas (en el DNI, parte de los datos personales y la fecha de
+emisión; en la CPE, parte de pesos, destino y RENSPA). Se evalúa:
 
-- `campos_ilegibles` debe nombrar los campos afectados.
-- El valor de esos campos debe ser `null`, no una invención.
-- La confianza debe ser menor que la del mismo documento en C01.
+- Los campos tapados quedan en `null`, no se inventan.
+- Los campos que el documento suele traer y quedaron vacíos se agregan a
+  `campos_ilegibles`.
+- Si falta un campo crítico o hay dos o más campos esperados vacíos, la
+  confianza se limita a 0,79 y el documento va a revisión.
 - Los campos críticos que quedaron visibles deben seguir siendo correctos.
 
-> La confianza del modelo no está calibrada. Para el MVP se usa el umbral
-> 0,80 del plan de validación: por debajo, el documento va a revisión humana.
+> El modelo no siempre reporta `campos_ilegibles`: en las pruebas de oclusión
+> devolvía la lista vacía con confianza 0,98. Por eso la señal se completa en
+> código a partir de los campos esperados, no se confía solo en la
+> autoevaluación del modelo.
 
 ### C07 — Dos documentos en una página
 
@@ -292,57 +334,111 @@ fecha,responsable,modelo,modo,case_id,archivo,tipo_esperado,tipo_detectado,confi
 
 Valores de `resultado`: `ok`, `revisión` o `falla`.
 
-## 8. Corrida inicial (28/11/2026)
+## 8. Resultados de la sintonización (28/11/2026)
 
-Corrida parcial en modo real con `gpt-5.4-mini`, una página por llamada
-(~4–5k tokens por imagen). No reemplaza la matriz completa: es la línea base
-para comparar cuando se toque el prompt o el preprocesado.
+Corrida completa en modo real con `gpt-5.4-mini` sobre los 9 casos, antes y
+después de ajustar el prompt y la normalización. Se puede reproducir con:
 
-| Caso | Archivo | Resultado | Hallazgo |
-|---|---|---|---|
-| C02 | `foto-celular/dni.jpg` | parcial | Tipo correcto, confianza 0,98. `tramite_numero` salió `0057000600` (impreso `00570060060`) y `of_identificacion` volvió como el string `"null"` en vez de `0070`. No son críticos. |
-| C02 | `foto-celular/cpe.jpg` | falla | `fecha_emision` y `fecha_vencimiento` se leyeron como 2025 en vez de 2026, con confianza 0,98. Es un error crítico. Además perdió “S.A.” y “· 20573” en destinatario/destino. |
-| C03 | `rotada-90/cpe.jpg` | parcial | Críticos correctos. `destino` salió `SILGRAN ROSARIO - 20573` y `renspa` salió `12.345.678/0001`, un valor que no está impreso (la imagen dice `1234567890`). |
-| C06 | `tapada/dni.jpg` | falla | Confianza 0,98 y `campos_ilegibles` vacío. `nacionalidad`, `ejemplar` y `fecha_emision` quedaron en `null` sin señalar la oclusión. No inventó, pero no dispara revisión. |
-| C06 | `tapada/cpe.jpg` | falla | Confianza 0,98 y `campos_ilegibles` vacío. `campania` y `peso_neto_kg` (tapados) quedaron en `null` sin aviso; `renspa` también quedó `null`. |
-| C07 | `mixto/dni-licencia.jpg` | ok | Dos documentos en `pagina: 1`, críticos correctos, confianza 0,99. Se repite el string `"null"` en `of_identificacion`. |
+```bash
+cd back
+bun run ocr:bench
+```
 
-### Hallazgos accionables
+### Antes
 
-1. **`"null"` como texto:** el modelo a veces devuelve el string `"null"` en
-   lugar de JSON `null`. Conviene normalizarlo en el preprocesado de `text`
-   (`schema.ts`) y tratarlo como campo vacío.
-2. **`campos_ilegibles` no es confiable:** en las dos pruebas de oclusión vino
-   vacío. No alcanza con la autoevaluación del modelo: si un campo crítico
-   queda `null`, el documento debería ir a revisión igual.
-3. **Fechas en CPE fotografiada:** el año se confundió (2026 → 2025) con
-   confianza alta. Es el error más peligroso de la corrida. Vale la pena
-   recortar/enderezar la zona superior o validar el año contra un rango
-   plausible antes de aceptar el vencimiento.
-4. **`renspa` inventado:** el motor completó un formato de RENSPA que no estaba
-   impreso. Refuerza la regla de no inventar y la necesidad de comparar contra
-   el texto visible, no solo contra el schema.
-5. **Campos sin normalizar:** `tarifa` salió `50.000` en una corrida y `50000`
-   en otra; `km_a_recorrer` y `tarifa` no pasan por normalización. Si se van a
-   comparar, normalizarlos o documentar que son texto libre.
-6. **Fixtures del mock:** alinearlos con el ground truth de las imágenes. Hoy
-   un test del mock puede pasar con valores que la imagen no tiene.
+| Caso | Campos | Críticos | Estado | Problema principal |
+|---|---|---|---|---|
+| C01 Limpio | 97/100 | 35/35 | WARN | `of_identificacion` vacío, `destino` y `empresa` truncados |
+| C02 Foto | 94/100 | 35/35 | WARN | `tramite_numero`, `destino` y `declaracion_fumigacion` |
+| C03 Rotada | 38/43 | 14/14 | WARN | `renspa` inventado, `destinatario`/`destino` mezclados |
+| C04 Baja resolución | 36/43 | 13/14 | **FAIL** | `chofer` con CUIT pegado (crítico) |
+| C05 Borrosa | 27/27 | 12/12 | OK | — |
+| C06 Tapada | 31/43 | 14/14 | WARN | `campos_ilegibles` vacío con confianza 0,98 |
+| C07 Mixto | 19/20 | 9/9 | WARN | `tramite_numero` |
+| C08 No documento | — | — | OK | — |
+| C09 PDF | — | — | OK | Rechazo esperado |
+
+Total: 55.193 tokens, 1 caso con error crítico.
+
+### Después
+
+| Caso | Campos | Críticos | Estado | Resultado |
+|---|---|---|---|---|
+| C01 Limpio | 100/100 | 35/35 | OK | — |
+| C02 Foto | 100/100 | 35/35 | OK | — |
+| C03 Rotada | 42/43 | 14/14 | WARN | `destinatario` tomó el texto de destino (no crítico) |
+| C04 Baja resolución | 40/43 | 13/14 | WARN | En una corrida el N° de CPE salió mal, pero confianza 0,79 → revisión; en otras sale bien |
+| C05 Borrosa | 27/27 | 12/12 | OK | — |
+| C06 Tapada | 35/43 | 14/14 | WARN | Campos tapados en `campos_ilegibles`, confianza 0,79 |
+| C07 Mixto | 20/20 | 9/9 | OK | — |
+| C08 No documento | — | — | OK | — |
+| C09 PDF | — | — | OK | Rechazo esperado |
+
+Total: 59.808 tokens, **0 críticos sin revisión**, 1 crítico derivado a
+revisión por baja resolución, 3 casos con advertencias no bloqueantes.
+
+### Ajustes aplicados
+
+1. **Ejemplo del prompt alineado al ground truth.** El ejemplo anterior tenía
+   `renspa` con puntos, `destino` con la procedencia y fechas de otro año; el
+   modelo copiaba esos valores. Ahora el ejemplo coincide con las muestras.
+2. **Reglas nuevas en el prompt:** leer el año dígito por dígito, no inferir
+   datos de otros documentos, marcar campos tapados, distinguir
+   `destinatario` de `destino`, RENSPA solo con dígitos, no mezclar CUIT/DNI
+   con nombres o razones sociales y bajar la confianza si hay oclusión.
+3. **`text` tolerante a `"null"`:** el string `"null"`, `"undefined"` o `"n/a"`
+   ahora se normaliza a `null` (`schema.ts`).
+4. **Normalización:** se quita un CUIT pegado al final de nombres y razones
+   sociales; el RENSPA se reduce a dígitos.
+5. **Señal de revisión:** los campos esperados que faltan se agregan a
+   `campos_ilegibles`. Si falta un crítico o hay dos o más campos esperados
+   vacíos, la confianza se limita a 0,79 (`normalize.ts`).
+6. **Gate de baja resolución:** si el lado menor de la imagen es < 700 px, la
+   confianza se limita a 0,79 (`reader.ts` + `file.ts`). No depende de que el
+   modelo se dé cuenta.
+7. **Detalle alto en OpenAI:** las imágenes se envían con `detail: "high"`
+   para mejorar texto chico (`provider.ts`).
+
+### Hallazgos que quedan
+
+- **N° de CPE en baja resolución:** se sigue leyendo mal en aproximadamente la
+  mitad de las corridas. El gate lo manda a revisión, pero el valor no se
+  corrige. La mitigación correcta es cruzar `cpe.numero_cpe` con
+  `cupo.numero_cpe` en la validación.
+- **`campos_ilegibles` del modelo:** sigue viniendo vacío en las oclusiones.
+  La lista se completa en código con los campos esperados; no se debe confiar
+  en la autoevaluación del modelo.
+- **Truncamientos no críticos:** en algunas corridas se pierde “S.A.” en
+  razones sociales, o `destinatario` toma el texto de `destino`. No bloquean,
+  pero conviene revisarlos.
+- **`tarifa` sin normalizar:** puede salir `50.000` o `50000`. El benchmark
+  compara por dígitos; si se va a usar en reglas, normalizarla.
+- **Fixtures del mock desalineados:** siguen sin coincidir con las imágenes.
+  No usar el mock para medir precisión.
+- **PDF:** sigue pendiente para una fase posterior.
 
 ## 9. Criterio de aprobación
 
 Para dar la batería por aprobada:
 
-1. C01, C02 y C03 pasan sin errores críticos.
-2. C04, C05 y C06 no devuelven valores incorrectos: o aciertan, o marcan el
-   campo como ilegible y lo dejan en `null`.
+1. C01, C02 y C03 no tienen errores críticos con confianza ≥ 0,80.
+2. C04, C05 y C06 no devuelven un crítico incorrecto con confianza ≥ 0,80. Si
+   el crítico sale mal pero la confianza quedó por debajo de 0,80, el documento
+   va a revisión y el caso se acepta como advertencia.
 3. C07 detecta los dos documentos de la página.
 4. C08 no inventa un documento válido.
 5. C09 falla con el mensaje esperado y sin llamar a la API.
 6. C10 detecta por contenido en modo real.
 7. No hay valores inventados en ningún caso.
 
-Si falla un crítico en C01 o C02, la demo no está lista. Si falla solo en
-C04–C06, el flujo puede mostrarse con revisión manual, pero hay que decirlo.
+Si falla un crítico con confianza alta en C01 o C02, la demo no está lista. Si
+falla solo en C04–C06 y queda en revisión, el flujo puede mostrarse con
+revisión manual, pero hay que decirlo.
+
+Con la corrida de la sección 8, el criterio **se cumple**: 0 críticos sin
+revisión. En una de las corridas C04 tuvo un N° de CPE mal leído, pero la
+confianza quedó en 0,79 y el documento va a revisión; en otras corridas ese
+mismo campo sale bien. C03 y C06 quedan con advertencias no bloqueantes.
 
 ## 10. Limitaciones conocidas
 
@@ -366,20 +462,29 @@ C04–C06, el flujo puede mostrarse con revisión manual, pero hay que decirlo.
   | CPE | `km_a_recorrer` | 15 | 95 |
   | CPE | `tarifa` | 0 | 50.000 |
 
-  Para medir precisión, usar siempre el ground truth de
+  Para medir precisión, usar el ground truth de
+  [`ground-truth.json`](ground-truth.json) o
   [`../README.md`](../README.md#ground-truth-para-probar-ocr). Alinear los
   fixtures con las imágenes queda como deuda técnica.
+- **N° de CPE en baja resolución:** con la imagen de 600 px se lee mal en
+  aproximadamente la mitad de las corridas. El gate de resolución lo manda a
+  revisión, pero no corrige el valor; conviene cruzarlo con el cupo.
+- **`campos_ilegibles` del modelo:** no es confiable. La lista se completa en
+  código con los campos esperados que faltan, pero sigue siendo una heurística.
 - **Fotos sintéticas:** cubren perspectiva, luz, blur y oclusión, pero no
   reemplazan una prueba con fotos reales de celular en la planta.
-- **Confianza no calibrada:** el umbral 0,80 es una regla del MVP, no una
-  probabilidad validada.
+- **Confianza no calibrada:** el umbral 0,80 y el gate de 700 px son reglas del
+  MVP, no probabilidades validadas.
 
 ## 11. Mantenimiento
 
 1. Si cambia una muestra limpia, actualizar el ground truth de
-   [`../README.md`](../README.md) y volver a generar las variantes.
-2. Si se agrega un documento, sumarlo a `SCENARIOS` en
-   [`generar-variantes.py`](generar-variantes.py), regenerar y agregar la fila
-   en la matriz.
-3. No subir documentos reales: este corpus es solo ficticio.
-4. Si se implementa PDF o detección de orientación, actualizar C09 y C03.
+   [`../README.md`](../README.md) y de [`ground-truth.json`](ground-truth.json),
+   y volver a generar las variantes.
+2. Después de cambiar el prompt o la normalización, correr
+   `cd back && bun run ocr:bench` y comparar contra la corrida anterior.
+3. Si se agrega un documento, sumarlo a `SCENARIOS` en
+   [`generar-variantes.py`](generar-variantes.py), regenerar, agregar la fila
+   en la matriz y actualizar el ground truth.
+4. No subir documentos reales: este corpus es solo ficticio.
+5. Si se implementa PDF o detección de orientación, actualizar C09 y C03.

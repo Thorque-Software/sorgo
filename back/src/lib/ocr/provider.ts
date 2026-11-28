@@ -39,27 +39,37 @@ type OpenAICompatibleConfig = {
     apiKey: string;
     baseURL?: string;
     timeoutMs?: number;
+    imageDetail?: "auto" | "low" | "high";
 };
 
 const defaultBaseURL = "https://api.openai.com/v1";
 
-const toOpenAIContentPart = (part: ChatContentPart) => {
+const toOpenAIContentPart = (
+    part: ChatContentPart,
+    detail?: "auto" | "low" | "high"
+) => {
     if (part.type === "text") {
         return { type: "text", text: part.text };
     }
     return {
         type: "image_url",
         image_url: {
-            url: `data:${part.mimeType};base64,${part.buffer.toString("base64")}`
+            url: `data:${part.mimeType};base64,${part.buffer.toString("base64")}`,
+            ...(detail ? { detail } : {})
         }
     };
 };
 
-const toOpenAIMessage = (message: ChatMessage) => {
+const toOpenAIMessage = (
+    message: ChatMessage,
+    detail?: "auto" | "low" | "high"
+) => {
     if (message.role === "user" && typeof message.content !== "string") {
         return {
             role: "user",
-            content: message.content.map(toOpenAIContentPart)
+            content: message.content.map((part) =>
+                toOpenAIContentPart(part, detail)
+            )
         };
     }
     return { role: message.role, content: message.content };
@@ -92,7 +102,9 @@ async function fetchCompletion(
             },
             body: JSON.stringify({
                 model: request.model,
-                messages: request.messages.map(toOpenAIMessage),
+                messages: request.messages.map((message) =>
+                    toOpenAIMessage(message, config.imageDetail)
+                ),
                 response_format: { type: "json_object" },
                 temperature: 0
             }),

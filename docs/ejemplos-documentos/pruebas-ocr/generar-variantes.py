@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Genera variantes degradadas de las muestras ficticias para probar el OCR.
 
-Las variantes son determinísticas: con las mismas muestras de entrada y la
-misma versión de Pillow, el resultado es idéntico. No usan datos reales.
+Las imágenes usan transformaciones fijas y no usan datos reales. El PDF puede
+cambiar solo su identificador interno entre corridas.
 
 Uso:
     python3 docs/ejemplos-documentos/pruebas-ocr/generar-variantes.py
@@ -25,16 +25,10 @@ FONT_BOLD_PATH = "/usr/share/fonts/noto/NotoSans-Bold.ttf"
 
 # Documentos que participan de cada escenario. La imagen limpia de origen
 # siempre sale de muestras-ficticias/.
+LEGAJO = ["dni", "licencia", "cedula", "seguro", "vtv", "cpe", "cupo"]
+
 SCENARIOS = {
-    "foto-celular": [
-        "dni",
-        "licencia",
-        "cedula",
-        "seguro",
-        "vtv",
-        "cpe",
-        "cupo",
-    ],
+    "foto-celular": LEGAJO,
     "rotada-90": ["dni", "cpe"],
     "baja-resolucion": ["dni", "cpe"],
     "borrosa": ["licencia", "seguro", "vtv"],
@@ -137,6 +131,13 @@ def save_jpeg(image: Image.Image, path: Path, quality: int = 62) -> None:
     image.convert("RGB").save(path, "JPEG", quality=quality, optimize=True)
 
 
+def load_font(path: str, size: int):
+    try:
+        return ImageFont.truetype(path, size)
+    except OSError:
+        return ImageFont.load_default(size=size)
+
+
 def build_mixed_page(samples: dict[str, Image.Image]) -> Image.Image:
     """Pone DNI y licencia en la misma página para probar multi-documento."""
     gap = 24
@@ -165,8 +166,8 @@ def build_non_document() -> Image.Image:
     draw.rectangle((0, 620, width, 640), fill=(214, 180, 60))
     draw.ellipse((760, 300, 1060, 600), fill=(70, 76, 84))
 
-    title = ImageFont.truetype(FONT_BOLD_PATH, 88)
-    subtitle = ImageFont.truetype(FONT_PATH, 40)
+    title = load_font(FONT_BOLD_PATH, 88)
+    subtitle = load_font(FONT_PATH, 40)
     draw.text((80, 120), "FOTO DE PRUEBA", font=title, fill=(235, 235, 230))
     draw.text(
         (80, 240),
@@ -227,16 +228,13 @@ def main() -> None:
     save_jpeg(build_mixed_page(samples), mixed_path, quality=86)
     generated.append(mixed_path)
 
-    non_document_path = BASE_DIR / "no-documento" / "foto-camion.jpg"
+    non_document_path = BASE_DIR / "no-documento" / "foto-no-documento.jpg"
     save_jpeg(build_non_document(), non_document_path, quality=80)
     generated.append(non_document_path)
 
     pdf_path = BASE_DIR / "pdf" / "legajo-7-paginas.pdf"
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
-    pages = [
-        samples[name]
-        for name in ["dni", "licencia", "cedula", "seguro", "vtv", "cpe", "cupo"]
-    ]
+    pages = [samples[name] for name in LEGAJO]
     pages[0].save(
         pdf_path,
         "PDF",

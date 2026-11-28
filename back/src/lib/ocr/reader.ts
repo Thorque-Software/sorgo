@@ -1,4 +1,4 @@
-import { isPdf, type FileInput } from "./file";
+import { imageSize, isPdf, type FileInput } from "./file";
 import { ocrPrompt, validationFeedbackPrompt } from "./prompt";
 import { extraccionSchema, type Extraccion } from "./schema";
 import type {
@@ -69,6 +69,37 @@ function parseJson(content: string): unknown {
 const describe = (error: unknown) =>
     error instanceof Error ? error.message : String(error);
 
+const minSidePx = 700;
+
+// Una imagen chica pierde dígitos que el modelo igual puede "leer" con
+// confianza alta. Si el lado menor no llega al mínimo, el documento va a
+// revisión aunque el modelo esté conforme.
+function withLowResolutionGate(
+    pages: FileInput[],
+    data: Extraccion
+): Extraccion {
+    const smallPages = new Set(
+        pages.flatMap((page, index) => {
+            const size = imageSize(page.buffer);
+            if (!size) return [];
+            return Math.min(size.width, size.height) < minSidePx
+                ? [index + 1]
+                : [];
+        })
+    );
+
+    if (smallPages.size === 0) return data;
+
+    return {
+        ...data,
+        documentos: data.documentos.map((doc) =>
+            doc.tipo !== "otro" && smallPages.has(doc.pagina)
+                ? { ...doc, confianza: Math.min(doc.confianza, 0.79) }
+                : doc
+        )
+    };
+}
+
 /** Lector de documentos del legajo. No conoce HTTP, base de datos ni turnos. */
 export function createOcrReader({
     client,
@@ -115,25 +146,31 @@ export function createOcrReader({
     }
 
     return {
-        readPages: (pages) => {
+        readPages: async (pages) => {
             if (pages.length === 0) {
-                return Promise.resolve({
+                return {
                     success: false,
                     message: "La carga no tiene páginas",
                     usage: emptyUsage()
-                });
+                };
             }
 
             if (pages.some(isPdf)) {
-                return Promise.resolve({
+                return {
                     success: false,
                     message:
                         "PDF todavía no soportado en esta fase: subí una imagen (JPG/PNG) o convertí el PDF a imagen",
                     usage: emptyUsage()
-                });
+                };
             }
 
-            return call(buildMessages(pages), emptyUsage(), 1);
+            const read = await call(buildMessages(pages), emptyUsage(), 1);
+            if (!read.success) return read;
+
+            return {
+                ...read,
+                data: withLowResolutionGate(pages, read.data)
+            };
         }
     };
 }

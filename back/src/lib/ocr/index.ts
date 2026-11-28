@@ -6,6 +6,7 @@ export { buildOcrResult, nameKey, normalizeCuit, normalizeDni, normalizeDominio,
 export { createOcrReaderMock } from "./mock";
 export { createOpenAICompatibleClient } from "./provider";
 export { createOcrReader } from "./reader";
+export { criticalFields } from "./critical";
 export { toFileInput, type FileInput } from "./file";
 export { documentTypes } from "./schema";
 
@@ -120,7 +121,8 @@ export function createOcrReaderFromEnv(env: OcrEnv = process.env): OcrReader {
     return createOcrReader({
         client: createOpenAICompatibleClient({
             apiKey: config.apiKey,
-            baseURL: config.baseURL
+            baseURL: config.baseURL,
+            imageDetail: config.provider === "openai" ? "high" : undefined
         }),
         model: config.model
     });

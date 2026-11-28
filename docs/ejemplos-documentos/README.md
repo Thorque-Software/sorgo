@@ -7,6 +7,8 @@ Esta carpeta reúne:
 2. **Referencias oficiales** para entender qué campos tiene cada documento.
 3. **Un ejemplo real de CPE** aportado por el equipo, solo como referencia
    local.
+4. **Variantes degradadas y casos de prueba** en
+   [`pruebas-ocr/`](pruebas-ocr/README.md) para medir robustez.
 
 > **Aviso:** las imágenes de `muestras-ficticias/` no son documentos oficiales,
 > no acreditan identidad, titularidad, seguro ni aptitud técnica. Tienen marca
@@ -161,6 +163,10 @@ tablas **después de la normalización**:
 - Nombres y textos en mayúsculas, con espacios colapsados.
 - Pesos como número entero (`45.000 kg` → `45000`).
 - `null` cuando el dato no está impreso.
+
+La versión machine-readable de estas tablas está en
+[`pruebas-ocr/ground-truth.json`](pruebas-ocr/ground-truth.json) y es la que usa
+el benchmark `bun run ocr:bench`.
 
 > **Atención:** el mock de `back/src/lib/ocr/mock.ts` **no es** el ground truth
 > de estas imágenes. Sus fixtures sirven para probar el circuito y tienen
@@ -346,7 +352,13 @@ Casos mínimos que conviene cubrir:
    otra) para probar las reglas de cruce.
 
 El corpus con estas variantes ya generado, la matriz de casos y la planilla de
-resultados están en [`pruebas-ocr/`](pruebas-ocr/README.md).
+resultados están en [`pruebas-ocr/`](pruebas-ocr/README.md). Para medir
+precisión campo por campo contra el ground truth:
+
+```bash
+cd back
+bun run ocr:bench
+```
 
 Métricas sugeridas:
 

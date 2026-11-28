@@ -50,6 +50,7 @@
         "seed": "bun seeders/index.ts",
         "ocr": "bun scripts/ocr.ts",
         "ocr:mock": "OCR_MODE=mock bun scripts/ocr.ts",
+        "ocr:bench": "bun scripts/ocr-bench.ts",
         "db:generate": "drizzle-kit generate",
         "db:migrate": "drizzle-kit migrate",
         "db:migrate:run": "bun src/db/migrate.ts",

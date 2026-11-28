@@ -1,0 +1,139 @@
+{
+  "documents": {
+    "dni": {
+      "fields": {
+        "numero_dni": "30123456",
+        "apellido": "PÉREZ",
+        "nombre": "JUAN CARLOS",
+        "sexo": "M",
+        "nacionalidad": "ARGENTINA",
+        "ejemplar": "A",
+        "fecha_nacimiento": "1985-03-12",
+        "fecha_emision": "2022-06-01",
+        "fecha_vencimiento": "2032-06-01",
+        "tramite_numero": "00570060060",
+        "of_identificacion": "0070"
+      },
+      "mustBeNull": []
+    },
+    "licencia": {
+      "fields": {
+        "numero_licencia": "30123456",
+        "nombre": "JUAN CARLOS",
+        "apellido": "PÉREZ",
+        "direccion": "BV. OROÑO 1234",
+        "localidad": "ROSARIO, SANTA FE",
+        "clase": "E1",
+        "fecha_nacimiento": "1985-03-12",
+        "fecha_otorgamiento": "2024-01-01",
+        "fecha_vencimiento": "2027-12-31"
+      },
+      "mustBeNull": []
+    },
+    "cedula_verde": {
+      "fields": {
+        "numero_cedula": "AYP85863",
+        "dominio": "AB123CD",
+        "marca": "SCANIA",
+        "modelo": "R450 A6X2",
+        "tipo": "CAMIÓN",
+        "uso": "CARGA",
+        "chasis": "9BSR4X20001234567",
+        "motor": "DC13-123456",
+        "sin_vencimiento": true,
+        "condicion": "ORIGINAL",
+        "titular": "TRANSPORTE LOS PRIMOS S.A.",
+        "documento_titular": "30712345678"
+      },
+      "mustBeNull": ["vencimiento"]
+    },
+    "seguro": {
+      "fields": {
+        "dominio": "AB123CD",
+        "polizas": ["123456789", "CERT-2026-001"],
+        "fecha_inicio": "2026-01-01",
+        "fecha_vencimiento": "2026-12-31",
+        "compania": "ASEGURADORA DEMO S.A.",
+        "asegurado": "TRANSPORTE LOS PRIMOS S.A.",
+        "marca": "SCANIA",
+        "modelo": "R450 A6X2",
+        "motor": "DC13-123456",
+        "chasis": "9BSR4X20001234567"
+      },
+      "mustBeNull": []
+    },
+    "vtv": {
+      "fields": {
+        "dominio": "AB123CD",
+        "chasis": "9BSR4X20001234567",
+        "numero_certificado": "VTV-987654",
+        "fecha_inspeccion": "2026-05-15",
+        "fecha_vencimiento": "2027-05-15",
+        "planta": "VTV DEMO ROSARIO",
+        "tipo_vehiculo": "CAMIÓN / ACOPLADO",
+        "resultado": "APROBADO"
+      },
+      "mustBeNull": []
+    },
+    "cpe": {
+      "fields": {
+        "numero_cpe": "00000-00009999",
+        "ctg": "10987654321",
+        "fecha_emision": "2026-11-28",
+        "fecha_vencimiento": "2026-11-29",
+        "titular_carta_de_porte": "ACOPIO DEMO S.A.",
+        "remitente_comercial_productor": "PRODUCTOR DEMO",
+        "destinatario": "SILO GRAN ROSARIO S.A.",
+        "destino": "SILO GRAN ROSARIO · 20573",
+        "planta_codigo": "20573",
+        "planta_direccion": "RUTA N° 21, KM 277",
+        "localidad_destino": "PÉREZ",
+        "provincia_destino": "SANTA FE",
+        "empresa_transportista": "TRANSPORTE LOS PRIMOS S.A.",
+        "cuit_transportista": "30712345678",
+        "chofer": "PÉREZ, JUAN CARLOS",
+        "cuit_chofer": "20301234563",
+        "dominio_chasis": "AB123CD",
+        "dominio_acoplado": "AC456DE",
+        "grano_especie": "SOJA",
+        "tipo_grano": "SOJA",
+        "campania": "2526",
+        "peso_bruto_kg": "45000",
+        "peso_tara_kg": "15000",
+        "peso_neto_kg": "30000",
+        "procedencia_localidad": "PÉREZ",
+        "procedencia_provincia": "SANTA FE",
+        "renspa": "1234567890",
+        "fecha_partida": "2026-11-28",
+        "km_a_recorrer": "95",
+        "tarifa": "50000",
+        "numero_turno": "NM32009999",
+        "declaracion_fumigacion": "NO"
+      },
+      "mustBeNull": ["fecha_arribo", "fecha_descarga"]
+    },
+    "cupo": {
+      "fields": {
+        "codigo": "NM32009999",
+        "fecha": "2026-11-28",
+        "banda_horaria": "16:00 - 16:30",
+        "planta_codigo": "20573",
+        "localidad": "PÉREZ",
+        "provincia": "SANTA FE",
+        "cuit_transportista": "30712345678",
+        "empresa_transportista": "TRANSPORTE LOS PRIMOS S.A.",
+        "chofer": "PÉREZ, JUAN CARLOS",
+        "dni_chofer": "30123456",
+        "dominio_chasis": "AB123CD",
+        "dominio_acoplado": "AC456DE",
+        "producto": "SOJA",
+        "campania": "2526",
+        "numero_cpe": "00000-00009999",
+        "ctg": "10987654321",
+        "fecha_vencimiento_cpe": "2026-11-29",
+        "estado": "ASIGNADO"
+      },
+      "mustBeNull": []
+    }
+  }
+}
