@@ -37,7 +37,7 @@ export const PROBLEMAS: { titulo: string; texto: string; fuentes: Fuente[] }[] =
     }
 ];
 
-export type EstadoDocumento = "en-regla" | "vence" | "falta" | "rechazado";
+type EstadoDocumento = "en-regla" | "vence" | "falta" | "rechazado";
 
 export const ESTADOS: Record<EstadoDocumento, { texto: string; tono: "success" | "warning" | "neutral" | "error" }> = {
     "en-regla": { texto: "En regla", tono: "success" },

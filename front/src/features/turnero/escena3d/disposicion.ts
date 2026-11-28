@@ -40,7 +40,7 @@ export type ClaveEstacion = "ingreso" | "calado" | "balanza" | "volcadora" | "ta
 type Parada = { clave: ClaveEstacion; frente: Punto; duracion: number };
 
 /** Dónde queda el paragolpes al frenar en cada estación. Cada una tiene un equipo entero de recta antes para que llegue derecho. */
-export const PARADAS: readonly Parada[] = [
+const PARADAS: readonly Parada[] = [
     { clave: "ingreso", frente: { x: 55, z: -36 }, duracion: 4.4 },
     { clave: "calado", frente: { x: 55, z: -62 }, duracion: 8.5 },
     { clave: "balanza", frente: { x: 22, z: -80 }, duracion: 4.6 },

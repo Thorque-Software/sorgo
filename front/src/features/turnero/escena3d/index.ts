@@ -115,7 +115,7 @@ function montarEscena(renderer: THREE.WebGLRenderer, contenedor: HTMLElement, op
     let tope = Math.min(window.devicePixelRatio, liviana && pantallaChica ? 1 : 1.5);
     renderer.setPixelRatio(tope);
     renderer.shadowMap.enabled = sombras;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;

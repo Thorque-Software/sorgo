@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import type { ComponentType, RefObject } from "react";
+import type { ComponentType } from "react";
 import { Button } from "../../design-system";
 import type { EstadoMonitor3D } from "../turnero/escena3d/tipos";
 import type { DescargaEscenaProps } from "./DescargaEscena";
@@ -13,6 +13,7 @@ import { usePantallaCompleta } from "./DescargaPantallaCompleta";
 import { DescargaPoster } from "./DescargaPoster";
 import { useReproductorGuion } from "./DescargaReproductor";
 import { ESTACIONES, GUION } from "./guion";
+import { useCoincide, useEnPantalla, usePestanaVisible } from "./useVisibilidad";
 import "./DescargaSeccion.css";
 
 const TELEFONO = "(max-width: 767px)";
@@ -32,46 +33,6 @@ const EscenaDiferida = lazy<ComponentType<DescargaEscenaProps>>(() =>
         () => ({ default: EscenaNoDisponible })
     )
 );
-
-function useCoincide(consulta: string): boolean {
-    const [coincide, setCoincide] = useState(() => window.matchMedia(consulta).matches);
-    useEffect(() => {
-        const medio = window.matchMedia(consulta);
-        const actualizar = () => setCoincide(medio.matches);
-        medio.addEventListener("change", actualizar);
-        return () => medio.removeEventListener("change", actualizar);
-    }, [consulta]);
-    return coincide;
-}
-
-/** "una vez": se queda en true después de la primera entrada, para no desmontar la escena al seguir scrolleando. */
-function useEnPantalla(elemento: RefObject<Element | null>, margen: string, umbral: number, unaVez = false): boolean {
-    const [visible, setVisible] = useState(false);
-    useEffect(() => {
-        const nodo = elemento.current;
-        if (!nodo) return;
-        const observador = new IntersectionObserver(
-            ([entrada]) => {
-                setVisible(entrada.isIntersecting);
-                if (unaVez && entrada.isIntersecting) observador.disconnect();
-            },
-            { rootMargin: margen, threshold: umbral }
-        );
-        observador.observe(nodo);
-        return () => observador.disconnect();
-    }, [elemento, margen, umbral, unaVez]);
-    return visible;
-}
-
-function usePestanaVisible(): boolean {
-    const [visible, setVisible] = useState(() => document.visibilityState === "visible");
-    useEffect(() => {
-        const actualizar = () => setVisible(document.visibilityState === "visible");
-        document.addEventListener("visibilitychange", actualizar);
-        return () => document.removeEventListener("visibilitychange", actualizar);
-    }, []);
-    return visible;
-}
 
 /** Sólo en desarrollo: ?guion=5 monta la escena, salta al paso 5 y lo deja en pausa para sacarle una captura. */
 function leerPasoDeDesarrollo(): number | null {

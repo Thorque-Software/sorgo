@@ -12,7 +12,7 @@ export interface Supuesto {
 }
 
 export type ClaveSupuesto = keyof typeof datos.supuestos;
-export type Supuestos = Record<ClaveSupuesto, Supuesto>;
+type Supuestos = Record<ClaveSupuesto, Supuesto>;
 
 export const SUPUESTOS = datos.supuestos as Supuestos;
 
@@ -32,11 +32,11 @@ export function costoDeHorasParado(horas: number, s: Supuestos = SUPUESTOS): num
     return horas * s.valor_hora_parado_ars.valor;
 }
 
-export function pesosADolares(pesos: number, s: Supuestos = SUPUESTOS): number {
+function pesosADolares(pesos: number, s: Supuestos = SUPUESTOS): number {
     return pesos / s.tipo_cambio_ars_usd.valor;
 }
 
-export interface ResultadosPitch {
+interface ResultadosPitch {
     horasParadoHoy: number;
     horasParadoConSorgo: number;
     ahorroHorasPorCamion: number;
@@ -49,7 +49,7 @@ export interface ResultadosPitch {
 }
 
 // Sin redondeos intermedios: redondear el ahorro por camión antes de multiplicar por 2 millones corre el anual en un millón.
-export function calcularResultados(s: Supuestos = SUPUESTOS): ResultadosPitch {
+function calcularResultados(s: Supuestos = SUPUESTOS): ResultadosPitch {
     const hoy = horasParadoHoy(s);
     const conSorgo = horasParadoConSorgo(s);
     const costoHoyArs = costoDeHorasParado(hoy, s);

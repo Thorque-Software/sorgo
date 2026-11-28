@@ -16,7 +16,7 @@ export type EntradaGranos = {
     color: number;
 };
 
-export type Granos = {
+type Granos = {
     actualizar: (entrada: EntradaGranos) => void;
     usarPolvo: (activo: boolean) => void;
 };

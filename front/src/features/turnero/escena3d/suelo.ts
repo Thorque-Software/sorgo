@@ -8,7 +8,7 @@ import type { Lote, Recursos } from "./recursos";
  * a 500 m el buffer de profundidad no separa centímetros y las capas apiladas parpadean al mover la cámara.
  */
 export const CAPAS_SUELO = ["suelo", "banquina", "asfalto", "calle", "delantal", "pintura"] as const;
-export type CapaSuelo = (typeof CAPAS_SUELO)[number];
+type CapaSuelo = (typeof CAPAS_SUELO)[number];
 
 export const ALTURA_SUELO: Record<CapaSuelo, number> = {
     suelo: 0.02,
