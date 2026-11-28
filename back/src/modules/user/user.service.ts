@@ -31,13 +31,12 @@ export function createUserService({ repository }: UserServiceDeps) {
     };
 
     const authenticate = async (username: string, password: string): Promise<User> => {
-        const user = await repository.findByUsername(username);
-        const hash = await repository.getPasswordHash(user.id);
-        const match = await bcrypt.compare(password, hash);
+        const credentials = await repository.findCredentials(username);
+        const match = credentials ? await bcrypt.compare(password, credentials.passwordHash) : false;
 
-        if (!match) throw new Unauthorized("Contraseña incorrecta");
+        if (!credentials || !match) throw new Unauthorized("Usuario o contraseña incorrectos");
 
-        return user;
+        return credentials.user;
     };
 
     return {

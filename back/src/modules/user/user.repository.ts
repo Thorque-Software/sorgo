@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { ServiceBuilder, NotFound } from "bradb";
+import { ServiceBuilder } from "bradb";
 import { Database } from "../../db/client";
 import { usersTable } from "./user.schema";
 import { userFilterMap } from "./user.filter";
@@ -47,24 +47,12 @@ export function createUserRepository({ db }: UserRepositoryDeps) {
         return rows.length > 0;
     };
 
-    const getPasswordHash = async (id: number): Promise<string> => {
-        const rows = await db
-            .select({ password: usersTable.password })
-            .from(usersTable)
-            .where(eq(usersTable.id, id))
-            .limit(1);
+    // Devuelve undefined si no existe: el login no debe distinguir "usuario
+    // inexistente" de "contraseña incorrecta".
+    const findCredentials = async (username: string): Promise<{ user: User; passwordHash: string } | undefined> => {
+        const [row] = await db.select().from(usersTable).where(eq(usersTable.username, username)).limit(1);
 
-        if (rows.length === 0) throw new NotFound(`No existe un usuario con id ${id}`);
-
-        return rows[0].password;
-    };
-
-    const findByUsername = async (username: string): Promise<User> => {
-        const rows = await selectWithoutPassword().where(eq(usersTable.username, username));
-
-        if (rows.length === 0) throw new NotFound(`No existe un usuario con username ${username}`);
-
-        return rows[0];
+        return row && { user: userValidator.select.parse(row), passwordHash: row.password };
     };
 
     return {
@@ -72,8 +60,7 @@ export function createUserRepository({ db }: UserRepositoryDeps) {
         insert,
         update,
         existsByUsername,
-        getPasswordHash,
-        findByUsername
+        findCredentials
     };
 }
 

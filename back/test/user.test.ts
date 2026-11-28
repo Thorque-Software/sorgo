@@ -62,7 +62,7 @@ describe('POST user/login', () => {
         const res = await request(app)
             .post('/user/login').send({ username: "no_existe", password: "x" });
 
-        expectNotFound(res);
+        expectUnauthorized(res);
     });
 
     it('Password incorrecta', async () => {
