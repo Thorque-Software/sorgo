@@ -34,7 +34,7 @@ export function createContainer() {
     });
     const ruteador = createRuteador();
     const turnero = createTurneroModule({ db });
-    const viaje = createViajeModule({ db, ruteador, turnero: turnero.service, documentos: documents.service });
+    const viaje = createViajeModule({ db, ruteador, turnero: turnero.service });
     const chofer = createChoferModule({ db, usuarios: user.service, viaje: viaje.service, documentos: documents.service });
     const transporte = createTransporteModule({ db, choferes: chofer.service, viajes: viaje.service });
     const transito = createTransitoRoutes({ apiKey: env.TOMTOM_API_KEY });

@@ -20,7 +20,6 @@ export const turnoManualValidator = z.object({
     chofer: z.string().min(1),
     patente: z.string().min(1),
     grano: z.enum(["Sorgo", "Soja", "Maiz", "Trigo"]),
-    ocrHabilitado: z.boolean(),
     fechaCPE: fecha,
     horaSalidaCPE: hora,
     etaMinutos: z.number().int().min(0)

@@ -43,7 +43,6 @@ function viaje(cambios: Partial<ViajeHabilitado> = {}): ViajeHabilitado {
         patente: "AB 123 CD",
         grano: "Sorgo",
         siloId: "silo-norte",
-        ocrHabilitado: true,
         fechaCPE: "2026-11-28",
         horaSalidaCPE: "07:15",
         etaMinutos: 45,
@@ -62,17 +61,11 @@ function generadores(): GeneradoresTurno {
 }
 
 describe("turneroEngine", () => {
-    it("rechaza viajes sin OCR o con CPE inválida", () => {
+    it("rechaza viajes con CPE inválida o de otro silo", () => {
         const estado = crearEstadoTurnero(configuracion());
-        const sinOcr = asignarTurno(estado, viaje({ ocrHabilitado: false }), generadores());
         const cpeMala = asignarTurno(estado, viaje({ cpe: "123" }), generadores());
         const otroSilo = asignarTurno(estado, viaje({ siloId: "otro-silo" }), generadores());
 
-        expect(sinOcr.ok).toBe(false);
-        if (!sinOcr.ok) {
-            expect(sinOcr.codigo).toBe("OCR_NO_HABILITADO");
-            expect(sinOcr.mensaje).toContain("CPE/CTG");
-        }
         expect(cpeMala.ok).toBe(false);
         if (!cpeMala.ok) expect(cpeMala.codigo).toBe("CPE_INVALIDO");
         expect(otroSilo.ok).toBe(false);

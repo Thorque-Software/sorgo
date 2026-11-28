@@ -4,7 +4,6 @@ import { ApiError, ValidationError } from "../../lib/http/errors";
 import { Ruteador, RutaCalculada, Tramo } from "../../lib/routing/routing.types";
 import { enHoraArgentina, minutosEntre } from "../../lib/fechas";
 import type { TurneroService, Turno } from "../turnero";
-import type { DocumentsService } from "../documents";
 import { ViajeConVehiculo, ViajeDestino, ViajeRepository } from "./viaje.repository";
 import { Paso, clavePaso, recorridoPendiente, siguientePaso } from "./viaje.pasos";
 
@@ -13,7 +12,6 @@ export type ViajeServiceDeps = {
     repository: ViajeRepository;
     ruteador: Ruteador;
     turnero: Pick<TurneroService, "asegurarTurno" | "turnosDeParadas" | "registrarDescarga">;
-    documentos: Pick<DocumentsService, "ultimoLegajoPorEntidad">;
 };
 
 type TurnoDeParada = { siloNombre: string; turno: Turno };
@@ -98,7 +96,7 @@ const armarResumen = (fila: ViajeConVehiculo, destinos: ViajeDestino[], turnos: 
 export type ViajeDetalle = ReturnType<typeof armarDetalle>;
 export type ViajeResumen = ReturnType<typeof armarResumen>;
 
-export function createViajeService({ db, repository, ruteador, turnero, documentos }: ViajeServiceDeps) {
+export function createViajeService({ db, repository, ruteador, turnero }: ViajeServiceDeps) {
     const turnosPorParada = async (destinos: { id: number }[]) => {
         const filas = await turnero.turnosDeParadas(destinos.map((d) => d.id));
         return new Map(filas.flatMap(({ viajeDestino, siloNombre, turno }) => (viajeDestino ? [[viajeDestino, { siloNombre, turno }]] : [])));
@@ -113,10 +111,6 @@ export function createViajeService({ db, repository, ruteador, turnero, document
         if (viaje.estado !== "en_curso" || !viaje.ctg || !viaje.salidaReal) return avisos;
 
         const salida = enHoraArgentina(viaje.salidaReal);
-        // El silo sólo da turno si el último legajo del camionero permite
-        // emitir el pase: sin legajo, rechazado o vencido, no entra.
-        const legajo = (await documentos.ultimoLegajoPorEntidad("driver", [viaje.chofer])).get(viaje.chofer);
-        const legajoEnRegla = legajo?.puedeEmitirQr ?? false;
 
         for (const destino of destinos) {
             const estimacion = estimaciones.get(destino.id);
@@ -131,7 +125,6 @@ export function createViajeService({ db, repository, ruteador, turnero, document
                     chofer: `${chofer.nombre} ${chofer.apellido}`,
                     patente: vehiculo.patenteTractor,
                     grano: viaje.grano,
-                    ocrHabilitado: legajoEnRegla,
                     fechaCPE: salida.fecha,
                     horaSalidaCPE: salida.hora,
                     etaMinutos: minutosEntre(viaje.salidaReal, estimacion.llegada)

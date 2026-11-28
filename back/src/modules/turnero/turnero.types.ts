@@ -8,7 +8,6 @@ export type ViajeHabilitado = {
     patente: string;
     grano: Grano;
     siloId: string;
-    ocrHabilitado: boolean;
     fechaCPE: string;
     horaSalidaCPE: string;
     etaMinutos: number;
@@ -67,7 +66,6 @@ export type EstadoTurnero = {
 };
 
 export type CodigoErrorTurnero =
-    | "OCR_NO_HABILITADO"
     | "CPE_INVALIDO"
     | "CPE_DUPLICADO"
     | "DATOS_VIAJE_INVALIDOS"

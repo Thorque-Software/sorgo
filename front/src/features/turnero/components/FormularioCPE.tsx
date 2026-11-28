@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Alert, Badge, Button, Card, Field, Input, Select, Switch } from "../../../design-system";
+import { Button, Card, Field, Input, Select } from "../../../design-system";
 import { grillaFormulario } from "../estilos";
 import type { Grano, ViajeHabilitado } from "../engine/types";
 import { fechaDeHoy } from "../store/hoy";
@@ -13,8 +13,7 @@ const VIAJE_DEMO = {
     grano: "Sorgo" as Grano,
     fechaCPE: fechaDeHoy(),
     horaSalidaCPE: "15:00",
-    etaMinutos: 90,
-    ocrHabilitado: true
+    etaMinutos: 90
 };
 import { useTurnero } from "../store/useTurnero";
 
@@ -28,7 +27,6 @@ type Formulario = {
     fechaCPE: string;
     horaSalidaCPE: string;
     etaMinutos: string;
-    ocrHabilitado: boolean;
 };
 
 function estadoInicial(): Formulario {
@@ -39,8 +37,7 @@ function estadoInicial(): Formulario {
         grano: VIAJE_DEMO.grano,
         fechaCPE: VIAJE_DEMO.fechaCPE,
         horaSalidaCPE: VIAJE_DEMO.horaSalidaCPE,
-        etaMinutos: String(VIAJE_DEMO.etaMinutos),
-        ocrHabilitado: VIAJE_DEMO.ocrHabilitado
+        etaMinutos: String(VIAJE_DEMO.etaMinutos)
     };
 }
 
@@ -60,7 +57,6 @@ export function FormularioCPE() {
             patente: formulario.patente.trim(),
             grano: formulario.grano,
             siloId: estado.configuracion.siloId,
-            ocrHabilitado: formulario.ocrHabilitado,
             fechaCPE: formulario.fechaCPE,
             horaSalidaCPE: formulario.horaSalidaCPE,
             etaMinutos: Number(formulario.etaMinutos)
@@ -72,13 +68,6 @@ export function FormularioCPE() {
         <Card
             title="Cargar un camión a mano"
             subtitle="El motor ubica el camión en el primer bloque libre según CTG y ETA real."
-            actions={
-                formulario.ocrHabilitado ? (
-                    <Badge tone="success" icon="file-check">OCR en regla</Badge>
-                ) : (
-                    <Badge tone="warning" icon="file-clock">OCR pendiente</Badge>
-                )
-            }
         >
             <form onSubmit={enviar} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
                 <div style={grillaFormulario}>
@@ -151,16 +140,6 @@ export function FormularioCPE() {
                         />
                     </Field>
                 </div>
-                <Switch
-                    label="OCR habilitado"
-                    checked={formulario.ocrHabilitado}
-                    onChange={(evento) => actualizar("ocrHabilitado", evento.target.checked)}
-                />
-                {formulario.ocrHabilitado ? null : (
-                    <Alert tone="warning" title="Falta documentación habilitada">
-                        Sin OCR no se emite el turno: cargá la CPE/CTG y el legajo del chofer y del vehículo.
-                    </Alert>
-                )}
                 <Button type="submit" iconStart="calendar" fullWidth>
                     Asignar turno con esta CPE
                 </Button>

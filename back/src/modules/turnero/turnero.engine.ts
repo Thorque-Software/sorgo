@@ -150,12 +150,8 @@ function calcularLlegada(viaje: ViajeHabilitado): Llegada | null {
 }
 
 function validarViaje(viaje: ViajeHabilitado, siloId: string): ResultadoTurnero<true> {
-    if (!viaje.ocrHabilitado) {
-        return fallar(
-            "OCR_NO_HABILITADO",
-            "Falta la validación por OCR: la CPE/CTG y el legajo del chofer y del vehículo deben estar en regla antes de asignar el turno."
-        );
-    }
+    // El legajo del camionero no bloquea el turno: se revisa en portería y el
+    // QR tiene que existir aunque el OCR todavía no esté aprobado.
     if (!CPE_PATTERN.test(viaje.cpe)) {
         return fallar("CPE_INVALIDO", "La Carta de Porte Electrónica debe tener un CTG de 11 dígitos.");
     }
@@ -303,7 +299,6 @@ export function reprogramarPorClima(
         patente: turno.patente,
         grano: turno.grano,
         siloId: turno.siloId,
-        ocrHabilitado: true,
         fechaCPE: turno.fechaSalidaCPE,
         horaSalidaCPE: turno.horaSalidaCPE,
         etaMinutos: turno.etaMinutos + minutosExtra

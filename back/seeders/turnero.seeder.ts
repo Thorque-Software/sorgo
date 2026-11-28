@@ -108,7 +108,6 @@ export async function seedTurnero(
         for (const camion of TURNOS_DE_HOY) {
             await turnero.asignarManual(porteria.id, {
                 ...camion,
-                ocrHabilitado: true,
                 fechaCPE: ahora.fecha,
                 horaSalidaCPE: ahora.hora
             });
