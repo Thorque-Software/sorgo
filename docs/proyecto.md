@@ -113,7 +113,8 @@ ocurre antes de llegar, no en la puerta.**
 | Asignación atómica de turnos | Ivon | Pendiente |
 | QR firmado y validación en puerta | Ivon | Pendiente |
 | Carga y estado de documentación | Lautaro | Pendiente |
-| OCR de legajo (DNI, licencia, cédula, seguro, VTV, CPE) | Lautaro | Pendiente |
+| Reusar motor `vehicleDocs` de Wade (licencia, seguro, cédula) | Lautaro | Pendiente |
+| Extender OCR a DNI, CPE y N° Turno | Lautaro | Pendiente |
 | Design system y componentes base | Diego | Pendiente |
 | Front camionero (turno + QR + docs) | Diego | Pendiente |
 | Front transportista (camioneros + viajes) | Diego | Pendiente |
@@ -131,7 +132,8 @@ ocurre antes de llegar, no en la puerta.**
 | OpenStreetMap tiles | Mapa de la ruta | Uso liviano |
 | QR | Generar el pase de ingreso | Token firmado, un solo uso |
 | OCR | Extraer datos del legajo: DNI, licencia, cédula, seguro, VTV y CPE | Si falla, revisión manual |
-| Carta de Porte Electrónica (CPE) | Validar estado, datos y cupo | QR/PDF; sin API pública documentada para terceros, validación simulada en la demo |
+| Wade `vehicleDocs` | Motor ya implementado para licencia, seguro y cédula | Reusar y extender con DNI, CPE y N° Turno |
+| Carta de Porte Electrónica (CPE) | Validar CTG, N° CPE, N° Turno, estado y datos | QR/PDF; sin API pública documentada para terceros, validación simulada en la demo |
 | STOP / turno | Validar cupo y banda horaria | Código alfanumérico; integración futura |
 | Constancia AFIP / ART | Validar legajo de la empresa | Se carga una vez y se controla por vencimiento |
 | Template del repo | Auth, usuarios, design system y deploy | Ya existe |
@@ -154,9 +156,9 @@ ocurre antes de llegar, no en la puerta.**
 - **Un viaje tiene un camionero responsable a la vez.** Se puede reasignar
   antes del check-in; después, no. Dos camioneros por viaje (relevo) queda para
   después.
-- **Qué se valida en la puerta:** QR, turno/cupo, DNI, licencia, cédula,
-  seguro, VTV, CPE y coincidencia con el viaje. No se valida autenticidad
-  legal contra registros oficiales.
+- **Qué se valida en la puerta:** QR, turno/cupo (`N° Turno` de la CPE),
+  DNI, licencia, cédula, seguro, VTV, CPE y coincidencia con el viaje. No se
+  valida autenticidad legal contra registros oficiales.
 - **El "intermediario" que eliminamos es el verificador manual de papeles en
   el acceso al silo**, no el corredor comercial. Ver supuesto en
   [alcance.md](alcance.md#2-qué-significa-eliminar-al-intermediario).

@@ -126,7 +126,7 @@ CPE del viaje para quedar habilitado antes de llegar al silo.
 - El transportista (o el camionero) carga cédula del chasis y acoplado,
   seguro y VTV/RTO.
 - La CPE se asocia al viaje por número/QR; se cruzan patente, chofer, CUIT,
-  origen, destino, planta, especie, cosecha, kilos y cupo.
+  origen, destino, planta, especie, campaña, kilos y cupo.
 - El sistema valida formatos, vencimientos, subclase compatible y
   coincidencias entre documentos.
 - El estado queda `en_revision`, `habilitado`, `observado` o `rechazado` con
@@ -305,7 +305,7 @@ El detalle de cada control y de sus fallas está en
 | Identidad | DNI, nombre, CUIT, foto | Sí (OCR/reglas) + visual | Habilita o muestra al operador |
 | Licencia | Vigencia, subclase C1/C2/C3 o E1, restricciones | Sí (OCR/reglas) | Habilita o rechaza |
 | Vehículo | Cédula chasis y acoplado, seguro, VTV/RTO, patente | Sí (OCR/reglas) | Habilita o rechaza |
-| CPE | Estado, vigencia, CUITs, chofer, patente, origen, destino, planta, especie, cosecha, kilos, cupo, duplicados | Sí (QR/campos/reglas) | Habilita o rechaza |
+| CPE | CTG, N° CPE, estado, vigencia, CUITs, chofer, patente, origen, destino, planta, especie, campaña, pesos, N° Turno, duplicados | Sí (QR/campos/reglas) | Habilita o rechaza |
 | Legajo de empresa | Constancia AFIP, ART, CNRT, F931, libre deuda (según planta) | Sí (vigencia) + revisión | Habilita o rechaza |
 | Identidad visual | Nombre, foto y últimos 4 del DNI | Muestra al operador | El operador confirma |
 | Carga física | Patente, especie y kilos contra la balanza | Muestra al operador | El operador/balanza confirma |
@@ -357,7 +357,7 @@ viaje. La empresa se suma como cuarta capa si la planta lo exige.
 | DNI (foto + número) | Sí | 7 u 8 dígitos; nombre coincide con licencia y CPE |
 | Licencia (foto + número, subclase, vencimiento) | Sí | Vigente; C1/C2/C3 para rígido, E1 para articulado; sin restricciones incompatibles |
 | CUIT del chofer | Sí | 11 dígitos, dígito verificador, coincide con CPE |
-| CPE (PDF/QR + campos) | Sí | Estado activo, vigencia, CUITs, chofer, patente, origen/destino, planta, especie, cosecha, kilos, cupo, no duplicada |
+| CPE (PDF/QR + campos) | Sí | CTG, N° CPE, estado activo, vigencia, CUITs, chofer, patente, origen/destino, planta, especie, campaña, pesos, N° Turno, no duplicada |
 | Cupo / turno | Sí | Código, fecha, banda, planta, patente, no usado |
 | Cédula del chasis y del acoplado | Sí | Patente contra seguro, VTV y CPE; titular contra transportista |
 | Seguro (póliza + pago) | Sí | Vigencia, patente, cobertura, cuota al día |
@@ -503,8 +503,8 @@ modelo de machine learning entrenado. En el pitch se presenta como
 | `documents` | id, entityType (`driver`/`vehicle`/`carrier`/`trip`), entityId, tipo, archivo, ocrJson, confianza, estado, vigencia, motivoRechazo, revisadoPor, revisadoAt | DNI, licencia, cédula, seguro, VTV, CPE, constancia AFIP, ART |
 | `silos` | id, nombre, dirección, lat, lng, horario, slotMinutos, capacidadPorSlot | Un silo para la demo |
 | `slots` | id, siloId, inicio, fin, capacidad | Seed de turnos |
-| `trips` | id, carrierId, driverId, vehicleId, siloId, origen, lat, lng, carga, patente, patenteAcoplado, cpeNumber, cpeStatus, cupoCode, salida, distanciaKm, etaBaseMin, etaRealMin, desgloseJson, estado | Viaje/pedido |
-| `turns` | id, tripId, slotId, driverId, siloId, estado, cupoCode, qrJti, manualCode, checkedInAt, serviceStartedAt, completedAt, esperaMin | Turno |
+| `trips` | id, carrierId, driverId, vehicleId, siloId, origen, lat, lng, carga, patente, patenteAcoplado, ctg, cpeNumber, cpeStatus, turnoCode, campaign, grossWeightKg, tareWeightKg, netWeightKg, salida, distanciaKm, etaBaseMin, etaRealMin, desgloseJson, estado | Viaje/pedido |
+| `turns` | id, tripId, slotId, driverId, siloId, estado, turnoCode, qrJti, manualCode, checkedInAt, serviceStartedAt, completedAt, esperaMin | Turno |
 | `eta_snapshots` | id, tripId, calculadoAt, etaRealMin, desgloseJson | P1; historial de ETA |
 
 Convenciones: seguir `back/ARCHITECTURE.md` (PK compuesta por usuario/empresa,
@@ -578,10 +578,12 @@ resuelve con una librería de QR y un componente nuevo.
 - **Camionero:** Juan Pérez, DNI `30.123.456`, CUIT `20-30123456-3`,
   licencia subclase E1, vencimiento 2027.
 - **Vehículo:** chasis `AB123CD` + acoplado `AC456DE` (articulado).
-- **Viaje:** origen "Campo Pérez, Santa Fe" (`-32.998`, `-60.767`), destino el
-  silo, carga "Soja", patente `AB123CD` / `AC456DE`, salida 15:00.
-- **CPE:** número `123456789012`, estado activo, cupo
-  `STOP-16:30-AB123CD`.
+- **Viaje:** origen "Campo Pérez, Santa Fe" (`-32.998`, `-60.767`), destino
+  "Silo Gran Rosario" (planta `20573`, localidad Pérez, Santa Fe), carga
+  "Soja", patente `AB123CD` / `AC456DE`, salida 15:00.
+- **CPE:** CTG `10987654321`, N° CPE `00000-00009999`, estado activo,
+  campaña `2526`, N° Turno/cupo `NM32009999`, pesos bruto/tara/neto
+  `45.000 / 15.000 / 30.000 kg`.
 - **Ruta:** 15 km de tierra; lluvia acumulada 12 mm en las últimas 24 h.
 - **ETA:** base 35 min, real 75 min; salida 15:00, llegada 16:15, turno 16:30.
 - **Slots:** 16:00, 16:30 y 17:00, capacidad 2.
@@ -589,9 +591,9 @@ resuelve con una librería de QR y un componente nuevo.
   vacía.
 - **Usuarios:** `camionero@sorgo.demo`, `transporte@sorgo.demo`,
   `silo@sorgo.demo`; contraseña `sorgo1234`.
-- **Documentos:** muestras ficticias de DNI, licencia, cédula, seguro, VTV y
-  CPE en [`ejemplos-documentos/`](ejemplos-documentos/README.md); si el OCR
-  falla, los mismos datos se cargan a mano.
+- **Documentos:** muestras ficticias de DNI, licencia, cédula, seguro, VTV,
+  CPE y cupo en [`ejemplos-documentos/`](ejemplos-documentos/README.md); si
+  el OCR falla, los mismos datos se cargan a mano.
 - **Reset:** un comando de seed deja la demo reproducible en menos de 1 minuto.
 
 No usar datos personales reales. Si se usan fotos de documentos, que sean

@@ -97,7 +97,7 @@ garita, no accede a ninguna de las etapas siguientes.
    cobertura.
 6. **Pide la VTV/RTO** del chasis y del acoplado. Controla patente,
    vencimiento y resultado.
-7. **Controla la carga**: especie, cosecha, kilos, origen, destino, si está
+7. **Controla la carga**: especie, campaña, kilos, origen, destino, si está
    fumigada y si el cupo coincide con la CPE.
 8. **Tipea todo en el sistema de la planta** y genera una identificación
    interna del transporte. En muchos casos vuelve a tipear lo que ya estaba
@@ -123,7 +123,7 @@ garita, no accede a ninguna de las etapas siguientes.
 | Patente acoplado |  |  | X | X | X | X | X |
 | CUIT transportista |  |  |  |  |  | X |  |
 | Destino / planta |  |  |  |  |  | X | X |
-| Especie / cosecha |  |  |  |  |  | X |  |
+| Especie / campaña |  |  |  |  |  | X |  |
 | Kilos |  |  |  |  |  | X |  |
 | Fecha / vigencia |  | X |  | X | X | X | X |
 | Cupo / banda |  |  |  |  |  | X | X |
@@ -141,7 +141,7 @@ públicos de plantas de la región.
 
 | Documento | Qué prueba | Campos típicos | Qué se controla | Falla típica |
 |---|---|---|---|---|
-| **DNI** | Identidad | Foto, nombre, apellido, número, fecha de nacimiento, ejemplar | Que la persona sea quien dice ser y que el nombre coincida con licencia y CPE | DNI ilegible, ejemplar viejo, foto que no coincide |
+| **DNI** | Identidad | Foto, nombre, apellido, número, sexo, ejemplar, fecha de nacimiento, fecha de emisión, fecha de vencimiento, trámite N° | Que la persona sea quien dice ser y que el nombre coincida con licencia y CPE | DNI ilegible, ejemplar viejo, foto que no coincide |
 | **Licencia Nacional de Conducir** | Habilitación para conducir | Número, categoría/subclase, vencimiento, restricciones, foto | Vigencia, categoría compatible con el vehículo, que no tenga restricciones incompatibles | Categoría C cuando el camión es articulado (necesita E1), licencia vencida, licencia de otra jurisdicción sin certificado |
 | **Constancia de CUIT** (a veces) | Situación fiscal del chofer/monotributo | CUIT, nombre, condición | Que el CUIT exista y esté activo | CUIT mal tipeado, constancia vieja, situación irregular |
 
@@ -176,18 +176,30 @@ tiene cómo escanearlo o no lo acepta.
 
 | Documento | Qué prueba | Campos típicos | Qué se controla | Falla típica |
 |---|---|---|---|---|
-| **Carta de Porte Electrónica (CPE)** | Respaldo legal y trazabilidad del traslado de granos | Número de CPE, CUIT solicitante, CUITs de intervinientes, origen, destino, planta, especie, cosecha, kilos, peso bruto/tara, transportista, chofer, patentes, km, fecha/hora de partida, tarifa, fumigación, cupo, QR | Estado activo, vigencia, datos coincidentes, cupo, que no esté usada, que el destino sea la planta | Patente/chofer/CUIT/planta/especie/cosecha/kilos mal cargados; CPE vencida; contingencia; cupo que no coincide; CPE duplicada |
-| **Cupo / turno STOP** | Autorización de ingreso y permanencia | Código alfanumérico, fecha, banda horaria, planta, patente | Que exista, que sea para esa planta y banda, que la patente coincida, que no esté usado | Camión sin turno, turno de otra planta, fuera de banda, patente distinta |
+| **Carta de Porte Electrónica (CPE)** | Respaldo legal y trazabilidad del traslado de granos | CTG, N° CPE, fecha de emisión y vencimiento, CUITs de intervinientes (titular, remitente, destinatario, transportista, chofer, pagador), origen, destino, N° de planta, especie, tipo, campaña, pesos bruto/tara/neto, patentes chasis/acoplado, partida, km, tarifa, N° de turno, fechas de arribo/descarga, fumigación, contingencias, QR y código de barras | Estado activo, vigencia, datos coincidentes, N° de turno, que no esté usada, que el destino sea la planta | Patente/chofer/CUIT/planta/especie/campaña/kilos mal cargados; CPE vencida; contingencia; N° de turno que no coincide; CPE duplicada |
+| **Cupo / turno STOP** | Autorización de ingreso y permanencia | N° Turno (en la CPE), código alfanumérico, fecha, banda horaria, planta, patente | Que exista, que sea para esa planta y banda, que la patente coincida, que no esté usado | Camión sin turno, turno de otra planta, fuera de banda, patente distinta |
 | **Remito / factura** (excepciones) | Respaldo comercial cuando no aplica CPE | Número, remitente, destinatario, producto, cantidad | Coincidencia con la carga | Remito incompleto, sin firma, no coincide con lo declarado |
 | **CPE Derivados Granarios** | Subproductos y derivados | Similar a CPE | Especie, destino, patente, chofer | Se usa la CPE de grano cuando corresponde derivados, o al revés |
 | **Certificado de fumigación** (si aplica) | Tratamiento de la mercadería | Producto, dosis, fecha, responsable | Que esté declarado y vigente | Fumigación no declarada o vencida |
 
 La CPE es el documento central. Es obligatoria para granos no destinados a
-siembra y legumbres secas; tiene una validez máxima de **5 días** para
+siembra y legumbres secas; tiene una validez **máxima** de 5 días para
 automotor y se puede prorrogar declarando “Contingencias”. El comprobante
 tiene código de barras y QR; el QR permite ver origen y destino. El sistema
 valida online domicilios de origen y planta de destino declarados en SISA, y
 disponibilidad de stock del productor/operador.
+
+En Santa Fe el cupo puede venir como `N° Turno` dentro de la CPE o como
+Formulario de Asignación de Cupo de Descarga (Res. 25/13). Son dos soportes
+del mismo control: el código alfanumérico, la planta, la fecha/banda y la
+patente.
+
+**No hay que hardcodear “5 días”.** La vigencia se calcula según los km y el
+tipo de transporte. Un viaje de 490 km puede vencer ~36 horas después de la
+emisión (por ejemplo, de 11:25 a 23:25 del día siguiente), no 5 días. La
+norma fija el máximo; el sistema calcula el resto. El layout real tiene
+`CTG`, `N° CPE` (formato `00000-00009999`) y `N° Turno` (por ejemplo
+`NM32009999`) en la sección G.
 
 ### 3.4 Documentos de la empresa (legajo del transportista)
 
@@ -230,8 +242,8 @@ requisitos que ya cambiaron.
 
 En [`ejemplos-documentos/`](ejemplos-documentos/README.md) dejamos:
 
-- **Muestras ficticias** de DNI, licencia, cédula, seguro, VTV y CPE, con
-  datos inventados y marca de agua “FICTICIO”.
+- **Muestras ficticias** de DNI, licencia, cédula, seguro, VTV, CPE y
+  cupo/turno, con datos inventados y marca de agua “FICTICIO”.
 - **Ground truth** de cada muestra para medir precisión de OCR campo por
   campo.
 - **Referencias oficiales** para entender el documento real y sus campos.
@@ -241,12 +253,33 @@ En [`ejemplos-documentos/`](ejemplos-documentos/README.md) dejamos:
 Las muestras no son documentos válidos: sirven para desarrollar y demostrar,
 no para reemplazar un documento real.
 
+### 3.7 Reuso del motor de documentos de Wade
+
+Wade ya tiene un motor de lectura de documentos de vehículo (licencia, seguro
+y cédula verde) con prompt, schema Zod, normalización, cola y cálculo de
+vencimientos. En Sorgo conviene reutilizarlo y extenderlo con DNI, CPE y
+N° de turno. El detalle de archivos, campos y mapeo está en
+[reuso-wade.md](reuso-wade.md).
+
+Resumen:
+
+- **Ya resuelto:** licencia, seguro, cédula verde; fechas, dominio,
+  confianza, campos ilegibles, vencido, `no_detectados`; frente/dorso de
+  cédula fusionados.
+- **A extender:** `dni`, `cpe`, `cupo` (o `numero_turno` dentro de CPE).
+- **A agregar en Sorgo:** reglas de cruce entre documentos y contra el viaje.
+- **Ejemplos reales:** `/home/teti/Archivos/Thorque/wade/licenciasData/`
+  (solo prueba local, no commitear).
+- **Ejemplo real de CPE:** archivo local que subió el equipo en
+  `ejemplos-documentos/`; no publicar porque tiene datos reales.
+
 ## 4. Qué se valida, en concreto
 
 ### 4.1 Identidad
 
 - Nombre y apellido del DNI = nombre y apellido de la licencia.
 - DNI del DNI = DNI de la licencia.
+- Si el DNI tiene fecha de vencimiento, controlarla.
 - CUIT del chofer en la CPE = CUIT declarado por el transportista.
 - Foto del DNI = persona en la cabina (validación visual; biometría es otro
   nivel).
@@ -278,19 +311,22 @@ no para reemplazar un documento real.
 - CPE existente, activa y vigente.
 - Estado que habilita el traslado (no “con contingencia”, no “rechazada”,
   no “anulada”).
-- CUIT del solicitante, transportista, chofer y destinatario; código de planta.
-- Origen y destino declarados.
-- Especie y cosecha.
-- Kilos estimados / peso bruto / tara.
-- Km a recorrer y fecha/hora de partida.
+- `CTG` y `N° CPE` presentes y legibles.
+- CUIT del titular, remitente, transportista, chofer, destinatario y pagador
+  del flete; código de planta.
+- Origen y destino declarados (localidad, provincia, RENSPA si es campo).
+- Especie, tipo y campaña (por ejemplo `2526`, no `2025/2026`).
+- Pesos: bruto, tara y neto; contraste con la balanza.
+- Km a recorrer, fecha/hora de partida y tarifa.
 - Fumigación declarada si corresponde.
-- Código de turno/cupo incluido en la CPE, si la planta lo exige.
+- `N° Turno` (cupo) incluido en la CPE, si la planta lo exige.
+- Fechas de arribo y descarga (pueden estar vacías antes de llegar).
 - Que no esté duplicada o ya usada.
 - Que la CPE corresponda al viaje que está físicamente en la puerta.
 
 ### 4.5 Turno / cupo
 
-- Código alfanumérico válido.
+- Código alfanumérico válido (`N° Turno`, por ejemplo `NM32009999`).
 - Fecha y banda horaria.
 - Planta de destino.
 - Patente.
@@ -298,6 +334,10 @@ no para reemplazar un documento real.
 - Que el camión no llegue más de 2 horas antes del inicio de la banda (en
   Santa Fe, para el anillo de control de 30 km).
 - Que la planta haya cargado la programación diaria en STOP.
+
+El cupo no siempre es un documento aparte: en la CPE real aparece como
+`N° Turno` en la sección G. Si la planta usa otro sistema, se modela como
+atributo del viaje o como documento `cupo` separado.
 
 ### 4.6 Empresa
 
@@ -321,7 +361,7 @@ Cédula acoplado ─ patente ── seguro ── VTV ── CPE ── turno
 CUIT transportista ── constancia AFIP ── CPE
 CUIT chofer ───────── CPE
 CUIT destinatario ─── CPE ── planta destino
-Especie/cosecha ───── CPE ── carga física
+Especie/campaña ───── CPE ── carga física
 Kilos ─────────────── CPE ── balanza
 ```
 
@@ -334,7 +374,7 @@ No todos los errores cuestan lo mismo. Algunos se resuelven en la garita en
 
 | Tipo | Ejemplos | Dónde se detecta | Tiempo de resolución | Frecuencia esperada | ¿Se puede automatizar? |
 |---|---|---|---|---|---|
-| **Dato CPE no coincide** | Patente, chofer, CUIT, planta, especie, cosecha, kilos, cupo | Garita o sistema de planta | 15 min–24 h (corregir/reemitir) | Alta | Sí, cruce automático y alerta temprana |
+| **Dato CPE no coincide** | Patente, chofer, CUIT, planta, especie, campaña, kilos, cupo | Garita o sistema de planta | 15 min–24 h (corregir/reemitir) | Alta | Sí, cruce automático y alerta temprana |
 | **CPE vencida / contingencia** | Pasaron los 5 días, contingencia declarada, estado que no habilita | Garita / ARCA | 30 min–24 h | Media | Sí, alerta de vencimiento y estado |
 | **Documento vencido** | Licencia, VTV, seguro, ART, CNRT | Garita | 1 h–días | Media | Sí, alerta; la renovación es humana |
 | **Documento faltante** | Falta cédula del acoplado, seguro, constancia de AFIP | Garita | 30 min–24 h | Alta | Sí, checklist y legajo digital |
@@ -356,7 +396,7 @@ La literatura del sector coincide en los mismos puntos:
    en el acoplado, o un acoplado distinto porque se cambió a último momento.
 2. **Chofer distinto.** El transportista reasigna el viaje y no actualiza la
    CPE. El CUIT del chofer no es el del que maneja.
-3. **Especie o cosecha mal elegida.** Soja de una campaña cargada como de
+3. **Especie o campaña mal elegida.** Soja de una campaña cargada como de
    otra, o un subproducto confundido con el grano.
 4. **Destino o planta equivocada.** Sobre todo en puertos con varias plantas
    de una misma empresa: el destinatario es correcto, pero el código de
@@ -615,7 +655,7 @@ La unidad de automatización no es el viaje, es el **legajo**:
 - **Persona:** DNI, licencia, CUIT, foto, vigencias.
 - **Vehículo:** cédula, seguro, VTV, patentes, acoplado.
 - **Empresa:** constancia AFIP, ART, F931, CNRT, libre deuda.
-- **Viaje:** CPE, cupo, origen, destino, especie, cosecha, kilos.
+- **Viaje:** CPE, cupo, origen, destino, especie, campaña, kilos.
 - **Evidencia:** imagen, campos extraídos, confianza, fuente, timestamp,
   quién revisó.
 
@@ -702,7 +742,7 @@ prescindir del chequeo manual, el legajo mínimo tiene que incluir:
 
 - **Persona:** DNI, licencia (clase correcta), CUIT.
 - **Vehículo:** cédula del chasis y del acoplado, seguro, VTV/RTO.
-- **Carga:** CPE, cupo/turno, especie, cosecha, kilos, patente.
+- **Carga:** CPE, cupo/turno, especie, campaña, kilos, patente.
 - **Empresa:** constancia de AFIP/ART/CNRT según la planta.
 
 En el MVP se puede empezar por lo que más frena:
@@ -749,7 +789,7 @@ Secuencia mínima que el sistema tiene que resolver antes de dar ingreso:
    - [ ] La patente del chasis y del acoplado coinciden.
    - [ ] El origen y el destino coinciden.
    - [ ] La planta/código de destino coincide.
-   - [ ] Especie, cosecha y kilos son coherentes.
+   - [ ] Especie, campaña y kilos son coherentes.
    - [ ] El cupo de la CPE coincide con el turno.
    - [ ] No está duplicada.
 
@@ -794,6 +834,23 @@ Secuencia mínima que el sistema tiene que resolver antes de dar ingreso:
   punto.
 - **Rojo:** falta un documento obligatorio, está vencido o hay una
   inconsistencia de fondo; no se da ingreso.
+
+## 9.4 Referencias internas
+
+- Motor de documentos de Wade:
+  `/home/teti/Archivos/Thorque/wade/wade-back/src/vehicleDocs/`
+- Módulo/cola de documentos:
+  `/home/teti/Archivos/Thorque/wade/wade-back/src/modules/vehicleDocument/`
+- Spec de documentos de vehículo:
+  `/home/teti/Archivos/Thorque/wade/wade-front-web/specs/004-vehicle-documents/plan.md`
+- Ejemplos reales de licencia, seguro y cédula:
+  `/home/teti/Archivos/Thorque/wade/licenciasData/` (solo prueba local, no
+  commitear).
+- Ejemplo real de CPE aportado por el equipo:
+  `docs/ejemplos-documentos/WhatsApp Image 2026-11-28 at 11.42.22 AM.jpeg`
+  (ignorado por git; tiene datos reales, no publicar).
+- Muestras ficticias y ground truth: [`ejemplos-documentos/`](ejemplos-documentos/README.md).
+- Plan de reuso: [`reuso-wade.md`](reuso-wade.md).
 
 ## 10. Fuentes
 
@@ -853,3 +910,9 @@ Secuencia mínima que el sistema tiene que resolver antes de dar ingreso:
 27. Boletín Oficial, *Disposición ANSV 54/2025* (licencias profesionales
     interjurisdiccionales C, D y E):
     <https://www.boletinoficial.gob.ar/detalleAviso/primera/333382/20251024>
+28. Acopiadores de Córdoba, *Formulario de Asignación de Cupos de Descarga —
+    Resolución Provincial 25/2013*:
+    <http://www.acopiadorescba.com/content/circulares-digitales/impuestos-provinciales/santa-fe/formulario-de-asignacion-de-cupos-de-descarga-resolucion-provincial-no-25-2013>
+29. Agrofy News, *Ya es oficial el nuevo sistema de turnos para la descarga
+    en puertos* (código alfanumérico del cupo en el CTG):
+    <https://news.agrofy.com.ar/noticia/165686/ya-es-oficial-nuevo-sistema-turnos-descarga-puertos>
