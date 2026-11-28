@@ -9,7 +9,7 @@ import {db} from '../src/db/client';
 import { createContainer } from '../src/container';
 import { createApp } from '../src/app';
 import { PASSWORD_SEED } from '../seeders/users.seeder';
-import {expectBadRequest, expectCreated, expectDataResponse, expectNotFound, expectUnauthorized, expectUpdated} from './util';
+import {expectBadRequest, expectCreated, expectDataResponse, expectUnauthorized, expectUpdated} from './util';
 
 const app = createApp(createContainer());
 
@@ -86,6 +86,15 @@ describe('POST user/login', () => {
         expect(res.status).toEqual(200);
         expect(res.body.token).toBeDefined();
         expect(res.body.username).toEqual(newUser.username);
+    });
+
+    it('Login con username en vez de email', async () => {
+        const res = await request(app)
+            .post('/user/login').send({ email: "usuario_uno", password: PASSWORD_SEED });
+
+        expect(res.status).toEqual(200);
+        expect(res.body.token).toBeDefined();
+        expect(res.body.username).toEqual("usuario_uno");
     });
 });
 

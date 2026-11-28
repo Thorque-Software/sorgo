@@ -37,18 +37,18 @@ export function LoginPage() {
     };
 
     return (
-        <AuthShell title="Entrá a tu cuenta" subtitle="Usá el email y la contraseña con los que te registraste.">
+        <AuthShell title="Entrá a tu cuenta" subtitle="Usá tu email o nombre de usuario y la contraseña con los que te registraste.">
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                 {error ? <Alert tone="error" title="No pudimos iniciar tu sesión">{error}</Alert> : null}
 
-                <Field label="Email" required htmlFor="login-email" error={errors.email}>
+                <Field label="Email o usuario" required htmlFor="login-email" error={errors.email}>
                     <Input
                         id="login-email"
                         name="email"
-                        type="email"
-                        inputMode="email"
-                        autoComplete="email"
-                        placeholder="vos@ejemplo.com"
+                        type="text"
+                        inputMode="text"
+                        autoComplete="username"
+                        placeholder="usuario_uno@example.com"
                         value={email}
                         invalid={Boolean(errors.email)}
                         onChange={(e) => setEmail(e.target.value)}

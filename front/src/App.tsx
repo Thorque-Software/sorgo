@@ -18,6 +18,7 @@ import { InstallAppPage } from "./features/pwa/InstallAppPage";
 import { OfflineGate } from "./features/pwa/OfflineGate";
 import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
 import { SiloPage, TurneroShell } from "./features/turnero";
+import { OcrPage } from "./features/documentos/OcrPage";
 
 function App() {
     return (
@@ -59,6 +60,7 @@ function App() {
                                                 <Route index element={<SiloPage />} />
                                             </Route>
                                         </Route>
+                                        <Route path="documentos" element={<OcrPage />} />
                                         <Route path="instalar" element={<InstallAppPage />} />
                                     </Route>
                                 </Route>

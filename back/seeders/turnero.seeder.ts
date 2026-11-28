@@ -1,10 +1,10 @@
-import { eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { Database } from "../src/db/client";
-import { usersTable, silosTable, siloDiasTable } from "../src/db/schema";
-import { UserService, User } from "../src/modules/user";
-import { TurneroService } from "../src/modules/turnero";
+import { silosTable, siloDiasTable } from "../src/db/schema";
+import type { TurneroService } from "../src/modules/turnero";
 import { enHoraArgentina } from "../src/lib/fechas";
-import { PASSWORD_SEED } from "./users.seeder";
+import type { SeedUsers } from "./users.seeder";
+import type { SeedMode } from "./types";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const DIAS_CONFIGURADOS = 14;
@@ -29,26 +29,59 @@ const TURNOS_DE_HOY = [
 ] as const;
 
 function diasDesdeHoy(): string[] {
-    return Array.from({ length: DIAS_CONFIGURADOS }, (_, i) => enHoraArgentina(new Date(Date.now() + i * DIA_MS)).fecha);
+    return Array.from({ length: DIAS_CONFIGURADOS }, (_, i) =>
+        enHoraArgentina(new Date(Date.now() + i * DIA_MS)).fecha
+    );
 }
 
-const esDomingo = (fecha: string) => new Date(`${fecha}T12:00:00Z`).getUTCDay() === 0;
+const esDomingo = (fecha: string) =>
+    new Date(`${fecha}T12:00:00Z`).getUTCDay() === 0;
 
-async function crearPorteria(db: Database, userService: UserService): Promise<User> {
-    const cuenta = await userService.register({ username: "silo_uno", email: "silo_uno@example.com", password: PASSWORD_SEED });
-    await db.update(usersTable).set({ role: "silo" }).where(eq(usersTable.id, cuenta.id));
-    return { ...cuenta, role: "silo" };
-}
-
-export async function seedTurnero(db: Database, userService: UserService, turnero: TurneroService) {
-    const porteria = await crearPorteria(db, userService);
+export async function seedTurnero(
+    db: Database,
+    users: SeedUsers,
+    turnero: TurneroService,
+    mode: SeedMode = "reset"
+) {
+    const porteria = users.silo_uno;
     const silosPorNombre = new Map<string, number>();
+    const [inicial] = await db
+        .select({ total: count() })
+        .from(silosTable);
+    const teniaSilos = inicial.total > 0;
 
     for (const [i, silo] of SILOS.entries()) {
+        const [existing] = await db
+            .select({ id: silosTable.id })
+            .from(silosTable)
+            .where(eq(silosTable.codigo, silo.codigo))
+            .limit(1);
+
+        if (existing) {
+            if (mode === "append") {
+                await db
+                    .update(silosTable)
+                    .set({
+                        nombre: silo.nombre,
+                        lat: silo.lat,
+                        lon: silo.lon,
+                        darsenasPorGrano: { Sorgo: [1, 2], Soja: [3] },
+                        cuenta: i === 0 ? porteria.id : null
+                    })
+                    .where(eq(silosTable.id, existing.id));
+            }
+            silosPorNombre.set(silo.nombre, existing.id);
+            continue;
+        }
+
         const [fila] = await db
             .insert(silosTable)
-            .values({ ...silo, darsenasPorGrano: { Sorgo: [1, 2], Soja: [3] }, cuenta: i === 0 ? porteria.id : null })
-            .returning();
+            .values({
+                ...silo,
+                darsenasPorGrano: { Sorgo: [1, 2], Soja: [3] },
+                cuenta: i === 0 ? porteria.id : null
+            })
+            .returning({ id: silosTable.id });
         silosPorNombre.set(silo.nombre, fila.id);
 
         await db.insert(siloDiasTable).values(
@@ -64,9 +97,18 @@ export async function seedTurnero(db: Database, userService: UserService, turner
         );
     }
 
-    const ahora = enHoraArgentina(new Date());
-    for (const camion of TURNOS_DE_HOY) {
-        await turnero.asignarManual(porteria.id, { ...camion, ocrHabilitado: true, fechaCPE: ahora.fecha, horaSalidaCPE: ahora.hora });
+    // En append, si ya había silos no se reasignan los turnos manuales: el
+    // objetivo es no duplicar turnos de una base que ya está en uso.
+    if (!teniaSilos) {
+        const ahora = enHoraArgentina(new Date());
+        for (const camion of TURNOS_DE_HOY) {
+            await turnero.asignarManual(porteria.id, {
+                ...camion,
+                ocrHabilitado: true,
+                fechaCPE: ahora.fecha,
+                horaSalidaCPE: ahora.hora
+            });
+        }
     }
 
     return { porteria, silosPorNombre };

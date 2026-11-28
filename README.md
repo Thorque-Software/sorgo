@@ -60,7 +60,25 @@ Se usa [bun](https://bun.com) para instalar y correr scripts, en local y en CI
 `package.json`. Cada paquete tiene su propio `bun.lock` porque las imágenes
 de Docker se construyen con `back/` y `front/` como contexto.
 
-El seed crea `usuario_uno` y `usuario_dos` (password `seed12345`).
+El seed crea los usuarios de demo `usuario_uno`, `usuario_dos`, `silo_uno`,
+`admin_sorgo` y `camionero_uno/dos/tres` (password `seed12345`), más
+transportes, choferes, vehículos, viajes, documentos y cargas de OCR de ejemplo.
+El login acepta el email o el username.
+
+Para cargar datos en prod sin borrar lo existente:
+
+```bash
+NODE_ENV=prod bun seeders/index.ts
+# o, dentro de la imagen: node dist/seeders/index.js
+```
+
+En prod corre en **modo append**: agrega lo que falta y actualiza las
+entidades del seed, sin tocar el resto de la base. Es idempotente, así que se
+puede correr varias veces sin duplicar usuarios, viajes ni documentos. Las
+cargas OCR del seed se reemplazan por su `publicId` fijo.
+
+`SEED_RESET=true` es la única forma de truncar y recargar todo, y hay que usarlo
+a conciencia.
 
 ## Tests
 

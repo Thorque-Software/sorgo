@@ -29,7 +29,13 @@ export class ApiError extends Error {
     }
 }
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
+
+if (!API_URL) {
+    throw new Error(
+        "Falta VITE_API_URL en front/.env (ejemplo: http://localhost:3000)"
+    );
+}
 
 // Vive en memoria (no en localStorage directo): quien decide de dónde sale
 // el token y dónde persiste la sesión es `auth/AuthContext.tsx`, esto sólo
@@ -76,10 +82,32 @@ async function request<T>(path: string, method: Method, body?: unknown): Promise
     return data as T;
 }
 
+async function upload<T>(path: string, body: FormData): Promise<T> {
+    const headers: HeadersInit = {};
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+
+    const res = await fetch(`${API_URL}${path}`, {
+        method: "POST",
+        headers,
+        body
+    });
+
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : undefined;
+
+    if (!res.ok) {
+        const errors: ApiErrorItem[] = data?.errors ?? [{ code: "Error", message: data?.error ?? "Error desconocido" }];
+        throw new ApiError(res.status, errors);
+    }
+
+    return data as T;
+}
+
 export const api = {
     get: <T>(path: string): Promise<T> => request<T>(path, "GET"),
     post: <T>(path: string, body?: unknown): Promise<T> => request<T>(path, "POST", body),
     put: <T>(path: string, body?: unknown): Promise<T> => request<T>(path, "PUT", body),
     // Con body: algunos DELETE pueden necesitarlo.
-    del: <T>(path: string, body?: unknown): Promise<T> => request<T>(path, "DELETE", body)
+    del: <T>(path: string, body?: unknown): Promise<T> => request<T>(path, "DELETE", body),
+    upload: <T>(path: string, body: FormData): Promise<T> => upload<T>(path, body)
 };

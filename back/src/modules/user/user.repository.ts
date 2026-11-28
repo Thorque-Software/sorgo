@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, or, sql } from "drizzle-orm";
 import { ServiceBuilder } from "bradb";
 import { Database, Tx } from "../../db/client";
 import { usersTable } from "./user.schema";
@@ -60,9 +60,20 @@ export function createUserRepository({ db }: UserRepositoryDeps) {
     };
 
     // Devuelve undefined si no existe: el login no debe distinguir "usuario
-    // inexistente" de "contraseña incorrecta".
-    const findCredentials = async (email: string): Promise<{ user: User; passwordHash: string } | undefined> => {
-        const [row] = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
+    // inexistente" de "contraseña incorrecta". Acepta email o username para
+    // que el usuario no tenga que recordar con cuál se registró.
+    const findCredentials = async (identifier: string): Promise<{ user: User; passwordHash: string } | undefined> => {
+        const value = identifier.trim().toLowerCase();
+        const [row] = await db
+            .select()
+            .from(usersTable)
+            .where(
+                or(
+                    eq(usersTable.email, value),
+                    sql`lower(${usersTable.username}) = ${value}`
+                )
+            )
+            .limit(1);
 
         return row && { user: userValidator.select.parse(row), passwordHash: row.password };
     };

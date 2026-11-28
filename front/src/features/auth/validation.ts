@@ -33,7 +33,7 @@ export function validatePassword(value: string): string | undefined {
 // En el login no se repiten las reglas del alta: si el usuario ya existe con
 // otro formato, el error lo tiene que dar el servidor, no el navegador.
 export function validateLoginEmail(value: string): string | undefined {
-    return value.trim() ? undefined : "Escribí tu email.";
+    return value.trim() ? undefined : "Escribí tu email o usuario.";
 }
 
 export function validateRequiredPassword(value: string): string | undefined {
