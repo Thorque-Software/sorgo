@@ -7,8 +7,7 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { PublicOnlyRoute } from "./features/auth/PublicOnlyRoute";
 import { RequireAuth } from "./features/auth/RequireAuth";
-import { FeedPage } from "./features/feed/FeedPage";
-import { ProfilePage } from "./features/profile/ProfilePage";
+import { HomePage } from "./features/home/HomePage";
 import { InstallAppPage } from "./features/pwa/InstallAppPage";
 import { OfflineGate } from "./features/pwa/OfflineGate";
 import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
@@ -34,9 +33,8 @@ function App() {
                                 {/* Todo lo demás pide sesión y vive dentro del layout con navegación. */}
                                 <Route element={<RequireAuth />}>
                                     <Route element={<AppLayout />}>
-                                        <Route index element={<FeedPage />} />
+                                        <Route index element={<HomePage />} />
                                         <Route path="instalar" element={<InstallAppPage />} />
-                                        <Route path="usuarios/:username" element={<ProfilePage />} />
                                     </Route>
                                 </Route>
 

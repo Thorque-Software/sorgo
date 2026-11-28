@@ -1,9 +1,11 @@
 /* Marco de las pantallas de sesión (login y registro): panel de marca a la
    izquierda, formulario centrado a la derecha. En pantallas angostas el panel
-   se esconde en vez de apilarse — ahí lo único accionable es el formulario. */
+   se reduce a una franja con la marca arriba del formulario: la frase se
+   esconde, porque ahí lo único accionable es el formulario. */
 .auth-shell {
     display: flex;
     min-height: 100vh;
+    min-height: 100dvh;
 }
 
 .auth-shell__brand {
@@ -57,7 +59,7 @@
     .auth-shell__brand {
         flex: 0 0 auto;
         max-width: none;
-        padding: var(--space-5) var(--space-6);
+        padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-5) var(--space-4);
     }
 
     /* La frase de marca es lo primero que se sacrifica: sin ancho para leerla
@@ -68,6 +70,6 @@
 
     .auth-shell__main {
         align-items: flex-start;
-        padding: var(--space-8) var(--space-5) var(--space-10);
+        padding: var(--space-6) var(--space-4) calc(var(--space-10) + env(safe-area-inset-bottom));
     }
 }

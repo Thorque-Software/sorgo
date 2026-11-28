@@ -4,4 +4,4 @@ Use `Dialog` for short, self-contained tasks. Anything longer than ~6 fields bec
 <Dialog open={open} title="Nuevo libro" onClose={close} footer={<><Button variant="secondary" onClick={close}>Cancelar</Button><Button>Guardar</Button></>}> … </Dialog>
 ```
 
-The overlay is `position:fixed`: it always covers the full viewport and stays centred no matter where the page is scrolled, so it can be rendered from anywhere (no need to wrap it in a `position:relative` parent).
+It renders in the browser's top layer, so it can live anywhere in the tree. On desktop it is centred; under 640 px it is a bottom sheet and the footer buttons stack full width, primary on top. Pass `onClose` unless the user must answer: without it Escape and the backdrop do nothing.

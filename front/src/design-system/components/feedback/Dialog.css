@@ -1,0 +1,67 @@
+.ds-dialog-backdrop{
+  position:fixed;inset:0;
+  background:color-mix(in srgb, var(--ruta-950) 42%, transparent);
+  backdrop-filter:blur(2px);
+  transition:opacity var(--dur-normal) var(--ease-out);
+}
+.ds-dialog-backdrop:is([data-starting-style],[data-ending-style]){opacity:0}
+
+.ds-dialog{
+  position:fixed;inset:0;margin:auto;
+  box-sizing:border-box;
+  width:min(var(--ds-dialog-width, 520px), calc(100vw - 2 * var(--space-6)));
+  height:fit-content;
+  /* Con tope de alto y cuerpo scrolleable, título y pie quedan siempre a la vista. */
+  max-height:calc(100dvh - var(--space-12));
+  display:flex;flex-direction:column;
+  padding:0;
+  color:var(--text-body);
+  background:var(--surface-card);
+  border:1px solid var(--border-subtle);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-overlay);
+  overflow:hidden;
+  transition:opacity var(--dur-normal) var(--ease-out), translate var(--dur-normal) var(--ease-out), scale var(--dur-normal) var(--ease-out);
+}
+.ds-dialog:is([data-starting-style],[data-ending-style]){opacity:0;translate:0 8px;scale:.98}
+.ds-dialog:focus-visible{outline:none}
+
+.ds-dialog__header{
+  display:flex;align-items:flex-start;gap:var(--space-4);flex:0 0 auto;
+  padding:var(--space-5) var(--space-4) var(--space-3) var(--space-5);
+}
+.ds-dialog__heading{flex:1;min-width:0;padding-top:2px}
+.ds-dialog__title{
+  margin:0;
+  font-family:var(--font-display);font-size:var(--text-lg);font-weight:var(--weight-semibold);
+  letter-spacing:var(--tracking-tight);line-height:var(--leading-snug);
+  text-wrap:balance;
+}
+.ds-dialog__description{margin:4px 0 0;font-size:var(--text-sm);color:var(--text-muted);text-wrap:pretty}
+.ds-dialog__body{padding:var(--space-2) var(--space-5) var(--space-5);overflow-y:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.ds-dialog__footer{
+  display:flex;justify-content:flex-end;flex-wrap:wrap;gap:var(--space-2);flex:0 0 auto;
+  padding:var(--space-4) var(--space-5);
+  border-top:1px solid var(--border-subtle);
+  background:var(--asfalto-50);
+}
+
+/* En el teléfono es una hoja desde abajo: queda al alcance del pulgar y usa todo el ancho. */
+@media (max-width: 640px){
+  .ds-dialog{
+    inset:auto 0 0 0;margin:0;
+    width:100%;max-height:90dvh;
+    border-width:1px 0 0;
+    border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .ds-dialog:is([data-starting-style],[data-ending-style]){opacity:1;translate:0 100%;scale:1}
+  .ds-dialog__header{padding:var(--space-4) var(--space-3) var(--space-2) var(--space-4)}
+  .ds-dialog__body{padding:var(--space-2) var(--space-4) var(--space-4)}
+  .ds-dialog__footer{flex-direction:column-reverse;align-items:stretch;padding:var(--space-3) var(--space-4)}
+  .ds-dialog__footer > *{width:100%}
+  .ds-dialog > :last-child{padding-bottom:calc(var(--space-4) + var(--safe-bottom, 0px))}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .ds-dialog,.ds-dialog-backdrop{transition:none}
+}

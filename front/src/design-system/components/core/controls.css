@@ -1,0 +1,96 @@
+/*
+ * Estados de los controles del sistema. Viven en CSS y no en estilos inline
+ * porque :hover, :active y @media no se pueden escribir inline, y el hover
+ * con useState queda pegado después de un toque en el teléfono.
+ * Los atributos llevan prefijo ds- para no chocar con los data-slot de ui-sdk.
+ */
+
+[data-slot="ds-button"],
+[data-slot="ds-icon-button"],
+[data-slot="ds-like-button"]{
+  transition:var(--transition-control);
+}
+@media (prefers-reduced-motion: no-preference){
+  [data-slot="ds-button"],
+  [data-slot="ds-icon-button"],
+  [data-slot="ds-like-button"]{
+    transition:var(--transition-control),transform var(--dur-instant) var(--ease-standard);
+  }
+  [data-slot="ds-button"]:active:not(:disabled),
+  [data-slot="ds-icon-button"]:active:not(:disabled),
+  [data-slot="ds-like-button"]:active:not(:disabled):not([aria-busy="true"]){
+    transform:scale(.97);
+  }
+}
+
+/* ---- Button ---- */
+[data-slot="ds-button"]{
+  color:var(--btn-fg);
+  background:var(--btn-bg);
+  border:1px solid var(--btn-bd);
+  cursor:pointer;
+}
+[data-slot="ds-button"][data-variant="primary"]{--btn-bg:var(--ruta-600);--btn-fg:var(--asfalto-0);--btn-bd:var(--ruta-600);--btn-hover:var(--ruta-700);--btn-active:var(--ruta-800)}
+[data-slot="ds-button"][data-variant="accent"]{--btn-bg:var(--senal-400);--btn-fg:var(--asfalto-900);--btn-bd:var(--senal-400);--btn-hover:var(--senal-500);--btn-active:var(--senal-600)}
+[data-slot="ds-button"][data-variant="secondary"]{--btn-bg:var(--asfalto-0);--btn-fg:var(--text-body);--btn-bd:var(--border-default);--btn-hover:var(--asfalto-100);--btn-active:var(--asfalto-200);box-shadow:var(--shadow-xs)}
+[data-slot="ds-button"][data-variant="ghost"]{--btn-bg:transparent;--btn-fg:var(--text-brand);--btn-bd:transparent;--btn-hover:var(--ruta-50);--btn-active:var(--ruta-100)}
+[data-slot="ds-button"][data-variant="danger"]{--btn-bg:var(--error-600);--btn-fg:var(--asfalto-0);--btn-bd:var(--error-600);--btn-hover:var(--error-700);--btn-active:var(--error-900)}
+@media (hover:hover){
+  [data-slot="ds-button"]:hover:not(:disabled){background:var(--btn-hover)}
+}
+[data-slot="ds-button"]:active:not(:disabled){background:var(--btn-active)}
+[data-slot="ds-button"]:disabled{
+  color:var(--text-muted);background:var(--asfalto-100);border-color:var(--border-subtle);
+  box-shadow:none;cursor:not-allowed;opacity:.65;
+}
+[data-slot="ds-button"][data-loading]{cursor:progress}
+
+/* ---- IconButton ---- */
+[data-slot="ds-icon-button"]{
+  position:relative;
+  color:var(--text-muted);background:transparent;border:1px solid transparent;cursor:pointer;
+}
+[data-slot="ds-icon-button"][data-variant="outline"]{border-color:var(--border-default)}
+[data-slot="ds-icon-button"][data-active]{color:var(--text-brand);background:var(--ruta-50)}
+[data-slot="ds-icon-button"][data-variant="solid"]{color:var(--asfalto-0);background:var(--ruta-600)}
+@media (hover:hover){
+  [data-slot="ds-icon-button"]:hover:not(:disabled):not([data-active]){background:var(--surface-hover)}
+  [data-slot="ds-icon-button"][data-variant="solid"]:hover:not(:disabled){background:var(--ruta-700)}
+}
+[data-slot="ds-icon-button"]:disabled{cursor:not-allowed;opacity:.5}
+
+/* ---- LikeButton ---- */
+[data-slot="ds-like-button"]{
+  color:var(--text-muted);background:transparent;border:1px solid transparent;cursor:pointer;
+}
+[data-slot="ds-like-button"][aria-pressed="true"]{color:var(--text-brand);background:var(--surface-selected);border-color:var(--ruta-100)}
+@media (hover:hover){
+  [data-slot="ds-like-button"]:hover:not(:disabled):not([aria-busy="true"]){background:var(--surface-hover)}
+  [data-slot="ds-like-button"][aria-pressed="true"]:hover:not(:disabled):not([aria-busy="true"]){background:var(--ruta-100)}
+}
+[data-slot="ds-like-button"][aria-busy="true"]{cursor:progress}
+[data-slot="ds-like-button"]:disabled{cursor:not-allowed;opacity:.65}
+
+/* ---- Input / Textarea ---- */
+[data-slot="ds-input"]{
+  background:var(--asfalto-0);border:1px solid var(--border-default);box-shadow:var(--shadow-inset);
+  transition:var(--transition-control);
+}
+[data-slot="ds-input"]:focus-within{border-color:var(--ruta-500);box-shadow:var(--ring-focus)}
+[data-slot="ds-input"][data-invalid]{border-color:var(--border-error)}
+[data-slot="ds-input"][data-invalid]:focus-within{box-shadow:var(--ring-error)}
+[data-slot="ds-input"][data-disabled]{background:var(--asfalto-100)}
+
+/*
+ * Corte móvil (ver tokens/spacing.css). El ícono conserva su tamaño visual
+ * para no correr toolbars ni filas; el área de toque crece por fuera.
+ */
+@media (max-width: 767px), (pointer: coarse){
+  [data-slot="ds-icon-button"]::after{
+    content:"";position:absolute;left:50%;top:50%;
+    width:max(100%, var(--size-touch));height:max(100%, var(--size-touch));
+    transform:translate(-50%,-50%);
+  }
+  [data-slot="ds-like-button"]{min-height:var(--size-touch)}
+}
+

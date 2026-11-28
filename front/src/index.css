@@ -4,13 +4,7 @@ body,
     height: 100%;
 }
 
-body {
-    margin: 0;
-    font-family: var(--font-body);
-    background: var(--asfalto-50);
-    color: var(--text-body);
-}
-
-a {
-    color: var(--text-brand);
+/* dvh: con 100vh la barra de URL de iOS/Android tapa el pie de la pantalla. */
+#root {
+    min-height: 100dvh;
 }
