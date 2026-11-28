@@ -566,10 +566,25 @@ Usar el design system existente (`front/src/design-system/`). Diego define los
 componentes; las pantallas se arman con datos de muestra antes de conectar la
 API.
 
-Componentes que ya existen y conviene reutilizar: `PhotoUpload` (documentos),
-`Table` (cola del silo), `Badge` (estados), `StatCard` (métricas), `Dialog`
-(confirmaciones) y `Input`/`Field` (formularios). El visor de QR no existe: se
-resuelve con una librería de QR y un componente nuevo.
+El design system de `front/src/design-system/` ya está creado con el mundo
+visual **Ruta Nacional** (`DESIGN.md` en la raíz). Componentes que conviene
+reutilizar:
+
+- `PhotoUpload` para documentos.
+- `Table` para la cola del silo.
+- `Badge` para estados de documento/turno.
+- `Dialog` para confirmaciones.
+- `Input`, `Field`, `Select` y `SegmentedControl` para formularios.
+- `RouteSign` para el turno/ETA principal (destino, km, hora de llegada).
+- `KmPosts` para el progreso del viaje.
+- `RoadNotice` para la alerta de clima/documento que corre el ETA.
+- `Icon` con los iconos nuevos: `clock`, `cloud-rain`, `file-check`,
+  `file-clock`, `file-x`, `qr-code`, `route`, `scan-face`, `shield-check`,
+  `map-pin`, `navigation`, `sun`.
+
+`StatCard` ya no existe: para métricas simples usar `Card` o una composición
+con `RouteSign`. El visor de QR no existe: se resuelve con una librería de QR
+y un componente nuevo.
 
 ## 12. Datos de demo
 
