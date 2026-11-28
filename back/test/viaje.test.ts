@@ -5,9 +5,7 @@ import * as dotenv from "dotenv";
 
 dotenv.config({ path: join(__dirname, "../.env") });
 
-import { asc } from "drizzle-orm";
 import { db } from "../src/db/client";
-import { viajeDestinosTable } from "../src/db/schema";
 import { createContainer } from "../src/container";
 import { createApp } from "../src/app";
 import { PASSWORD_SEED } from "../seeders/users.seeder";
@@ -63,39 +61,63 @@ describe("pasos del viaje", () => {
     });
 });
 
-describe("POST /viajes/actual/avanzar", () => {
+type ResumenDeViaje = { id: number; estado: string; destinos: { id: number }[] };
+
+describe("viajes del camionero", () => {
     let token: string;
-    let destinos: number[];
+    let viajes: ResumenDeViaje[];
 
     beforeAll(async () => {
         token = await login("camionero_uno");
-        const filas = await db.select({ id: viajeDestinosTable.id }).from(viajeDestinosTable).orderBy(asc(viajeDestinosTable.id));
-        destinos = filas.map((f) => f.id);
+        const res = await request(app).get("/viajes").set({ Authorization: `Bearer ${token}` });
+        viajes = res.body.data;
     });
 
-    const avanzar = (paso: string, conToken = token) =>
-        request(app).post("/viajes/actual/avanzar").set({ Authorization: `Bearer ${conToken}` }).send({ paso });
+    const avanzar = (viaje: number, paso: string, conToken = token) =>
+        request(app).post(`/viajes/${viaje}/avanzar`).set({ Authorization: `Bearer ${conToken}` }).send({ paso });
 
-    it("un transporte no puede avanzar el viaje de un camionero", async () => {
-        expectErrorResponse(await avanzar("salir", await login("usuario_uno")), 403);
+    const delEstado = (estado: string) => viajes.filter((v) => v.estado === estado);
+
+    it("la lista trae primero el viaje en curso, después los próximos y al final los terminados", () => {
+        expect(viajes.map((v) => v.estado)).toEqual(["en_curso", "planificado", "planificado", "planificado", "finalizado", "finalizado"]);
+    });
+
+    it("un transporte no puede ver ni avanzar viajes de camioneros", async () => {
+        const transporte = await login("usuario_uno");
+        expectErrorResponse(await request(app).get("/viajes").set({ Authorization: `Bearer ${transporte}` }), 403);
+        expectErrorResponse(await avanzar(viajes[0].id, "salir", transporte), 403);
+    });
+
+    it("un viaje que no es suyo no existe para el camionero", async () => {
+        expectErrorResponse(await avanzar(99999, "salir"), 404);
+    });
+
+    it("no puede salir con otro viaje mientras tiene uno en curso", async () => {
+        expectErrorResponse(await avanzar(delEstado("planificado")[0].id, "salir"), 400);
     });
 
     it("una clave vieja no avanza el viaje", async () => {
-        expectErrorResponse(await avanzar(`llegar:${destinos[0]}`), 409);
+        const [enCurso] = delEstado("en_curso");
+        expectErrorResponse(await avanzar(enCurso.id, `completar:${enCurso.destinos[0].id}`), 409);
     });
 
-    it("recorre el viaje parada por parada hasta terminarlo", async () => {
-        expectUpdated(await avanzar("salir"));
-        expectUpdated(await avanzar(`llegar:${destinos[0]}`));
-        expectUpdated(await avanzar(`completar:${destinos[0]}`));
-        expectUpdated(await avanzar(`llegar:${destinos[1]}`));
+    it("recorre el viaje en curso parada por parada hasta terminarlo", async () => {
+        const [{ id, destinos }] = delEstado("en_curso");
+        expectUpdated(await avanzar(id, `llegar:${destinos[0].id}`));
+        expectUpdated(await avanzar(id, `completar:${destinos[0].id}`));
+        expectUpdated(await avanzar(id, `llegar:${destinos[1].id}`));
 
-        const final = await avanzar(`completar:${destinos[1]}`);
+        const final = await avanzar(id, `completar:${destinos[1].id}`);
         expectUpdated(final);
         expect(final.body.data.viajeFinalizado).toBe(true);
     });
 
     it("tocar dos veces el último paso no rompe nada", async () => {
-        expectErrorResponse(await avanzar(`completar:${destinos[1]}`), 404);
+        const [{ id, destinos }] = delEstado("en_curso");
+        expectErrorResponse(await avanzar(id, `completar:${destinos[1].id}`), 400);
+    });
+
+    it("terminado el viaje en curso, puede salir con el próximo", async () => {
+        expectUpdated(await avanzar(delEstado("planificado")[0].id, "salir"));
     });
 });

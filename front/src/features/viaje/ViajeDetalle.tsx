@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Alert, Button, KmPosts, RoadNotice, RouteSign } from "../../design-system";
-import type { DestinoViaje, PasoViaje, RutaPendiente, ViajeActual } from "../../api/viajes";
+import type { DestinoViaje, PasoViaje, RutaPendiente, ViajeDetalle as Viaje } from "../../api/viajes";
 import { formatDuracion, formatHora, formatKm } from "../../lib/format";
 import { RouteMap } from "./RouteMap";
 import type { ParadaEnMapa } from "./RouteMap";
@@ -56,10 +56,21 @@ function AvisoDeTransito({ ruta, destinos }: { ruta: RutaPendiente; destinos: De
 // El cartel cambia con el paso: yendo a una parada muestra la llegada
 // estimada; parado en ella, a qué hora llegó (en azul, como todo lo que pasa
 // en el acopio).
-function CartelPrincipal({ viaje }: { viaje: ViajeActual }) {
+function CartelPrincipal({ viaje }: { viaje: Viaje }) {
     const indice = viaje.destinos.findIndex((d) => d.estado !== "completado");
     const actual = viaje.destinos[indice];
-    if (!actual) return null;
+    if (!actual) {
+        const ultimo = viaje.destinos[viaje.destinos.length - 1];
+        return (
+            <RouteSign
+                tone="servicio"
+                destination="Viaje terminado"
+                value={ultimo?.completadoEn ? formatHora(ultimo.completadoEn) : undefined}
+                valueLabel="terminaste"
+                detail={`${viaje.destinos.length} ${viaje.destinos.length === 1 ? "parada completada" : "paradas completadas"}`}
+            />
+        );
+    }
 
     if (actual.estado === "llegado") {
         const siguiente = viaje.destinos[indice + 1];
@@ -91,13 +102,13 @@ function CartelPrincipal({ viaje }: { viaje: ViajeActual }) {
 }
 
 const BOTONES_DE_PASO = {
-    salir: { icono: "navigation", texto: (viaje: ViajeActual) => `Salí de ${viaje.origen.nombre}` },
-    llegar: { icono: "map-pin", texto: (_: ViajeActual, destino?: string) => `Llegué a ${destino}` },
-    completar: { icono: "check", texto: (_: ViajeActual, destino?: string) => `Terminé en ${destino}` }
+    salir: { icono: "navigation", texto: (viaje: Viaje) => `Salí de ${viaje.origen.nombre}` },
+    llegar: { icono: "map-pin", texto: (_: Viaje, destino?: string) => `Llegué a ${destino}` },
+    completar: { icono: "check", texto: (_: Viaje, destino?: string) => `Terminé en ${destino}` }
 };
 
 function BotonDePaso({ viaje, paso, enviando, onAvanzar }: {
-    viaje: ViajeActual;
+    viaje: Viaje;
     paso: PasoViaje;
     enviando: boolean;
     onAvanzar: (clave: string) => void;
@@ -112,7 +123,7 @@ function BotonDePaso({ viaje, paso, enviando, onAvanzar }: {
 }
 
 type ViajeDetalleProps = {
-    viaje: ViajeActual;
+    viaje: Viaje;
     urlTransito: string | null;
     enviando: boolean;
     onAvanzar: (clave: string) => void;
@@ -165,9 +176,11 @@ export function ViajeDetalle({ viaje, urlTransito, enviando, onAvanzar, onActual
                 ) : null}
             </p>
 
-            <Button variant="secondary" size="lg" iconStart="clock" fullWidth onClick={onActualizar}>
-                Actualizar horarios
-            </Button>
+            {viaje.ruta ? (
+                <Button variant="secondary" size="lg" iconStart="clock" fullWidth onClick={onActualizar}>
+                    Actualizar horarios
+                </Button>
+            ) : null}
 
             {mapaGrande ? (
                 <MapaGrande

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge, Card } from "../../design-system";
-import type { DestinoViaje, EstadoParada, ViajeActual } from "../../api/viajes";
+import type { DestinoViaje, EstadoParada, ViajeDetalle as Viaje } from "../../api/viajes";
 import { formatDuracion, formatHora, formatKm } from "../../lib/format";
 
 type TonoBadge = "neutral" | "brand" | "accent" | "success";
@@ -65,7 +65,7 @@ function Fila({ titulo, detalle, etiqueta, hora, apagada, separada = true }: {
 
 // La salida es el primer paso del viaje aunque no sea una parada: el
 // camionero la marca igual que las demás.
-function FilaSalida({ viaje }: { viaje: ViajeActual }) {
+function FilaSalida({ viaje }: { viaje: Viaje }) {
     const salio = viaje.salidaReal !== null;
     return (
         <Fila
@@ -79,7 +79,7 @@ function FilaSalida({ viaje }: { viaje: ViajeActual }) {
     );
 }
 
-export function EstadoDelViaje({ viaje }: { viaje: ViajeActual }) {
+export function EstadoDelViaje({ viaje }: { viaje: Viaje }) {
     const completadas = viaje.destinos.filter((d) => d.estado === "completado").length;
 
     return (

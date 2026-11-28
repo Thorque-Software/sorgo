@@ -26,6 +26,22 @@ export function formatHora(iso: string): string {
     return new Intl.DateTimeFormat("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
 }
 
+const DIA_MS = 24 * 60 * 60 * 1000;
+const inicioDelDia = (fecha: Date) => new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()).getTime();
+const DIA_DE_SEMANA = new Intl.DateTimeFormat("es-AR", { weekday: "short" });
+const DIA_Y_MES = new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "2-digit" });
+
+// "hoy 12:36", "mañana 07:00", "ayer 15:30" o "lun 30/11 10:00", en
+// minúscula porque va en medio de una frase ("Salís mañana 07:00"): el
+// camionero planea por días, no por fechas.
+export function formatDiaYHora(iso: string, ahora: Date = new Date()): string {
+    const fecha = new Date(iso);
+    const dias = Math.round((inicioDelDia(fecha) - inicioDelDia(ahora)) / DIA_MS);
+    const nombres: Record<number, string> = { [-1]: "ayer", 0: "hoy", 1: "mañana" };
+    const dia = nombres[dias] ?? `${DIA_DE_SEMANA.format(fecha).replace(".", "")} ${DIA_Y_MES.format(fecha).replace("-", "/")}`;
+    return `${dia} ${formatHora(iso)}`;
+}
+
 // Distancias de ruta en km enteros: el decimal no le sirve a nadie en un viaje de 70 km.
 export function formatKm(metros: number): string {
     return `${Math.round(metros / 1000).toLocaleString("es-AR")} km`;

@@ -5,8 +5,10 @@ import { ViajeController } from "./viaje.controller";
 export function createViajeRoutes(controller: ViajeController) {
     const router = express.Router();
 
-    router.get("/actual", requireRole("camionero"), controller.actual);
-    router.post("/actual/avanzar", requireRole("camionero"), controller.avanzar);
+    router.use(requireRole("camionero"));
+    router.get("/", controller.lista);
+    router.get("/:id", controller.detalle);
+    router.post("/:id/avanzar", controller.avanzar);
 
     return router;
 }

@@ -1,6 +1,6 @@
 import { api } from "./client";
 
-// Contrato de `GET /viajes/actual` (back/src/modules/viaje/viaje.service.ts).
+// Contrato de `/viajes` (back/src/modules/viaje/viaje.service.ts).
 export type EstimacionTramo = {
     distanciaMetros: number;
     duracionSegundos: number;
@@ -8,7 +8,24 @@ export type EstimacionTramo = {
     llegada: string;
 };
 
+export type EstadoViaje = "planificado" | "en_curso" | "finalizado" | "cancelado";
 export type EstadoParada = "pendiente" | "en_camino" | "llegado" | "completado";
+
+type DatosDelViaje = {
+    id: number;
+    estado: EstadoViaje;
+    ctg: string | null;
+    salidaPrevista: string;
+    salidaReal: string | null;
+    vehiculo: { patenteTractor: string; patenteAcoplado: string };
+    origen: { nombre: string; lat: number; lon: number };
+};
+
+export type ViajeResumen = DatosDelViaje & {
+    destinos: { id: number; orden: number; nombre: string; estado: EstadoParada }[];
+    paradasCompletadas: number;
+    terminadoEn: string | null;
+};
 
 export type DestinoViaje = {
     id: number;
@@ -36,23 +53,18 @@ export type RutaPendiente = {
     geometria: [number, number][];
 };
 
-export type ViajeActual = {
-    id: number;
-    estado: "planificado" | "en_curso" | "finalizado" | "cancelado";
-    ctg: string | null;
-    salidaPrevista: string;
-    salidaReal: string | null;
-    vehiculo: { patenteTractor: string; patenteAcoplado: string };
-    origen: { nombre: string; lat: number; lon: number };
+export type ViajeDetalle = DatosDelViaje & {
     siguientePaso: PasoViaje | null;
-    // null cuando el camión está parado en su última parada: no queda nada por rutear.
+    // null cuando no queda nada por rutear: parado en la última parada o viaje terminado.
     ruta: RutaPendiente | null;
     destinos: DestinoViaje[];
 };
 
-export const getViajeActual = (): Promise<{ success: true; data: ViajeActual }> => api.get("/viajes/actual");
+export const getViajes = (): Promise<{ success: true; data: ViajeResumen[] }> => api.get("/viajes");
+
+export const getViaje = (id: number): Promise<{ success: true; data: ViajeDetalle }> => api.get(`/viajes/${id}`);
 
 export type ResultadoAvance = { paso: string; viajeFinalizado: boolean };
 
-export const avanzarViaje = (paso: string): Promise<{ success: true; message: string; data: ResultadoAvance }> =>
-    api.post("/viajes/actual/avanzar", { paso });
+export const avanzarViaje = (id: number, paso: string): Promise<{ success: true; message: string; data: ResultadoAvance }> =>
+    api.post(`/viajes/${id}/avanzar`, { paso });

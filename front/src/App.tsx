@@ -11,6 +11,7 @@ import { RequireAuth } from "./features/auth/RequireAuth";
 import { RequireRole } from "./features/auth/RequireRole";
 import { HomeByRole } from "./features/auth/HomeByRole";
 import { ViajePage } from "./features/viaje/ViajePage";
+import { ViajesPage } from "./features/viaje/ViajesPage";
 import { TransporteHome } from "./features/transporte/TransporteHome";
 import { SiloHome } from "./features/silo/SiloHome";
 import { ProfilePage } from "./features/profile/ProfilePage";
@@ -43,7 +44,8 @@ function App() {
 
                                     <Route element={<RequireRole roles={["camionero"]} />}>
                                         <Route element={<CamioneroLayout />}>
-                                            <Route path="viaje" element={<ViajePage />} />
+                                            <Route path="viaje" element={<ViajesPage />} />
+                                            <Route path="viaje/:id" element={<ViajePage />} />
                                         </Route>
                                     </Route>
 

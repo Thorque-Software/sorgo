@@ -5,7 +5,7 @@ import { createViajeService } from "./viaje.service";
 import { createViajeController } from "./viaje.controller";
 import { createViajeRoutes } from "./viaje.routes";
 
-export type { ViajeActual, ViajeService } from "./viaje.service";
+export type { ViajeDetalle, ViajeResumen, ViajeService } from "./viaje.service";
 export type { ViajeRepository } from "./viaje.repository";
 
 export type ViajeModuleDeps = {
