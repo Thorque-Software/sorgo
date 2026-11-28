@@ -1,5 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
-import { Alert, Badge, BrandLockup, Button, Field, Icon, Input, KmPosts, RoadNotice, RouteSign } from "../../design-system";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { Alert, Badge, BrandLockup, Button, Checkbox, DatePicker, Field, Icon, Input, KmPosts, RoadNotice, RouteSign, SegmentedControl, Select, Switch, TimePicker } from "../../design-system";
 
 const ramps: Array<[string, string[]]> = [
     ["ruta", ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900"]],
@@ -29,6 +29,36 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const row: CSSProperties = { display: "flex", flexWrap: "wrap", gap: "var(--space-3)", alignItems: "center" };
+
+const granos = ["Soja", "Maíz", "Trigo", "Sorgo", "Girasol"];
+
+function PickerSpecimen() {
+    const [grano, setGrano] = useState("Soja");
+    const [fecha, setFecha] = useState("2026-11-28");
+    const [hora, setHora] = useState("07:42");
+    const [apertura, setApertura] = useState("");
+    const [eta, setEta] = useState("146");
+    const [cpeCargada, setCpeCargada] = useState(true);
+    const [ocr, setOcr] = useState(false);
+    const [vista, setVista] = useState("Día");
+    return (
+        <>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "var(--space-4)" }}>
+                <Field label="Grano" htmlFor="ds-grano"><Select id="ds-grano" options={granos} value={grano} onChange={(e) => setGrano(e.target.value)} /></Field>
+                <Field label="Acopio" htmlFor="ds-acopio" error="Elegí un acopio"><Select id="ds-acopio" placeholder="Elegir acopio" options={["Acopio La Ribera", "Timbúes Playa 3"]} invalid /></Field>
+                <Field label="Fecha de salida" htmlFor="ds-fecha"><DatePicker id="ds-fecha" value={fecha} onChange={(e) => setFecha(e.target.value)} /></Field>
+                <Field label="Hora de salida" htmlFor="ds-hora" hint="Cada 5 minutos"><TimePicker id="ds-hora" step={5} value={hora} onChange={(e) => setHora(e.target.value)} /></Field>
+                <Field label="Apertura" htmlFor="ds-apertura"><TimePicker id="ds-apertura" value={apertura} onChange={(e) => setApertura(e.target.value)} /></Field>
+                <Field label="ETA real" htmlFor="ds-eta"><Input id="ds-eta" type="number" min={0} iconStart="route" suffix="min" value={eta} onChange={(e) => setEta(e.target.value)} /></Field>
+            </div>
+            <div style={row}>
+                <Checkbox label="Carta de porte cargada" checked={cpeCargada} onChange={(e) => setCpeCargada(e.target.checked)} />
+                <Switch label="Papeles en regla" checked={ocr} onChange={(e) => setOcr(e.target.checked)} />
+            </div>
+            <SegmentedControl options={["Día", "Semana", "Mes"]} value={vista} onChange={setVista} style={{ maxWidth: 360 }} />
+        </>
+    );
+}
 
 function TripHome() {
     return (
@@ -113,6 +143,9 @@ export function DesignSystemPage() {
                             <Field label="CUIT" hint="Sin guiones" htmlFor="cuit"><Input id="cuit" defaultValue="20284561237" inputMode="numeric" /></Field>
                             <Field label="CTG" error="Tiene que tener 11 dígitos" htmlFor="ctg"><Input id="ctg" defaultValue="1012054887" invalid inputMode="numeric" /></Field>
                         </div>
+                    </Section>
+                    <Section title="Selectores">
+                        <PickerSpecimen />
                     </Section>
                     <Section title="Íconos">
                         <div style={row}>

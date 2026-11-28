@@ -97,6 +97,18 @@ components:
     rounded: "{rounded.sm}"
     height: "38px"
     padding: "0 10px"
+  select-panel:
+    backgroundColor: "{colors.sign-white}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+  calendar-day-selected:
+    backgroundColor: "{colors.route-green}"
+    textColor: "{colors.sign-white}"
+    rounded: "{rounded.sm}"
+  checkbox-checked:
+    backgroundColor: "{colors.route-green}"
+    textColor: "{colors.sign-white}"
+    rounded: "{rounded.xs}"
   card:
     backgroundColor: "{colors.sign-white}"
     rounded: "{rounded.md}"
@@ -241,14 +253,15 @@ Corners stay small and square-ish: 3 px for Badges, 6 px for Buttons, Inputs, Ic
 
 ## Components
 
-Every component is a typed `.tsx` file with a `.prompt.md` usage note, imported only through `index.ts`. Most are plain React with inline styles plus a CSS file for states that inline styles cannot express (`:hover`, `:active`, `@media`). Dialog wraps `@ui-sdk/react/dialog` for focus trap, Escape, scroll lock and focus return. The layout's account menu uses `@ui-sdk/react/menu` directly, with `presentation="auto"` so it opens as a sheet on small touch screens.
+Every component is a typed `.tsx` file with a `.prompt.md` usage note, imported only through `index.ts`. Most are plain React with inline styles plus a CSS file for states that inline styles cannot express (`:hover`, `:active`, `@media`). Dialog wraps `@ui-sdk/react/dialog` for focus trap, Escape, scroll lock and focus return. Select, TimePicker, DatePicker and Checkbox sit on shadcn/ui primitives (Radix, react-day-picker) kept in `components/ui/` and painted by `ui/ui.css` with the tokens; the app never imports `ui/` directly. The shadcn theme variables (`primary`, `muted`, `accent`, `border`, `input`, `ring` and the rest) map to the Sorgo tokens in `src/tailwind.css`; `accent` is the neutral hover surface, never the yellow. The layout's account menu uses `@ui-sdk/react/menu` directly, with `presentation="auto"` so it opens as a sheet on small touch screens.
 
 | Group | Components |
 |---|---|
 | core | Avatar, Badge, BrandLockup, Button, Card, Icon, IconButton |
 | data | EmptyState |
 | feedback | Alert, Dialog, Toast |
-| forms | Field, Input, PasswordField |
+| forms | Field, Input, PasswordField, Select, DatePicker, TimePicker, Checkbox, Switch, SegmentedControl |
+| ui (internal) | shadcn/ui primitives on Radix: select, popover, calendar, checkbox |
 | navigation | SessionUser, SidebarNav, Topbar |
 | route | KmPosts, RoadNotice, RouteSign |
 
@@ -273,6 +286,8 @@ Every component is a typed `.tsx` file with a `.prompt.md` usage note, imported 
 - **Style:** white fill, `--asfalto-300` border, inset shadow, 6 px corners, optional start icon and mono suffix for units.
 - **Focus:** green border plus the yellow halo.
 - **Error / Disabled:** red border and red halo on focus; disabled turns sunken grey.
+- **Select, TimePicker, DatePicker:** the same white field as Input, with a start icon and, on Select, a chevron. The list or calendar opens in a white panel with a hairline, 8 px corners and `--shadow-lg`, as wide as the field, so on a phone it sits full width under the thumb. List rows and calendar days are `--height-control` (44 px on phones); the hovered row is `--surface-hover`, the chosen one is route-green text with a check. In the calendar, today is a route-green-soft day and the chosen day is filled route green with white text. A focused list row draws the ink outline inside the row, because the yellow halo would be clipped by the panel. DatePicker shows `dd/mm/aaaa` and hands back `yyyy-mm-dd`; Select, DatePicker and TimePicker call `onChange` with `{ target: { value } }`, so they swap in for `<select>` and `<input type="date|time">` without touching the handler.
+- **Checkbox and Switch:** a 20 px box with 3 px corners, white with the strong hairline, route green with a white check when on. The whole label is the 44 px hit area. Switch draws the focus outline on its track. Number inputs hide the browser spinners.
 - Field wraps every control with a 12 px semibold label, a red asterisk for required, and a hint that the error replaces. PasswordField adds a show/hide IconButton as tall as the control.
 
 ### Navigation

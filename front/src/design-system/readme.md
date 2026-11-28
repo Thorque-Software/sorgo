@@ -17,13 +17,14 @@ Ver todo funcionando: `bun run dev` en `front/` y abrí `/sistema`.
 | Grupo | Componentes |
 |---|---|
 | `core/` | `Avatar`, `Badge`, `BrandLockup`, `Button`, `Card`, `Icon`, `IconButton` |
-| `forms/` | `Field`, `Input`, `PasswordField` |
-| `data/` | `EmptyState` |
+| `forms/` | `Field`, `Input`, `PasswordField`, `Select`, `DatePicker`, `TimePicker`, `Checkbox`, `Switch`, `SegmentedControl` |
+| `ui/` | Primitivas de shadcn/ui (Radix): `select`, `popover`, `calendar`, `checkbox`. Internas: la app no las importa, las usan los componentes de `forms/` |
+| `data/` | `EmptyState`, `Table`, `CalendarMonth` (mes de lunes a domingo con contenido por día, flechas del teclado y tabindex itinerante) |
 | `feedback/` | `Alert`, `Dialog`, `Toast` |
 | `navigation/` | `SessionUser`, `SidebarNav`, `Topbar` |
 | `route/` | `RouteSign`, `KmPosts`, `RoadNotice`: el movimiento de firma del viaje |
 
-`Dialog` usa `@ui-sdk/react/dialog` (trampa de foco, Escape, bloqueo de scroll, devolución del foco). El menú de cuenta del layout (`src/layout/AccountMenu.tsx`) usa `@ui-sdk/react/menu` directo. El resto son componentes React propios.
+`Select`, `TimePicker`, `DatePicker` y `Checkbox` están armados sobre las primitivas de shadcn en `components/ui/` (Radix y react-day-picker), pintadas por `ui/ui.css` con los tokens. Para sumar otra: `bunx shadcn@latest add <nombre>` en `front/` (lee `components.json`, la escribe en `components/ui/`), después cambiar sus íconos de lucide-react por `Icon` y su aspecto a CSS con tokens: sin preflight, un `<button>` trae el fondo gris del navegador y el CSS sin capa de `base.css` les gana a sus clases. `Dialog` usa `@ui-sdk/react/dialog` (trampa de foco, Escape, bloqueo de scroll, devolución del foco). El menú de cuenta del layout (`src/layout/AccountMenu.tsx`) usa `@ui-sdk/react/menu` directo. El resto son componentes React propios.
 
 ## Tailwind
 
