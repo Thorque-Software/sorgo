@@ -1,4 +1,5 @@
 import {
+    criticalFields,
     nameKey,
     normalizeCuit,
     normalizeDni,
@@ -25,39 +26,6 @@ const requiredDocuments: DocumentType[] = [
     "vtv",
     "cpe"
 ];
-
-const criticalFields: Partial<Record<DocumentType, string[]>> = {
-    dni: ["numero_dni", "apellido", "nombre", "fecha_vencimiento"],
-    licencia: [
-        "numero_licencia",
-        "apellido",
-        "nombre",
-        "clase",
-        "fecha_vencimiento"
-    ],
-    cedula_verde: ["dominio", "chasis", "titular", "documento_titular"],
-    seguro: ["dominio", "polizas", "fecha_vencimiento", "chasis"],
-    vtv: ["dominio", "fecha_vencimiento", "resultado"],
-    cpe: [
-        "numero_cpe",
-        "ctg",
-        "fecha_vencimiento",
-        "dominio_chasis",
-        "dominio_acoplado",
-        "chofer",
-        "cuit_chofer",
-        "cuit_transportista",
-        "planta_codigo",
-        "numero_turno"
-    ],
-    cupo: [
-        "codigo",
-        "fecha",
-        "planta_codigo",
-        "dominio_chasis",
-        "dominio_acoplado"
-    ]
-};
 
 const requiredFields: Partial<Record<DocumentType, string[]>> = {
     dni: ["numero_dni", "apellido", "nombre"],

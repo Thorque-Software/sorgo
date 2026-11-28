@@ -8,3 +8,6 @@ postgres/
 
 # Ejemplo real de CPE con datos reales: solo referencia local, no publicar
 docs/ejemplos-documentos/WhatsApp Image*.jpeg
+
+# Artefactos de Python (script de variantes OCR)
+__pycache__/

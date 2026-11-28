@@ -22,7 +22,15 @@ export type DocumentType = (typeof documentTypes)[number];
 const text = z.preprocess(
     (value) => {
         if (typeof value === "number") return String(value);
-        if (typeof value === "string" && value.trim() === "") return null;
+        if (typeof value === "string") {
+            const trimmed = value.trim();
+            if (
+                trimmed === "" ||
+                /^(null|undefined|n\/?a|sin dato)$/i.test(trimmed)
+            ) {
+                return null;
+            }
+        }
         return value;
     },
     z.string().trim().nullable().default(null)

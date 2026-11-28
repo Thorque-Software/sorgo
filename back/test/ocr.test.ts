@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     buildOcrResult,
+    createOcrReader,
     createOcrReaderFromEnv,
     createOcrReaderMock,
     nameKey,
@@ -11,7 +12,7 @@ import {
     toIsoDate
 } from "../src/lib/ocr";
 import { extraccionSchema } from "../src/lib/ocr/schema";
-import type { FileInput } from "../src/lib/ocr/file";
+import { imageSize, type FileInput } from "../src/lib/ocr/file";
 
 const page = (fileName: string): FileInput => ({
     fileName,
@@ -67,6 +68,105 @@ describe("schema de extracción", () => {
             expect(documento.datos.numero_dni).toBeNull();
             expect(documento.campos_ilegibles).toEqual([]);
         }
+    });
+
+    it("trata el string 'null' como campo vacío", () => {
+        const parsed = extraccionSchema.parse({
+            documentos: [
+                {
+                    tipo: "dni",
+                    pagina: 1,
+                    confianza: 0.9,
+                    datos: { of_identificacion: "null", nombre: "NULL" }
+                }
+            ]
+        });
+
+        const documento = parsed.documentos[0];
+        if (documento.tipo === "dni") {
+            expect(documento.datos.of_identificacion).toBeNull();
+            expect(documento.datos.nombre).toBeNull();
+        }
+    });
+});
+
+describe("señal de revisión", () => {
+    it("saca el CUIT pegado al nombre o a la razón social", () => {
+        const parsed = extraccionSchema.parse({
+            documentos: [
+                {
+                    tipo: "cpe",
+                    pagina: 1,
+                    confianza: 0.9,
+                    datos: {
+                        chofer: "PÉREZ, JUAN CARLOS - 20-30123456-3",
+                        empresa_transportista:
+                            "TRANSPORTE LOS PRIMOS - 30-71234567-8",
+                        cuit_chofer: "20-30123456-3",
+                        cuit_transportista: "30-71234567-8"
+                    }
+                }
+            ]
+        });
+
+        const result = buildOcrResult(parsed, {
+            pageCount: 1,
+            today: "2026-11-28"
+        });
+        const cpe = result.documentos[0];
+        if (cpe.tipo === "cpe") {
+            expect(cpe.datos.chofer).toBe("PÉREZ, JUAN CARLOS");
+            expect(cpe.datos.empresa_transportista).toBe(
+                "TRANSPORTE LOS PRIMOS"
+            );
+        }
+    });
+
+    it("normaliza el RENSPA a dígitos", () => {
+        const parsed = extraccionSchema.parse({
+            documentos: [
+                {
+                    tipo: "cpe",
+                    pagina: 1,
+                    confianza: 0.9,
+                    datos: { renspa: "12.345.678/0001" }
+                }
+            ]
+        });
+
+        const result = buildOcrResult(parsed, {
+            pageCount: 1,
+            today: "2026-11-28"
+        });
+        const cpe = result.documentos[0];
+        if (cpe.tipo === "cpe") {
+            expect(cpe.datos.renspa).toBe("123456780001");
+        }
+    });
+
+    it("baja la confianza y marca el campo si falta un crítico", () => {
+        const parsed = extraccionSchema.parse({
+            documentos: [
+                {
+                    tipo: "dni",
+                    pagina: 1,
+                    confianza: 0.98,
+                    datos: {
+                        numero_dni: "30123456",
+                        apellido: null,
+                        nombre: "JUAN CARLOS"
+                    }
+                }
+            ]
+        });
+
+        const result = buildOcrResult(parsed, {
+            pageCount: 1,
+            today: "2026-11-28"
+        });
+        const dni = result.documentos[0];
+        expect(dni.confianza).toBeLessThan(0.8);
+        expect(dni.campos_ilegibles).toContain("apellido");
     });
 });
 
@@ -200,5 +300,69 @@ describe("mock de OCR", () => {
             result.documentos.find((doc) => doc.tipo === "cpe")?.vencido
         ).toBe(true);
         expect(result.no_detectados).toContain("dni");
+    });
+});
+
+describe("calidad de la imagen", () => {
+    const png = (width: number, height: number): Buffer => {
+        const buffer = Buffer.alloc(24);
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(
+            buffer,
+            0
+        );
+        buffer.writeUInt32BE(width, 16);
+        buffer.writeUInt32BE(height, 20);
+        return buffer;
+    };
+
+    it("lee el tamaño de un PNG", () => {
+        expect(imageSize(png(600, 900))).toEqual({
+            width: 600,
+            height: 900
+        });
+    });
+
+    it("baja la confianza de una imagen de baja resolución", async () => {
+        const reader = createOcrReader({
+            client: {
+                chat: async () => ({
+                    content: JSON.stringify({
+                        documentos: [
+                            {
+                                tipo: "dni",
+                                pagina: 1,
+                                confianza: 0.99,
+                                campos_ilegibles: [],
+                                datos: {
+                                    numero_dni: "30123456",
+                                    apellido: "PÉREZ",
+                                    nombre: "JUAN CARLOS",
+                                    fecha_vencimiento: "2032-06-01"
+                                }
+                            }
+                        ]
+                    }),
+                    usage: {
+                        inputTokens: 0,
+                        outputTokens: 0,
+                        totalTokens: 0
+                    }
+                })
+            },
+            model: "test"
+        });
+
+        const read = await reader.readPages([
+            {
+                fileName: "dni.png",
+                buffer: png(600, 900),
+                mimeType: "image/png",
+                ext: "png"
+            }
+        ]);
+
+        expect(read.success).toBe(true);
+        if (!read.success) return;
+        expect(read.data.documentos[0].confianza).toBe(0.79);
     });
 });
