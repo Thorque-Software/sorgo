@@ -8,7 +8,7 @@ import type { UserRole } from "../../auth/AuthContext";
 export function RequireRole({ roles }: { roles: UserRole[] }) {
     const { user } = useAuth();
 
-    if (!user || !roles.includes(user.role)) return <Navigate to="/" replace />;
+    if (!user || !roles.includes(user.role)) return <Navigate to="/inicio" replace />;
 
     return <Outlet />;
 }

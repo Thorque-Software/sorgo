@@ -19,7 +19,7 @@ export function ProfilePage() {
     const { profile, posts, loading, pendingLikes, toggleLike, editPost, deletePost, pendingPosts } =
         useProfile(username);
 
-    const goToFeed = () => navigate("/");
+    const goToFeed = () => navigate("/inicio");
 
     return (
         <>
@@ -28,7 +28,7 @@ export function ProfilePage() {
                 title={profile?.name ?? username ?? "Perfil"}
                 actions={
                     <Button variant="ghost" size="sm" iconStart="chevron-left" onClick={goToFeed}>
-                        Volver al feed
+                        Volver al inicio
                     </Button>
                 }
                 user={user ? <Avatar name={user.username} size="sm" /> : null}

@@ -23,10 +23,10 @@ export function RegisterPage() {
 
     const { pending, error, submit } = useAuthSubmit(async (input: { username: string; email: string; password: string }) => {
         await register(input);
-        // El alta entra directo al feed: la sesión ya queda iniciada (ver
+        // El alta entra directo al inicio: la sesión ya queda iniciada (ver
         // AuthContext#register), así que no se le pide la contraseña de nuevo.
         showToast("success", "Tu cuenta quedó creada.");
-        navigate("/", { replace: true });
+        navigate("/inicio", { replace: true });
     });
 
     const handleSubmit = (event: FormEvent) => {

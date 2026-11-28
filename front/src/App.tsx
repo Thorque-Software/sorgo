@@ -21,6 +21,7 @@ import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
 import { TurneroShell } from "./features/turnero/components/TurneroShell";
 import { SiloPage } from "./features/turnero/views/SiloPage";
 import { CamioneroPage } from "./features/turnero/views/CamioneroPage";
+import { LandingPage } from "./features/landing/LandingPage";
 
 function App() {
     return (
@@ -32,6 +33,7 @@ function App() {
                             aviso: cubre cualquier ruta sin repetir la comprobación. */}
                         <OfflineGate>
                             <Routes>
+                                <Route path="/" element={<LandingPage />} />
                                 <Route path="/sistema" element={<DesignSystemPage />} />
 
                                 <Route path="/turnero" element={<TurneroShell />}>
@@ -48,7 +50,7 @@ function App() {
                                 {/* Cada rol tiene su propia vista: el camionero en el celular,
                                     el transporte y el silo en escritorio. */}
                                 <Route element={<RequireAuth />}>
-                                    <Route index element={<HomeByRole />} />
+                                    <Route path="inicio" element={<HomeByRole />} />
 
                                     <Route element={<RequireRole roles={["camionero"]} />}>
                                         <Route element={<CamioneroLayout />}>
