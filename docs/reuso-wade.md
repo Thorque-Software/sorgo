@@ -8,6 +8,9 @@ no hace falta empezar de cero: se puede reutilizar el motor y extenderlo con
 
 Repositorio: `/home/teti/Archivos/Thorque/wade/wade-back`
 
+El plan de implementación por fases está en
+[plan-validacion.md](plan-validacion.md).
+
 ## 1. Qué existe hoy
 
 | Pieza | Archivo | Qué hace |

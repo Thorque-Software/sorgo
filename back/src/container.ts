@@ -1,5 +1,8 @@
 import { db } from "./db/client";
 import { env } from "./env";
+import { createOcrReaderFromEnv } from "./lib/ocr";
+import { createLocalDocumentStorage } from "./lib/storage/local";
+import { createDocumentsModule } from "./modules/documents";
 import { createUserModule } from "./modules/user";
 import { createViajeModule } from "./modules/viaje";
 import { createTomTomRuteador } from "./lib/routing/tomtom";
@@ -18,12 +21,19 @@ const createRuteador = () =>
 
 export function createContainer() {
     const user = createUserModule({ db });
+    const documents = createDocumentsModule({
+        db,
+        reader: createOcrReaderFromEnv(),
+        storage: createLocalDocumentStorage({
+            baseDir: env.DOCUMENTS_DIR
+        })
+    });
     const ruteador = createRuteador();
     const viaje = createViajeModule({ db, ruteador });
     const transito = createTransitoRoutes({ apiKey: env.TOMTOM_API_KEY });
     const simulacion = createSimulacionRoutes({ ruteador });
 
-    return { user, viaje, transito, simulacion };
+    return { user, documents, viaje, transito, simulacion };
 }
 
 export type Container = ReturnType<typeof createContainer>;

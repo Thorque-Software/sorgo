@@ -1,0 +1,43 @@
+meta {
+  name: Get
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{host}}/documents/{{documentId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+  # Detalle de una carga
+
+  `GET /documents/:id` devuelve el estado de la carga y los documentos
+  detectados.
+
+  Correr primero `Documents/Upload`: el script de respuesta guarda
+  `documentId` en la colección.
+
+  Estados:
+
+  - `queue`: esperando ser tomada por el worker.
+  - `processing`: OCR en curso.
+  - `done`: terminó; `documentos` y `noDetectados` están disponibles.
+  - `failed`: no se pudo leer; ver `error`.
+
+  La respuesta incluye:
+
+  - `documentos`: filas normalizadas con `tipo`, `pagina`, `confianza`,
+    `datos`, `camposIlegibles`, `vencido` y `estado`.
+  - `noDetectados`: tipos que no aparecieron en la carga.
+  - `files`: nombre, MIME y tamaño de cada archivo, con su `index` para
+    `Documents/Get file`.
+  - `validation`: último resultado de `Documents/Validate` (semáforo y checks),
+    o `null` si todavía no se validó.
+  - `semaforoEfectivo`, `reviewStatus`, `reviewReason`: resultado después de
+    `Documents/Review`.
+
+  Si la carga todavía está en `queue` o `processing`, repetir el request en
+  unos segundos.
+}

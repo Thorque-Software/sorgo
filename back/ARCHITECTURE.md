@@ -202,7 +202,10 @@ export type PersonaModule = ReturnType<typeof createPersonaModule>;
 9. Cablear el módulo nuevo en `src/container.ts` (agregarlo a `createContainer`, pasarle las dependencias de otros módulos si necesita).
 10. Montarlo en `src/app.ts` (`app.use('/<prefix>', auth, container.<nombre>.router)`).
 11. Si otro módulo necesita crear datos por defecto de éste (como `user` con sus clientes), o si éste necesita el repository/service de otro, ver la sección de arriba sobre dependencias entre módulos.
-12. Agregar las requests nuevas a la colección de Bruno en `docs/`.
+12. Agregar las requests nuevas a la colección de Bruno en
+    `back/docs/<Módulo>/`. Todo endpoint nuevo debe venir con su `.bru`
+    (método, auth, body, `docs` y variables de colección). Ver
+    `back/docs/README.md`.
 13. Seeder en `seeders/<nombre>.seeder.ts` si el módulo necesita datos de prueba, cableado en `seeders/index.ts`.
 14. Tests en `test/<nombre>.test.ts` (vitest + supertest, ver cualquier test existente como referencia de estilo).
 

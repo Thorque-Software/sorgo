@@ -1,0 +1,24 @@
+meta {
+  name: Get file
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{host}}/documents/{{documentId}}/files/0
+  body: none
+  auth: inherit
+}
+
+docs {
+  # Ver el archivo original
+
+  `GET /documents/:id/files/:index` devuelve el archivo original cargado,
+  autenticado con el JWT.
+
+  El `index` es la posición del archivo en la carga (empieza en 0) y coincide
+  con `files[].index` de `Documents/Get`.
+
+  El contenido se sirve con su `Content-Type` real (`image/png`, `image/jpeg`,
+  `application/pdf`, etc.). No es una URL pública: hay que mandar el token.
+}

@@ -1,0 +1,47 @@
+meta {
+  name: Review
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{host}}/documents/{{documentId}}/review
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "decision": "aprobado",
+    "motivo": "Revisado por el operador"
+  }
+}
+
+docs {
+  # Revisión manual
+
+  `POST /documents/:id/review` aprueba o rechaza documentos de una carga.
+
+  Body:
+
+  - `decision`: `aprobado` o `rechazado`.
+  - `motivo`: obligatorio para rechazar; opcional para aprobar.
+  - `documentoId`: opcional. Si se manda, revisa sólo ese documento; si no,
+    revisa todos los documentos de la carga.
+
+  Reglas:
+
+  - Primero hay que correr `Documents/Validate`; sin validación no se puede
+    aprobar.
+  - Un legajo `amarillo` se puede aprobar; el `semaforoEfectivo` pasa a
+    `verde` y `puedeEmitirQr` queda en `true`.
+  - Un legajo `rojo` no se puede aprobar. Primero hay que corregir el
+    documento y volver a `Documents/Validate`.
+  - Un rechazo siempre bloquea: `semaforoEfectivo: "rojo"` y
+    `puedeEmitirQr: false`, incluso si el OCR había dado verde.
+  - El estado de la carga queda `pendiente`, `aprobado` o `rechazado` según
+    el conjunto de documentos.
+
+  La respuesta es el detalle de la carga actualizado, con `reviewStatus`,
+  `semaforoEfectivo`, `reviewReason` y los documentos con su `estado`.
+}
