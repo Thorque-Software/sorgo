@@ -13,7 +13,6 @@ import { HomeByRole } from "./features/auth/HomeByRole";
 import { ViajePage } from "./features/viaje/ViajePage";
 import { ViajesPage } from "./features/viaje/ViajesPage";
 import { TransporteHome } from "./features/transporte/TransporteHome";
-import { ProfilePage } from "./features/profile/ProfilePage";
 import { InstallAppPage } from "./features/pwa/InstallAppPage";
 import { OfflineGate } from "./features/pwa/OfflineGate";
 import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
@@ -59,7 +58,6 @@ function App() {
                                             </Route>
                                         </Route>
                                         <Route path="instalar" element={<InstallAppPage />} />
-                                        <Route path="usuarios/:username" element={<ProfilePage />} />
                                     </Route>
                                 </Route>
 

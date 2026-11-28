@@ -14,20 +14,22 @@ export function InstallAppBanner() {
 
     return (
         <Card>
-            <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+            {/* Con flex-wrap los botones bajan a su propia fila cuando el texto no
+                entra al lado (teléfono), sin un breakpoint propio. */}
+            <div className="flex flex-wrap items-center gap-3">
                 <Icon name="download" size={20} color="var(--ruta-600)" />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ margin: 0, fontSize: "var(--text-sm)", fontWeight: "var(--weight-medium)" }}>
+                <div className="min-w-0 flex-[1_1_220px]">
+                    <p className="m-0 text-sm [font-weight:var(--weight-medium)]">
                         Instalá Sorgo en este dispositivo
                     </p>
-                    <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>
+                    <p className="m-0 text-xs text-text-muted">
                         Abre desde el ícono y arranca aunque no tengas conexión.
                     </p>
                 </div>
-                <Button size="sm" onClick={install}>
-                    Instalar
-                </Button>
-                <IconButton icon="x" label="Descartar" size="sm" onClick={() => setDismissed(true)} />
+                <div className="flex flex-[1_0_auto] items-center justify-end gap-2">
+                    <Button onClick={install}>Instalar</Button>
+                    <IconButton icon="x" label="Descartar" size="lg" onClick={() => setDismissed(true)} />
+                </div>
             </div>
         </Card>
     );

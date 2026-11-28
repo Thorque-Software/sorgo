@@ -1,5 +1,5 @@
 meta {
-  name: Template
+  name: Sorgo
 }
 
 auth {
@@ -11,16 +11,23 @@ auth:bearer {
 }
 
 vars:pre-request {
-  host: http://localhost:3001
-  token:
+  host: http://localhost:3000
+  token: 
+  documentId: 
 }
 
 docs {
-  # Template API
-
+  # Sorgo API
+  
   ## Cómo autenticarse
-
+  
   Correr `Auth/Login` (o `Auth/Register` si todavía no existe el usuario) —
   el script post-response guarda el token en la variable de colección `token`,
   que el resto de los requests usan automáticamente vía `auth: inherit`/bearer.
+  
+  ## Cómo agregar endpoints
+  
+  Cada endpoint nuevo tiene que sumar su request en `back/docs/<Módulo>/`.
+  La guía completa está en [`README.md`](README.md): convenciones, bodies,
+  variables de colección y qué documentar en el bloque `docs`.
 }

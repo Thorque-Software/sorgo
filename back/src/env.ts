@@ -10,6 +10,12 @@ const strToNumber = (defaultValue: string) =>
         .default(defaultValue)
         .transform(Number);
 
+const optionalText = z.preprocess(
+    (value) =>
+        typeof value === "string" && value.trim() === "" ? undefined : value,
+    z.string().optional()
+);
+
 const schema = z
     .object({
         // Entorno de ejecución del proceso (ver .env y Dockerfile).
@@ -22,10 +28,21 @@ const schema = z
 
         // Orígenes permitidos para CORS, separados por coma (ver
         // src/app.ts). Nunca abierto a cualquier origen.
-        CORS_ORIGIN: z.string().default("http://localhost:5173"),
+        CORS_ORIGIN: z.string().default("http://localhost:3000"),
 
         JWT_SECRET: z.string(),
         JWT_EXPIRES_IN: z.string().default("24h"),
+
+        // OCR de documentos contra OpenAI o DeepSeek. Sin key se usa el modo
+        // mock, que sirve para tests y para la demo sin proveedor externo.
+        OPENAI_API_KEY: optionalText,
+        DEEPSEEK_API_KEY: optionalText,
+        OCR_MODE: z
+            .enum(["auto", "mock", "deepseek", "openai"])
+            .default("auto"),
+        OCR_MODEL: optionalText,
+        OCR_BASE_URL: optionalText,
+        DOCUMENTS_DIR: z.string().default("files/documents"),
 
         DB_HOST: z.string().default("localhost"),
         DB_USER: z.string(),

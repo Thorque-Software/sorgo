@@ -259,7 +259,8 @@ Wade ya tiene un motor de lectura de documentos de vehículo (licencia, seguro
 y cédula verde) con prompt, schema Zod, normalización, cola y cálculo de
 vencimientos. En Sorgo conviene reutilizarlo y extenderlo con DNI, CPE y
 N° de turno. El detalle de archivos, campos y mapeo está en
-[reuso-wade.md](reuso-wade.md).
+[reuso-wade.md](reuso-wade.md); el plan de ejecución por fases está en
+[plan-validacion.md](plan-validacion.md).
 
 Resumen:
 

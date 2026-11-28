@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './design-system/styles.css'
 import './index.css'
+import './tailwind.css'
 import App from './App.tsx'
 
 // El service worker es lo que hace instalable a la app (ver public/sw.js).

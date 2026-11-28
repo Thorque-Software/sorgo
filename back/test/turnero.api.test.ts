@@ -14,7 +14,7 @@ import { expectErrorResponse, expectUpdated } from "./util";
 const app = createApp(createContainer());
 
 const login = async (username: string) => {
-    const res = await request(app).post("/user/login").send({ username, password: PASSWORD_SEED });
+    const res = await request(app).post("/user/login").send({ email: `${username}@example.com`, password: PASSWORD_SEED });
     return res.body.token as string;
 };
 

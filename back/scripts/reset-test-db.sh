@@ -11,15 +11,20 @@ set -a
 source .env
 set +a
 
-TEST_DB_NAME="${TEST_DB_NAME:-${DB_NAME}_test}"
-export PGPASSWORD="$DB_PASS"
+export TEST_DB_NAME="${TEST_DB_NAME:-${DB_NAME}_test}"
 
 echo "Recreando $TEST_DB_NAME..."
-# --force corta cualquier conexión colgada de una corrida anterior antes de
-# dropear: sin esto, una conexión zombie puede sobrevivir al reset y seguir
-# escribiendo contra la base recién creada.
-dropdb -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" --if-exists --force "$TEST_DB_NAME"
-createdb -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" "$TEST_DB_NAME"
+# Con Bun.sql en vez de dropdb/createdb: no hace falta tener psql instalado.
+# WITH (FORCE) corta cualquier conexión colgada de una corrida anterior: sin
+# esto, una conexión zombie puede sobrevivir al reset y seguir escribiendo
+# contra la base recién creada.
+bun -e '
+const sql = new Bun.SQL({ hostname: process.env.DB_HOST, port: Number(process.env.DB_PORT), username: process.env.DB_USER, password: process.env.DB_PASS, database: "postgres" });
+const name = sql(process.env.TEST_DB_NAME);
+await sql`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`;
+await sql`CREATE DATABASE ${name}`;
+await sql.close();
+'
 
 echo "Migrando..."
 DB_NAME="$TEST_DB_NAME" bunx drizzle-kit migrate

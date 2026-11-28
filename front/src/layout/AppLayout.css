@@ -1,0 +1,65 @@
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--surface-page);
+}
+
+/* Sin padding propio: cada pantalla arma su Topbar a sangre y el cuerpo con
+   PageBody. */
+.app-layout__main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.page-body {
+    display: flex;
+    justify-content: center;
+    padding: var(--gutter-page);
+}
+
+.page-body__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 100%;
+    max-width: 640px;
+}
+
+@media (max-width: 767px) {
+    /* Lugar para la barra de pestañas fija de SidebarNav. */
+    .app-layout__main {
+        padding-bottom: calc(var(--height-tabbar) + env(safe-area-inset-bottom));
+    }
+}
+
+@media (max-width: 640px) {
+    .page-body {
+        padding: var(--space-4) var(--gutter-page-narrow) var(--space-6);
+    }
+
+    .page-body__column {
+        gap: var(--space-3);
+    }
+}
+
+/* Sin utilities: el color de los links del reset (sin capa) le gana a una clase de Tailwind. */
+.app-layout__install-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--asfalto-50);
+    font-size: var(--text-sm);
+    text-decoration: none;
+}
+
+/* Sin esta regla gana el a:hover del reset: verde oscuro sobre la barra verde. */
+@media (hover: hover) {
+    .app-layout__install-link:hover {
+        color: var(--asfalto-0);
+        text-decoration: underline;
+    }
+}

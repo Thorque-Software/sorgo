@@ -1,0 +1,97 @@
+/* Pegado arriba mientras la pantalla scrollea: en el teléfono el título es la
+   única referencia de dónde está la persona. El inset superior cubre la barra
+   de estado translúcida de la app instalada en iOS. */
+[data-slot="topbar"] {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 0 0 auto;
+  min-height: calc(var(--height-topbar) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--gutter-page) 0;
+  background: var(--asfalto-0);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-slot="topbar-back"] {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-left: calc(var(--space-2) * -1);
+}
+
+[data-slot="topbar-heading"] {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-slot="topbar-crumb"] {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+[data-slot="topbar-title"] {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="topbar-search"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 1 280px;
+  min-width: 0;
+  height: var(--height-control-sm);
+  padding: 0 10px;
+  background: var(--asfalto-50);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+[data-slot="topbar-search"]:focus-within {
+  border-color: var(--border-strong);
+}
+
+[data-slot="topbar-search"] input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-body);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+}
+
+[data-slot="topbar-actions"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  [data-slot="topbar"] {
+    padding-inline: var(--gutter-page-narrow);
+  }
+}
+
+/* Con menos de 16 px iOS hace zoom al enfocar el campo. */
+@media (max-width: 767px), (pointer: coarse) {
+  [data-slot="topbar-search"] {
+    height: 44px;
+  }
+
+  [data-slot="topbar-search"] input {
+    font-size: var(--text-base);
+  }
+}

@@ -1,0 +1,61 @@
+meta {
+  name: Upload
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{host}}/documents
+  body: multipartForm
+  auth: inherit
+}
+
+body:multipart-form {
+  entityType: driver
+  entityId: 1
+  referencia: Legajo demo
+  files: @file(../../docs/ejemplos-documentos/muestras-ficticias/dni.png)
+  ~files: @file(../../docs/ejemplos-documentos/muestras-ficticias/licencia.png)
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.data && body.data.id) {
+    bru.setVar("documentId", body.data.id);
+    console.log("documentId guardado:", body.data.id);
+  } else {
+    console.log("No se encontró data.id en la respuesta:", body);
+  }
+}
+
+docs {
+  # Subir documentos
+
+  `POST /documents` recibe un multipart con 1 a 10 archivos en el campo `files`.
+
+  Campos:
+
+  - `entityType`: `driver`, `vehicle`, `trip`, `carrier` o `legajo` (default
+    `legajo`).
+  - `entityId`: id de la entidad, opcional.
+  - `referencia`: texto libre, opcional.
+  - `files`: JPG, PNG, WEBP o PDF; hasta 10 MB por archivo.
+
+  Responde `202`:
+
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": "doc_xxxxxxxxxxxxxxxx",
+      "status": "queue"
+    }
+  }
+  ```
+
+  El `id` queda guardado en la variable de colección `documentId` para usar
+  `Documents/Get` y `Documents/Get file`.
+
+  La lectura corre en background. Si el OCR falla, la carga queda `failed`
+  con el motivo en `error`; no bloquea al resto de la cola.
+}

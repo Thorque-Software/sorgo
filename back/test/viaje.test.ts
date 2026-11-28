@@ -14,8 +14,8 @@ import { expectErrorResponse, expectUpdated } from "./util";
 
 const app = createApp(createContainer());
 
-const login = async (username: string) => {
-    const res = await request(app).post("/user/login").send({ username, password: PASSWORD_SEED });
+const login = async (email: string) => {
+    const res = await request(app).post("/user/login").send({ email, password: PASSWORD_SEED });
     return res.body.token as string;
 };
 
@@ -68,7 +68,7 @@ describe("viajes del camionero", () => {
     let viajes: ResumenDeViaje[];
 
     beforeAll(async () => {
-        token = await login("camionero_uno");
+        token = await login("camionero_uno@example.com");
         const res = await request(app).get("/viajes").set({ Authorization: `Bearer ${token}` });
         viajes = res.body.data;
     });
@@ -83,7 +83,7 @@ describe("viajes del camionero", () => {
     });
 
     it("un transporte no puede ver ni avanzar viajes de camioneros", async () => {
-        const transporte = await login("usuario_uno");
+        const transporte = await login("usuario_uno@example.com");
         expectErrorResponse(await request(app).get("/viajes").set({ Authorization: `Bearer ${transporte}` }), 403);
         expectErrorResponse(await avanzar(viajes[0].id, "salir", transporte), 403);
     });

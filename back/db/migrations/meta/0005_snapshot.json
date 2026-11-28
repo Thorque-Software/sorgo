@@ -1,5 +1,5 @@
 {
-  "id": "873e5f14-a793-46ff-9656-9e1d83d106a3",
+  "id": "0c9fcf48-7734-4f01-85cf-672a72409cc3",
   "prevId": "09705a6d-6c52-45a8-b034-0163b34aed0d",
   "version": "7",
   "dialect": "postgresql",
@@ -33,7 +33,7 @@
         },
         "password": {
           "name": "password",
-          "type": "varchar(60)",
+          "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
         },
@@ -61,6 +61,13 @@
           "nullsNotDistinct": false,
           "columns": [
             "username"
+          ]
+        },
+        "users_email_unique": {
+          "name": "users_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
           ]
         }
       },
@@ -357,185 +364,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.silo_dias": {
-      "name": "silo_dias",
-      "schema": "",
-      "columns": {
-        "silo": {
-          "name": "silo",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "fecha": {
-          "name": "fecha",
-          "type": "varchar(10)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "habilitado": {
-          "name": "habilitado",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "apertura": {
-          "name": "apertura",
-          "type": "varchar(5)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "cierre": {
-          "name": "cierre",
-          "type": "varchar(5)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "cupo_maximo": {
-          "name": "cupo_maximo",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "darsenas": {
-          "name": "darsenas",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "silo_dias_silo_silos_id_fk": {
-          "name": "silo_dias_silo_silos_id_fk",
-          "tableFrom": "silo_dias",
-          "tableTo": "silos",
-          "columnsFrom": [
-            "silo"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "silo_dias_silo_fecha_pk": {
-          "name": "silo_dias_silo_fecha_pk",
-          "columns": [
-            "silo",
-            "fecha"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.silos": {
-      "name": "silos",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "silos_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "codigo": {
-          "name": "codigo",
-          "type": "varchar(60)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nombre": {
-          "name": "nombre",
-          "type": "varchar(120)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "lat": {
-          "name": "lat",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "lon": {
-          "name": "lon",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "duracion_minutos": {
-          "name": "duracion_minutos",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 30
-        },
-        "darsenas_por_grano": {
-          "name": "darsenas_por_grano",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cuenta": {
-          "name": "cuenta",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "silos_cuenta_users_id_fk": {
-          "name": "silos_cuenta_users_id_fk",
-          "tableFrom": "silos",
-          "tableTo": "users",
-          "columnsFrom": [
-            "cuenta"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "silos_codigo_unique": {
-          "name": "silos_codigo_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "codigo"
-          ]
-        },
-        "silos_cuenta_unique": {
-          "name": "silos_cuenta_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "cuenta"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.viaje_destinos": {
       "name": "viaje_destinos",
       "schema": "",
@@ -586,12 +414,6 @@
           "type": "double precision",
           "primaryKey": false,
           "notNull": true
-        },
-        "silo": {
-          "name": "silo",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
         },
         "distancia_metros": {
           "name": "distancia_metros",
@@ -651,19 +473,6 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "viaje_destinos_silo_silos_id_fk": {
-          "name": "viaje_destinos_silo_silos_id_fk",
-          "tableFrom": "viaje_destinos",
-          "tableTo": "silos",
-          "columnsFrom": [
-            "silo"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
@@ -726,14 +535,6 @@
           "type": "varchar(11)",
           "primaryKey": false,
           "notNull": false
-        },
-        "grano": {
-          "name": "grano",
-          "type": "grano",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'Sorgo'"
         },
         "estado": {
           "name": "estado",
@@ -862,193 +663,6 @@
           "nullsNotDistinct": false,
           "columns": [
             "id"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.turnos": {
-      "name": "turnos",
-      "schema": "",
-      "columns": {
-        "turno_id": {
-          "name": "turno_id",
-          "type": "varchar(40)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "silo": {
-          "name": "silo",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "viaje_destino": {
-          "name": "viaje_destino",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cpe": {
-          "name": "cpe",
-          "type": "varchar(11)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "chofer": {
-          "name": "chofer",
-          "type": "varchar(120)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "patente": {
-          "name": "patente",
-          "type": "varchar(20)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "grano": {
-          "name": "grano",
-          "type": "grano",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "fecha": {
-          "name": "fecha",
-          "type": "varchar(10)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "fecha_salida_cpe": {
-          "name": "fecha_salida_cpe",
-          "type": "varchar(10)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "hora_salida_cpe": {
-          "name": "hora_salida_cpe",
-          "type": "varchar(5)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "slot_inicio": {
-          "name": "slot_inicio",
-          "type": "varchar(5)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "slot_fin": {
-          "name": "slot_fin",
-          "type": "varchar(5)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "darsena": {
-          "name": "darsena",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "qr_token": {
-          "name": "qr_token",
-          "type": "varchar(60)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "estado": {
-          "name": "estado",
-          "type": "turno_estado",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'ASIGNADO'"
-        },
-        "eta_minutos": {
-          "name": "eta_minutos",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "hora_llegada_estimada": {
-          "name": "hora_llegada_estimada",
-          "type": "varchar(5)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "dia_llegada": {
-          "name": "dia_llegada",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "reprogramaciones": {
-          "name": "reprogramaciones",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "historial": {
-          "name": "historial",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'[]'::jsonb"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "turnos_silo_silos_id_fk": {
-          "name": "turnos_silo_silos_id_fk",
-          "tableFrom": "turnos",
-          "tableTo": "silos",
-          "columnsFrom": [
-            "silo"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "turnos_viaje_destino_viaje_destinos_id_fk": {
-          "name": "turnos_viaje_destino_viaje_destinos_id_fk",
-          "tableFrom": "turnos",
-          "tableTo": "viaje_destinos",
-          "columnsFrom": [
-            "viaje_destino"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "turnos_viaje_destino_unique": {
-          "name": "turnos_viaje_destino_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "viaje_destino"
-          ]
-        },
-        "turnos_qr_token_unique": {
-          "name": "turnos_qr_token_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "qr_token"
           ]
         }
       },
@@ -1201,16 +815,6 @@
         "admin"
       ]
     },
-    "public.grano": {
-      "name": "grano",
-      "schema": "public",
-      "values": [
-        "Sorgo",
-        "Soja",
-        "Maiz",
-        "Trigo"
-      ]
-    },
     "public.destino_estado": {
       "name": "destino_estado",
       "schema": "public",
@@ -1229,14 +833,6 @@
         "en_curso",
         "finalizado",
         "cancelado"
-      ]
-    },
-    "public.turno_estado": {
-      "name": "turno_estado",
-      "schema": "public",
-      "values": [
-        "ASIGNADO",
-        "INGRESADO"
       ]
     },
     "public.documento_estado": {

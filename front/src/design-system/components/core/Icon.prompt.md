@@ -1,7 +1,7 @@
-Use `Icon` for every glyph in an Epublit interface — never inline hand-drawn SVG or emoji.
+Use `Icon` for every glyph in a Sorgo interface — never inline hand-drawn SVG or emoji.
 
 ```jsx
-<Icon name="book-open" size={18} />
+<Icon name="truck" size={18} />
 <Icon name="triangle-alert" size={16} color="var(--text-error)" />
 ```
 

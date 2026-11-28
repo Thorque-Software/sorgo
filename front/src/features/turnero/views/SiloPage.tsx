@@ -59,8 +59,7 @@ export function SiloPage() {
                 </div>
             </Card>
             <CalendarioTurnos seleccionada={seleccionada} onSeleccionar={setSeleccionada} />
-            {/* Las `key` llevan prefijo: son hermanos y React exige que no se repitan. */}
-            <ConfiguracionDia key={`dia-${seleccionada}`} fecha={seleccionada} />
+            <ConfiguracionDia key={`configuracion-${seleccionada}`} fecha={seleccionada} />
             <FormularioCPE />
             <GrillaTurnos fecha={seleccionada} />
             <TurnosDelDia fecha={seleccionada} />
