@@ -1,6 +1,6 @@
 .ds-dialog-backdrop{
   position:fixed;inset:0;
-  background:color-mix(in srgb, var(--ruta-950) 42%, transparent);
+  background:var(--surface-scrim);
   backdrop-filter:blur(2px);
   transition:opacity var(--dur-normal) var(--ease-out);
 }

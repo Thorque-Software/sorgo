@@ -38,7 +38,7 @@ export function LoginPage() {
 
     return (
         <AuthShell title="Entrá a tu cuenta" subtitle="Usá el usuario y la contraseña con los que te registraste.">
-            <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                 {error ? <Alert tone="error" title="No pudimos iniciar tu sesión">{error}</Alert> : null}
 
                 <Field label="Usuario" required htmlFor="login-username" error={errors.username}>
@@ -47,7 +47,6 @@ export function LoginPage() {
                         name="username"
                         iconStart="user-round"
                         autoComplete="username"
-                        autoFocus
                         placeholder="tu_usuario"
                         value={username}
                         invalid={Boolean(errors.username)}
@@ -70,8 +69,8 @@ export function LoginPage() {
                     Ingresar
                 </Button>
 
-                <p style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)", textAlign: "center" }}>
-                    ¿Todavía no tenés cuenta? <Link to="/registro">Creá una</Link>
+                <p className="text-center text-sm text-text-muted">
+                    ¿Todavía no tenés cuenta? <Link to="/registro" className="inline-flex min-h-11 items-center">Creá una</Link>
                 </p>
             </form>
         </AuthShell>

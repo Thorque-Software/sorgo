@@ -16,6 +16,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         <div className="auth-shell">
             <aside className="auth-shell__brand">
                 <BrandLockup height={28} inverse />
+                <p className="auth-shell__claim-short">Llegá a tiempo y con los papeles en regla.</p>
                 <div className="auth-shell__claim-block">
                     <h2 className="auth-shell__claim">Llegá al acopio a tiempo y con los papeles en regla.</h2>
                     <p className="auth-shell__claim-text">
@@ -25,11 +26,11 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
             </aside>
             <main className="auth-shell__main">
                 <Card className="auth-shell__card">
-                    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
-                        <header style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-                            <h1 style={{ fontSize: "var(--text-2xl)" }}>{title}</h1>
+                    <div className="flex flex-col gap-6">
+                        <header className="flex flex-col gap-2">
+                            <h1 className="text-2xl">{title}</h1>
                             {subtitle ? (
-                                <p style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)", textWrap: "pretty" }}>
+                                <p className="text-sm text-text-muted text-pretty">
                                     {subtitle}
                                 </p>
                             ) : null}

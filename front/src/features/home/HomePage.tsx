@@ -1,4 +1,4 @@
-import { Card, EmptyState, Topbar } from "../../design-system";
+import { RouteSign, Topbar } from "../../design-system";
 import { AccountMenu } from "../../layout/AccountMenu";
 import { PageBody } from "../../layout/PageBody";
 
@@ -8,13 +8,11 @@ export function HomePage() {
         <>
             <Topbar title="Viajes" user={<AccountMenu />} />
             <PageBody>
-                <Card>
-                    <EmptyState
-                        icon="truck"
-                        title="Todavía no tenés viajes"
-                        description="Cuando el transporte te asigne uno, lo vas a ver acá con el turno y la ruta."
-                    />
-                </Card>
+                <RouteSign
+                    tone="servicio"
+                    destination="Sin viaje asignado"
+                    detail="Cuando el transporte te asigne uno, vas a ver acá el viaje, el turno y la ruta."
+                />
             </PageBody>
         </>
     );

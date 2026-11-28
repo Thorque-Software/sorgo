@@ -31,7 +31,7 @@ export function Topbar({ title, breadcrumb, search, onSearch, actions, user, onB
       {onBack ? <span data-slot="topbar-back"><IconButton icon="chevron-left" label={backLabel} size="lg" onClick={onBack} /></span> : null}
       <div data-slot="topbar-heading">
         {breadcrumb ? <div data-slot="topbar-crumb">{breadcrumb}</div> : null}
-        {title ? <h2 data-slot="topbar-title">{title}</h2> : null}
+        {title ? <h1 data-slot="topbar-title">{title}</h1> : null}
       </div>
       {search ? (
         <label data-slot="topbar-search">

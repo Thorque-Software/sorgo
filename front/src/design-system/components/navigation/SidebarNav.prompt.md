@@ -4,8 +4,8 @@ and give each item an `href` so it is a real link (`aria-current="page"` marks t
 ```jsx
 <SidebarNav value={view} onChange={(v) => navigate('/' + v)} items={[
   {value:'inicio',label:'Inicio',icon:'layout-dashboard',href:'/inicio'},
-  {section:'Catálogo'},
-  {value:'libros',label:'Libros',icon:'book-open',badge:168,href:'/libros'},
+  {section:'Transporte'},
+  {value:'viajes',label:'Viajes',icon:'truck',badge:3,href:'/viajes'},
 ]} footer={<SessionUser name={user.username} onLogout={logout} />} />
 ```
 

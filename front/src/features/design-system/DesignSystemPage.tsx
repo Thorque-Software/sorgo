@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Alert, Badge, BrandLockup, Button, Card, Field, Icon, Input, KmPosts, RoadNotice, RouteSign } from "../../design-system";
+import { Alert, Badge, BrandLockup, Button, Field, Icon, Input, KmPosts, RoadNotice, RouteSign } from "../../design-system";
 
 const ramps: Array<[string, string[]]> = [
     ["ruta", ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900"]],
@@ -41,14 +41,14 @@ function TripHome() {
                 <RouteSign destination="Acopio La Ribera" distance="146 km" value="14:12" valueLabel="llegada · turno 14:30" detail="Timbúes · Playa 3 · 18 min de margen" />
                 <KmPosts total={146} posts={[0, 50, 100, 146]} current={56} />
                 <RoadNotice title="15 km de tierra mojada: +32 min">Un GPS común diría 1 h 52. Llovieron 18 mm ayer en el tramo final.</RoadNotice>
-                <Card padded={false}>
+                <div>
                     {docs.slice(2, 5).map(([name, tone, label]) => (
                         <div key={name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-3) var(--space-4)", borderBottom: "1px solid var(--border-subtle)" }}>
                             <span style={{ fontWeight: "var(--weight-semibold)" }}>{name}</span>
                             <Badge tone={tone} dot>{label}</Badge>
                         </div>
                     ))}
-                </Card>
+                </div>
                 <Button size="lg" fullWidth iconStart="qr-code">Mostrar QR de ingreso</Button>
             </div>
         </div>
@@ -69,7 +69,7 @@ export function DesignSystemPage() {
                             <div key={name} style={{ display: "grid", gridTemplateColumns: "repeat(11, minmax(0, 1fr))", gap: 4, alignItems: "stretch" }}>
                                 <span style={{ gridColumn: "1 / -1", font: "var(--weight-bold) var(--text-sm) var(--font-display)" }}>{name}</span>
                                 {steps.map((step) => (
-                                    <span key={step} title={`--${name}-${step}`} style={{ height: 44, borderRadius: "var(--radius-sm)", background: `var(--${name}-${step})`, border: "1px solid var(--border-subtle)", display: "flex", alignItems: "flex-end", padding: 4, fontSize: "var(--text-2xs)", color: Number(step) >= 500 ? "var(--asfalto-0)" : "var(--asfalto-900)" }}>{step}</span>
+                                    <span key={step} title={`--${name}-${step}`} style={{ height: 44, borderRadius: "var(--radius-sm)", background: `var(--${name}-${step})`, border: "1px solid var(--border-subtle)", display: "flex", alignItems: "flex-end", padding: 4, fontSize: "var(--text-2xs)", color: Number(step) >= (name === "senal" ? 800 : 500) ? "var(--asfalto-0)" : "var(--asfalto-900)" }}>{step}</span>
                                 ))}
                             </div>
                         ))}

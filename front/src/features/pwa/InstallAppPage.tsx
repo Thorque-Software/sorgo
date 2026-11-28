@@ -35,20 +35,11 @@ function manualSteps(): string[] {
 
 function BenefitList() {
     return (
-        <ul
-            style={{
-                margin: 0,
-                padding: 0,
-                listStyle: "none",
-                display: "flex",
-                flexDirection: "column",
-                gap: "var(--space-3)"
-            }}
-        >
+        <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {BENEFITS.map((benefit) => (
-                <li key={benefit.icon} style={{ display: "flex", alignItems: "flex-start", gap: "var(--space-3)" }}>
+                <li key={benefit.icon} className="flex items-start gap-3">
                     <Icon name={benefit.icon} size={18} color="var(--ruta-600)" style={{ marginTop: 1 }} />
-                    <span style={{ fontSize: "var(--text-sm)", textWrap: "pretty" }}>{benefit.text}</span>
+                    <span className="text-sm text-pretty">{benefit.text}</span>
                 </li>
             ))}
         </ul>
@@ -57,22 +48,13 @@ function BenefitList() {
 
 function InstallSteps() {
     return (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-            <p style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)", textWrap: "pretty" }}>
+        <div className="flex flex-col gap-4">
+            <p className="text-sm text-text-muted text-pretty">
                 Este navegador no ofrece el botón de instalación. Se puede instalar igual, en dos pasos:
             </p>
-            <ol
-                style={{
-                    margin: 0,
-                    paddingLeft: "var(--space-5)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "var(--space-2)",
-                    fontSize: "var(--text-sm)"
-                }}
-            >
+            <ol className="m-0 flex flex-col gap-2 pl-5 text-sm">
                 {manualSteps().map((step) => (
-                    <li key={step} style={{ textWrap: "pretty" }}>
+                    <li key={step} className="text-pretty">
                         {step}
                     </li>
                 ))}
@@ -96,10 +78,10 @@ export function InstallAppPage() {
                     subtitle="Instalada se abre como una app, no como una pestaña."
                     actions={isInstalled ? <Badge tone="success" dot>Instalada</Badge> : null}
                 >
-                    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
+                    <div className="flex flex-col gap-5">
                         <BenefitList />
                         {isInstalled ? (
-                            <p style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)", textWrap: "pretty" }}>
+                            <p className="text-sm text-text-muted text-pretty">
                                 Ya la estás usando desde el ícono de este dispositivo y no hace falta hacer nada más.
                             </p>
                         ) : canInstall ? (

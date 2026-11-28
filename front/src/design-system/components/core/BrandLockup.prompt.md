@@ -1,9 +1,9 @@
 Use `BrandLockup` para poner la marca en cualquier pantalla, en vez de repetir el `<img>`
-con la ruta del PNG. Sólo funciona sobre fondo oscuro: es la única variante de logo recibida.
+con el SVG. Es un escudo de ruta más el nombre; con `inverse` el texto va en blanco, para fondos verdes u oscuros.
 
 ```jsx
-<div style={{ background: 'var(--ruta-900)', padding: 'var(--space-6)' }}>
-  <BrandLockup height={30} />
+<div style={{ background: 'var(--ruta-700)', padding: 'var(--space-6)' }}>
+  <BrandLockup height={30} inverse />
 </div>
 ```
 

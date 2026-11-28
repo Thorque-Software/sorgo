@@ -1,7 +1,7 @@
 Wrap every input in `Field` so labels, hints and errors stay consistent.
 
 ```jsx
-<Field label="ISBN" hint="13 dígitos, sin guiones" required htmlFor="isbn">
-  <Input id="isbn" placeholder="9789871234567" />
+<Field label="CTG" hint="11 dígitos, sin espacios" required htmlFor="ctg">
+  <Input id="ctg" placeholder="10120548873" />
 </Field>
 ```

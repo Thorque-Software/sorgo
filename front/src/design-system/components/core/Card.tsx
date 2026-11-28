@@ -29,7 +29,7 @@ export function Card({ title, subtitle, actions, footer, padded=true, children, 
         }}>
           <div>
             {title ? <h3 style={{fontFamily:'var(--font-display)',fontSize:'var(--text-md)',fontWeight:'var(--weight-semibold)',letterSpacing:'var(--tracking-tight)',margin:0}}>{title}</h3> : null}
-            {subtitle ? <p style={{margin:'2px 0 0',fontSize:'var(--text-xs)',color:'var(--text-muted)'}}>{subtitle}</p> : null}
+            {subtitle ? <p style={{margin:'2px 0 0',fontSize:'var(--text-sm)',color:'var(--text-muted)'}}>{subtitle}</p> : null}
           </div>
           {actions ? <div style={{display:'flex',alignItems:'center',gap:'var(--space-2)'}}>{actions}</div> : null}
         </header>

@@ -1,5 +1,5 @@
 Use `EmptyState` instead of a blank panel.
 
 ```jsx
-<EmptyState title="Todavía no hay liquidaciones" description="Cuando registres ventas en consignación, las liquidaciones aparecen acá." action={<Button iconStart="plus">Nueva liquidación</Button>} />
+<EmptyState title="Todavía no cargaste papeles" description="Cuando subas el DNI o la licencia, los vas a ver acá con su estado." action={<Button iconStart="plus">Cargar papel</Button>} />
 ```

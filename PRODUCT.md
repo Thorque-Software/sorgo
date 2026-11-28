@@ -8,7 +8,7 @@ web
 
 ## Users
 
-- **Camionero (primary).** Grain truck driver on an Android phone, in the cab or at the silo/acopio gate, outdoors, often in direct sun, often one-handed, with spotty rural signal. Logs in with email and password, uploads personal documents, sees the assigned route with its real ETA, shows the entry QR at the silo.
+- **Camionero (primary).** Grain truck driver on an Android phone, in the cab or at the silo/acopio gate, outdoors, often in direct sun, often one-handed, with spotty rural signal. Logs in with username and password (email vs username still open), uploads personal documents, sees the assigned route with its real ETA, shows the entry QR at the silo.
 - **Transporte.** Transport company office, desktop. Creates drivers, loads order routes (each route has an assigned driver), reviews driver, vehicle and trip documentation.
 - **Admin.** Platform operator. Role and screens not defined yet.
 - **Silo / turnero side.** Manages entry slots at the silo. Who operates it is not defined yet.
@@ -45,6 +45,7 @@ Stack: existing monorepo, React 19 + Vite PWA front (`front/`) and Express + Dri
 Open questions (undecided, do not invent answers):
 - Can one route have two drivers assigned?
 - What exactly is validated in each document?
+- ¿El camionero entra con usuario o con email?
 - Admin role scope; who operates the turnero.
 
 ## Brand Commitments

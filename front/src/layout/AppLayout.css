@@ -44,3 +44,14 @@
         gap: var(--space-3);
     }
 }
+
+/* Sin utilities: el color de los links del reset (sin capa) le gana a una clase de Tailwind. */
+.app-layout__install-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--asfalto-50);
+    font-size: var(--text-sm);
+    text-decoration: none;
+}

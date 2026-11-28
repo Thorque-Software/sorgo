@@ -21,7 +21,7 @@ const T: Record<NonNullable<AlertProps['tone']>, { bg: string; bd: string; fg: s
 export function Alert({ tone='info', title, children, onClose, style, ...rest }: AlertProps) {
   const t = T[tone] || T.info;
   return (
-    <div role="status" {...rest} style={{
+    <div role={tone === 'error' ? 'alert' : 'status'} {...rest} style={{
       display:'flex', alignItems:'flex-start', gap:'var(--space-3)',
       padding:'var(--space-3) var(--space-4)', background:t.bg,
       border:'1px solid '+t.bd, borderRadius:'var(--radius-md)', color:t.fg, ...style,
