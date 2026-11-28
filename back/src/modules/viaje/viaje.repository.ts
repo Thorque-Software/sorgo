@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
-import { Database } from "../../db/client";
+import { Database, Tx } from "../../db/client";
 import { viajesTable, viajeDestinosTable } from "./viaje.schema";
 import { choferesTable } from "../chofer/chofer.schema";
 import { vehiculosTable } from "../vehiculo/vehiculo.schema";
@@ -43,7 +43,16 @@ export function createViajeRepository({ db }: ViajeRepositoryDeps) {
             .where(eq(viajeDestinosTable.viaje, viaje))
             .orderBy(asc(viajeDestinosTable.orden));
 
-    return { findViajeActivoDeCuenta, findDestinos };
+    const iniciarViaje = (id: number, salidaReal: Date, tx?: Tx) =>
+        (tx ?? db).update(viajesTable).set({ estado: "en_curso", salidaReal }).where(eq(viajesTable.id, id));
+
+    const finalizarViaje = (id: number, tx?: Tx) =>
+        (tx ?? db).update(viajesTable).set({ estado: "finalizado" }).where(eq(viajesTable.id, id));
+
+    const actualizarDestino = (id: number, cambios: Partial<typeof viajeDestinosTable.$inferInsert>, tx?: Tx) =>
+        (tx ?? db).update(viajeDestinosTable).set(cambios).where(eq(viajeDestinosTable.id, id));
+
+    return { findViajeActivoDeCuenta, findDestinos, iniciarViaje, finalizarViaje, actualizarDestino };
 }
 
 export type ViajeRepository = ReturnType<typeof createViajeRepository>;

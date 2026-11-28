@@ -15,7 +15,7 @@ export type ViajeModuleDeps = {
 
 export function createViajeModule({ db, ruteador }: ViajeModuleDeps) {
     const repository = createViajeRepository({ db });
-    const service = createViajeService({ repository, ruteador });
+    const service = createViajeService({ db, repository, ruteador });
     const controller = createViajeController({ service });
     const router = createViajeRoutes(controller);
 

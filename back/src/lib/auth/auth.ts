@@ -34,6 +34,17 @@ export const auth: RequestHandler = (req, res, next) => {
     next();
 };
 
+// Las imágenes del mapa las pide el navegador directo (un <img>), sin poder
+// mandar el header Authorization: el token viaja en `?token=`. Sólo para
+// rutas de sólo lectura y bajo riesgo como las capas del mapa.
+export const authFromQuery: RequestHandler = (req, res, next) => {
+    const token = typeof req.query.token === "string" ? req.query.token : undefined;
+    if (!token) throw new Unauthorized("Falta el token de autenticación");
+
+    res.locals.user = verifyToken(token);
+    next();
+};
+
 // Va después de `auth`: el camionero, el transporte y el silo ven cosas
 // distintas, y una ruta de uno no tiene que responderle a los otros.
 export const requireRole =

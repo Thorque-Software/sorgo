@@ -1,19 +1,14 @@
-import { useMemo } from "react";
-import { Alert, Badge, Button, Card, KmPosts, RoadNotice, RouteSign } from "../../design-system";
-import type { DestinoViaje, ViajeActual } from "../../api/viajes";
+import { useMemo, useState } from "react";
+import { Alert, Button, KmPosts, RoadNotice, RouteSign } from "../../design-system";
+import type { DestinoViaje, PasoViaje, RutaPendiente, ViajeActual } from "../../api/viajes";
 import { formatDuracion, formatHora, formatKm } from "../../lib/format";
 import { RouteMap } from "./RouteMap";
+import type { ParadaEnMapa } from "./RouteMap";
+import { MapaGrande } from "./MapaGrande";
+import { EstadoDelViaje } from "./EstadoDelViaje";
 
 // Por debajo de esto la demora por tránsito es ruido: no vale un cartel amarillo.
 const DEMORA_RELEVANTE_SEGUNDOS = 5 * 60;
-
-function kmAcumulados(destinos: DestinoViaje[]): number[] {
-    let acumulado = 0;
-    return destinos.map((destino) => {
-        acumulado += destino.distanciaMetros;
-        return Math.round(acumulado / 1000);
-    });
-}
 
 // En 390 px dos mojones a menos de ~15 % del total se pisan (dos paradas a
 // 8 km en un viaje de 150): se deja el más lejano, que es el que importa.
@@ -25,12 +20,17 @@ function mojonesLegibles(kms: number[], total: number): number[] {
     return [0, ...intermedios, total];
 }
 
-function tramoMasDemorado(destinos: DestinoViaje[]): DestinoViaje {
-    return destinos.reduce((peor, destino) => (destino.demoraTransitoSegundos > peor.demoraTransitoSegundos ? destino : peor));
+function kmAcumulados(destinos: DestinoViaje[]): number[] {
+    let acumulado = 0;
+    return destinos.flatMap((destino) => {
+        if (!destino.estimacion) return [];
+        acumulado += destino.estimacion.distanciaMetros;
+        return [Math.round(acumulado / 1000)];
+    });
 }
 
-function AvisoDeTransito({ viaje }: { viaje: ViajeActual }) {
-    if (viaje.fuente === "osrm") {
+function AvisoDeTransito({ ruta, destinos }: { ruta: RutaPendiente; destinos: DestinoViaje[] }) {
+    if (ruta.fuente === "osrm") {
         return (
             <Alert tone="info" title="Estimado sin tránsito en vivo">
                 Los horarios suponen ruta libre. Pueden cambiar si hay demoras.
@@ -38,104 +38,121 @@ function AvisoDeTransito({ viaje }: { viaje: ViajeActual }) {
         );
     }
 
+    const demora = ruta.total.demoraTransitoSegundos;
     // Sin esta línea, "no hay demora" se confunde con "no se calculó": el
     // camionero tiene que saber que el horario ya mira el tránsito de ahora.
-    if (viaje.total.demoraTransitoSegundos < DEMORA_RELEVANTE_SEGUNDOS) {
-        const demora = viaje.total.demoraTransitoSegundos;
-        return (
-            <Alert
-                tone="success"
-                title={demora < 60 ? "Tránsito en vivo: sin demoras" : `Tránsito en vivo: apenas +${formatDuracion(demora)}`}
-            />
-        );
+    if (demora < DEMORA_RELEVANTE_SEGUNDOS) {
+        return <Alert tone="success" title={demora < 60 ? "Tránsito en vivo: sin demoras" : `Tránsito en vivo: apenas +${formatDuracion(demora)}`} />;
     }
 
-    const peor = tramoMasDemorado(viaje.destinos);
+    const peor = destinos.reduce((a, b) => ((b.estimacion?.demoraTransitoSegundos ?? 0) > (a.estimacion?.demoraTransitoSegundos ?? 0) ? b : a));
     return (
-        <RoadNotice title={`Tránsito: +${formatDuracion(viaje.total.demoraTransitoSegundos)} en el viaje`}>
+        <RoadNotice title={`Tránsito: +${formatDuracion(demora)} en lo que falta`}>
             La mayor demora es llegando a {peor.nombre}. Los horarios ya la incluyen.
         </RoadNotice>
     );
 }
 
-function ParadaFila({ destino }: { destino: DestinoViaje }) {
+// El cartel cambia con el paso: yendo a una parada muestra la llegada
+// estimada; parado en ella, a qué hora llegó (en azul, como todo lo que pasa
+// en el acopio).
+function CartelPrincipal({ viaje }: { viaje: ViajeActual }) {
+    const indice = viaje.destinos.findIndex((d) => d.estado !== "completado");
+    const actual = viaje.destinos[indice];
+    if (!actual) return null;
+
+    if (actual.estado === "llegado") {
+        const siguiente = viaje.destinos[indice + 1];
+        return (
+            <RouteSign
+                tone="servicio"
+                destination={actual.nombre}
+                value={actual.llegadaReal ? formatHora(actual.llegadaReal) : undefined}
+                valueLabel="llegaste"
+                detail={siguiente ? `Después seguís a ${siguiente.nombre}` : "Es tu última parada"}
+            />
+        );
+    }
+
+    const desde =
+        viaje.estado === "planificado"
+            ? `Salís ${formatHora(viaje.salidaPrevista)} desde ${viaje.origen.nombre}`
+            : `Desde ${viaje.ruta?.partida ?? viaje.origen.nombre}`;
+
     return (
-        <li
-            style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "var(--space-3)",
-                padding: "var(--space-3) 0",
-                borderTop: destino.orden === 1 ? "none" : "1px solid var(--border-subtle)"
-            }}
-        >
-            <Badge tone="brand">{destino.orden}</Badge>
-            <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ font: "var(--weight-bold) var(--text-lg)/var(--leading-tight) var(--font-display)" }}>
-                    {destino.nombre}
-                </p>
-                <p style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)" }}>
-                    {formatKm(destino.distanciaMetros)} · {formatDuracion(destino.duracionSegundos)}
-                    {destino.demoraTransitoSegundos > 0 ? ` · +${formatDuracion(destino.demoraTransitoSegundos)} de tránsito` : ""}
-                </p>
-            </div>
-            <div style={{ textAlign: "right" }}>
-                <p style={{ font: "var(--weight-bold) var(--text-2xl)/1 var(--font-display)" }}>{formatHora(destino.llegada)}</p>
-                <p style={{ fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>llegada</p>
-            </div>
-        </li>
+        <RouteSign
+            destination={actual.nombre}
+            distance={actual.estimacion ? formatKm(actual.estimacion.distanciaMetros) : undefined}
+            value={actual.estimacion ? formatHora(actual.estimacion.llegada) : undefined}
+            valueLabel="llegás"
+            detail={desde}
+        />
+    );
+}
+
+const BOTONES_DE_PASO = {
+    salir: { icono: "navigation", texto: (viaje: ViajeActual) => `Salí de ${viaje.origen.nombre}` },
+    llegar: { icono: "map-pin", texto: (_: ViajeActual, destino?: string) => `Llegué a ${destino}` },
+    completar: { icono: "check", texto: (_: ViajeActual, destino?: string) => `Terminé en ${destino}` }
+};
+
+function BotonDePaso({ viaje, paso, enviando, onAvanzar }: {
+    viaje: ViajeActual;
+    paso: PasoViaje;
+    enviando: boolean;
+    onAvanzar: (clave: string) => void;
+}) {
+    const boton = BOTONES_DE_PASO[paso.tipo];
+    const destino = paso.tipo === "salir" ? undefined : paso.destino.nombre;
+    return (
+        <Button size="lg" fullWidth iconStart={boton.icono} loading={enviando} onClick={() => onAvanzar(paso.clave)}>
+            {boton.texto(viaje, destino)}
+        </Button>
     );
 }
 
 type ViajeDetalleProps = {
     viaje: ViajeActual;
+    urlTransito: string | null;
+    enviando: boolean;
+    onAvanzar: (clave: string) => void;
     onActualizar: () => void;
 };
 
-export function ViajeDetalle({ viaje, onActualizar }: ViajeDetalleProps) {
-    const [proximo] = viaje.destinos;
-    const totalKm = Math.round(viaje.total.distanciaMetros / 1000);
+export function ViajeDetalle({ viaje, urlTransito, enviando, onAvanzar, onActualizar }: ViajeDetalleProps) {
+    const [mapaGrande, setMapaGrande] = useState(false);
+    const geometria = useMemo(() => viaje.ruta?.geometria ?? [], [viaje.ruta]);
+    const paradas = useMemo<ParadaEnMapa[]>(
+        () => viaje.destinos.map(({ lat, lon, nombre, estado }) => ({ lat, lon, nombre, cerrada: estado === "completado" })),
+        [viaje.destinos]
+    );
+    const totalKm = viaje.ruta ? Math.round(viaje.ruta.total.distanciaMetros / 1000) : 0;
     const mojones = useMemo(() => mojonesLegibles(kmAcumulados(viaje.destinos), totalKm), [viaje.destinos, totalKm]);
-    const enCurso = viaje.estado === "en_curso";
-    const paradasEnMapa = useMemo(() => viaje.destinos.map(({ lat, lon, nombre }) => ({ lat, lon, nombre })), [viaje.destinos]);
 
     return (
         <>
-            <RouteSign
-                destination={proximo.nombre}
-                distance={formatKm(proximo.distanciaMetros)}
-                value={formatHora(proximo.llegada)}
-                valueLabel="llegás"
-                detail={`${enCurso ? "Saliste" : "Salís"} ${formatHora(viaje.salidaPrevista)} desde ${viaje.origen.nombre}`}
-            />
+            <CartelPrincipal viaje={viaje} />
 
-            <AvisoDeTransito viaje={viaje} />
+            {viaje.siguientePaso ? (
+                <BotonDePaso viaje={viaje} paso={viaje.siguientePaso} enviando={enviando} onAvanzar={onAvanzar} />
+            ) : null}
 
-            <KmPosts
-                total={totalKm}
-                posts={mojones}
-                current={0}
-                currentLabel={enCurso ? "En viaje" : "Salida"}
-            />
+            {viaje.ruta ? <AvisoDeTransito ruta={viaje.ruta} destinos={viaje.destinos} /> : null}
 
-            <RouteMap geometria={viaje.geometria} origen={viaje.origen} destinos={paradasEnMapa} />
+            {viaje.ruta ? (
+                <KmPosts total={totalKm} posts={mojones} current={0} currentLabel={viaje.estado === "en_curso" ? "Ahora" : "Salida"} />
+            ) : null}
 
-            <Card
-                title="Paradas"
-                subtitle={`${viaje.destinos.length} destinos`}
-                footer={
-                    <span>
-                        Total {formatKm(viaje.total.distanciaMetros)} · {formatDuracion(viaje.total.duracionSegundos)} · terminás{" "}
-                        {formatHora(viaje.total.llegada)}
-                    </span>
-                }
-            >
-                <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-                    {viaje.destinos.map((destino) => (
-                        <ParadaFila key={destino.id} destino={destino} />
-                    ))}
-                </ol>
-            </Card>
+            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                <div style={{ borderRadius: "var(--radius-md)", border: "1px solid var(--border-default)", overflow: "hidden" }}>
+                    <RouteMap geometria={geometria} origen={viaje.origen} paradas={paradas} alto={240} />
+                </div>
+                <Button variant="secondary" iconStart="route" fullWidth onClick={() => setMapaGrande(true)}>
+                    {urlTransito ? "Ver mapa grande con tránsito" : "Ver mapa grande"}
+                </Button>
+            </div>
+
+            <EstadoDelViaje viaje={viaje} />
 
             <p style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)" }}>
                 Tractor <code style={{ fontFamily: "var(--font-mono)" }}>{viaje.vehiculo.patenteTractor}</code> · Acoplado{" "}
@@ -151,6 +168,16 @@ export function ViajeDetalle({ viaje, onActualizar }: ViajeDetalleProps) {
             <Button variant="secondary" size="lg" iconStart="clock" fullWidth onClick={onActualizar}>
                 Actualizar horarios
             </Button>
+
+            {mapaGrande ? (
+                <MapaGrande
+                    geometria={geometria}
+                    origen={viaje.origen}
+                    paradas={paradas}
+                    urlTransito={urlTransito}
+                    onCerrar={() => setMapaGrande(false)}
+                />
+            ) : null}
         </>
     );
 }

@@ -1,6 +1,10 @@
 import { Alert, Button, EmptyState, Skeleton } from "../../design-system";
-import { getViajeActual } from "../../api/viajes";
+import { avanzarViaje, getViajeActual } from "../../api/viajes";
+import { urlTilesTransito } from "../../api/transito";
+import { useAuth } from "../../auth/AuthContext";
+import { useToast } from "../../notifications/ToastProvider";
 import { useViajeActual } from "./useViajeActual";
+import { useAvanzarViaje } from "./useAvanzarViaje";
 import { ViajeDetalle } from "./ViajeDetalle";
 
 function ViajeCargando() {
@@ -8,14 +12,17 @@ function ViajeCargando() {
         <>
             <Skeleton height={168} radius="var(--radius-lg)" />
             <Skeleton height={56} />
-            <Skeleton height={260} radius="var(--radius-md)" />
-            <Skeleton height={180} radius="var(--radius-md)" />
+            <Skeleton height={240} radius="var(--radius-md)" />
+            <Skeleton height={220} radius="var(--radius-md)" />
         </>
     );
 }
 
 export function ViajePage() {
-    const { estado, recargar } = useViajeActual(getViajeActual);
+    const { user } = useAuth();
+    const { showToast } = useToast();
+    const { estado, recargar, refrescar } = useViajeActual(getViajeActual);
+    const { ejecutar, enviando } = useAvanzarViaje({ avanzar: avanzarViaje, notificar: showToast, alTerminar: refrescar });
 
     if (estado.tipo === "cargando") return <ViajeCargando />;
 
@@ -47,5 +54,16 @@ export function ViajePage() {
         );
     }
 
-    return <ViajeDetalle viaje={estado.viaje} onActualizar={recargar} />;
+    // La capa de tránsito sale de TomTom: sin esa fuente no hay imágenes que mostrar.
+    const urlTransito = estado.viaje.ruta?.fuente === "tomtom" && user ? urlTilesTransito(user.token) : null;
+
+    return (
+        <ViajeDetalle
+            viaje={estado.viaje}
+            urlTransito={urlTransito}
+            enviando={enviando}
+            onAvanzar={ejecutar}
+            onActualizar={recargar}
+        />
+    );
 }

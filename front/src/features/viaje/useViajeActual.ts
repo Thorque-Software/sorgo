@@ -31,5 +31,7 @@ export function useViajeActual(fetchViaje: () => Promise<{ data: ViajeActual }>)
         cargar();
     };
 
-    return { estado, recargar };
+    // `refrescar` no pasa por "cargando": después de marcar un paso, la
+    // pantalla se actualiza sin parpadear.
+    return { estado, recargar, refrescar: cargar };
 }

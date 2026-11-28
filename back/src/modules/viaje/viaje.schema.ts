@@ -34,6 +34,7 @@ export const viajesTable = pgTable(
         origenLat: doublePrecision("origen_lat").notNull(),
         origenLon: doublePrecision("origen_lon").notNull(),
         salidaPrevista: instante("salida_prevista").notNull(),
+        salidaReal: instante("salida_real"),
         distanciaMetros: integer("distancia_metros"),
         duracionSegundos: integer("duracion_segundos"),
         demoraTransitoSegundos: integer("demora_transito_segundos"),
@@ -42,6 +43,10 @@ export const viajesTable = pgTable(
     },
     (table) => [primaryKey({ columns: [table.id, table.user] })]
 );
+
+// El camionero avanza cada parada en orden: en camino → llegó → completada.
+// "pendiente" es una parada a la que todavía no salió.
+export const destinoEstadoEnum = pgEnum("destino_estado", ["pendiente", "en_camino", "llegado", "completado"]);
 
 // Cada destino guarda el tramo que llega a él desde la parada anterior
 // (origen → 1, 1 → 2, ...), igual que los `legs` de TomTom.
@@ -59,7 +64,10 @@ export const viajeDestinosTable = pgTable(
         distanciaMetros: integer("distancia_metros"),
         duracionSegundos: integer("duracion_segundos"),
         demoraTransitoSegundos: integer("demora_transito_segundos"),
-        llegadaEstimada: instante("llegada_estimada")
+        llegadaEstimada: instante("llegada_estimada"),
+        estado: destinoEstadoEnum("estado").notNull().default("pendiente"),
+        llegadaReal: instante("llegada_real"),
+        completadoEn: instante("completado_en")
     },
     (table) => [unique().on(table.viaje, table.orden)]
 );
