@@ -22,7 +22,7 @@ const schema = z
 
         // Orígenes permitidos para CORS, separados por coma (ver
         // src/app.ts). Nunca abierto a cualquier origen.
-        CORS_ORIGIN: z.string().default("http://localhost:5173"),
+        CORS_ORIGIN: z.string().default("http://localhost:3000"),
 
         JWT_SECRET: z.string(),
         JWT_EXPIRES_IN: z.string().default("24h"),
