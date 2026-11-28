@@ -89,12 +89,13 @@ describe('POST user/login', () => {
     });
 });
 
+// usuario_dos y no usuario_uno: el PUT de acá le cambia el email, y viaje.test.ts entra como usuario_uno.
 describe('Usuario autenticado', () => {
     let token: string;
 
     beforeAll(async () => {
         const res = await request(app)
-            .post('/user/login').send({ email: "usuario_uno@example.com", password: PASSWORD_SEED });
+            .post('/user/login').send({ email: "usuario_dos@example.com", password: PASSWORD_SEED });
 
         token = res.body.token;
     });
@@ -111,7 +112,7 @@ describe('Usuario autenticado', () => {
         const res = await request(app).get('/user').set({ Authorization: `Bearer ${token}` });
 
         expectDataResponse(res, 200);
-        expect(res.body.data.username).toEqual("usuario_uno");
+        expect(res.body.data.username).toEqual("usuario_dos");
         expect(res.body.data.password).not.toBeDefined();
     });
 

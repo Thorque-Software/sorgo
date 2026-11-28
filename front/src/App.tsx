@@ -17,6 +17,9 @@ import { SiloHome } from "./features/silo/SiloHome";
 import { InstallAppPage } from "./features/pwa/InstallAppPage";
 import { OfflineGate } from "./features/pwa/OfflineGate";
 import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
+import { TurneroShell } from "./features/turnero/components/TurneroShell";
+import { SiloPage } from "./features/turnero/views/SiloPage";
+import { CamioneroPage } from "./features/turnero/views/CamioneroPage";
 
 function App() {
     return (
@@ -29,6 +32,11 @@ function App() {
                         <OfflineGate>
                             <Routes>
                                 <Route path="/sistema" element={<DesignSystemPage />} />
+
+                                <Route path="/turnero" element={<TurneroShell />}>
+                                    <Route index element={<SiloPage />} />
+                                    <Route path="pase" element={<CamioneroPage />} />
+                                </Route>
 
                                 {/* Pantallas de sesión: sólo sin sesión abierta. */}
                                 <Route element={<PublicOnlyRoute />}>

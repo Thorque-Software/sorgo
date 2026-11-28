@@ -9,6 +9,7 @@ export { IconButton } from "./components/core/IconButton";
 export { Skeleton } from "./components/core/Skeleton";
 
 export { EmptyState } from "./components/data/EmptyState";
+export { Table } from "./components/data/Table";
 
 export { Alert } from "./components/feedback/Alert";
 export { Dialog } from "./components/feedback/Dialog";
@@ -18,6 +19,7 @@ export { Field } from "./components/forms/Field";
 export { Input } from "./components/forms/Input";
 export { PasswordField } from "./components/forms/PasswordField";
 export { SegmentedControl } from "./components/forms/SegmentedControl";
+export { Select } from "./components/forms/Select";
 export { Switch } from "./components/forms/Switch";
 
 export { SessionUser } from "./components/navigation/SessionUser";
