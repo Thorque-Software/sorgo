@@ -33,9 +33,11 @@ export function recorridoPendiente<D extends DestinoConEstado>(origen: Parada, d
     const indice = primeraParadaAbierta(destinos);
     if (indice === -1) return null;
 
-    const enElLugar = destinos[indice].estado === "llegado";
-    const partida: Parada = enElLugar ? destinos[indice] : indice === 0 ? origen : destinos[indice - 1];
-    const porRecorrer = destinos.slice(enElLugar ? indice + 1 : indice);
+    if (destinos[indice].estado === "llegado") {
+        const partida: Parada = destinos[indice];
+        return { partida, porRecorrer: destinos.slice(indice + 1) };
+    }
 
-    return { partida, porRecorrer };
+    const partida: Parada = indice === 0 ? origen : destinos[indice - 1];
+    return { partida, porRecorrer: destinos.slice(indice) };
 }

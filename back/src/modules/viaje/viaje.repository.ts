@@ -16,7 +16,7 @@ const ORDEN_DE_LISTA = [
 ];
 
 export function createViajeRepository({ db }: ViajeRepositoryDeps) {
-    // Todo viaje que se lee pasa por acá: el filtro por cuenta garantiza que
+    // Cada lectura de viajes pasa por acá: el filtro por cuenta garantiza que
     // un camionero sólo vea los viajes asignados a él, aunque adivine un id.
     const viajesDeCuenta = (cuenta: number, ...condiciones: SQL[]) =>
         db

@@ -1,6 +1,7 @@
-import express, { RequestHandler } from "express";
+import express, { Request, Response } from "express";
 import { NotFound } from "bradb";
 import { z } from "zod";
+import { conErrores } from "../http/conErrores";
 
 const TOMTOM_FLOW_URL = "https://api.tomtom.com/traffic/map/4/tile/flow/relative0";
 
@@ -16,7 +17,7 @@ const coordenadasDeTile = z.object({
 export function createTransitoRoutes({ apiKey }: { apiKey: string | undefined }) {
     const router = express.Router();
 
-    const tile: RequestHandler = async (req, res) => {
+    const tile = async (req: Request, res: Response) => {
         if (!apiKey) throw new NotFound("La capa de tránsito necesita una clave de TomTom");
 
         const { z: zoom, x, y } = coordenadasDeTile.parse(req.params);
@@ -31,7 +32,7 @@ export function createTransitoRoutes({ apiKey }: { apiKey: string | undefined })
         res.send(Buffer.from(await respuesta.arrayBuffer()));
     };
 
-    router.get("/:z/:x/:y.png", tile);
+    router.get("/:z/:x/:y.png", conErrores(tile));
 
     return router;
 }

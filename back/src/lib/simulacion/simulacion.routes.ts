@@ -1,6 +1,7 @@
-import express, { RequestHandler } from "express";
+import express, { Request, Response } from "express";
 import { Coordenada, Ruteador } from "../routing/routing.types";
 import { ok } from "../http/responses";
+import { conErrores } from "../http/conErrores";
 
 type Corredor = { nombre: string; desde: Coordenada; hasta: Coordenada };
 
@@ -51,7 +52,7 @@ export function createSimulacionRoutes({ ruteador }: { ruteador: Ruteador }) {
         return resultado;
     };
 
-    const corredores: RequestHandler = async (_req, res) => {
+    const corredores = async (_req: Request, res: Response) => {
         corredoresCalculados ??= calcularCorredores().catch((error: unknown) => {
             corredoresCalculados = null;
             throw error;
@@ -59,7 +60,7 @@ export function createSimulacionRoutes({ ruteador }: { ruteador: Ruteador }) {
         ok(res, await corredoresCalculados);
     };
 
-    router.get("/corredores", corredores);
+    router.get("/corredores", conErrores(corredores));
 
     return router;
 }
