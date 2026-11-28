@@ -43,6 +43,9 @@ RUN set -eux; \
 COPY --from=deps  --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node package.json ./
+# El proceso corre como `node`: necesita un directorio escribible para los
+# documentos subidos y para los archivos ficticios del seeder.
+RUN mkdir -p /app/files/documents && chown -R node:node /app/files
 # Migraciones versionadas: permiten correr `node dist/src/db/migrate.js` como
 # job puntual de deploy sin volver a construir la imagen.
 COPY --chown=node:node db/migrations ./db/migrations
