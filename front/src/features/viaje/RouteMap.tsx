@@ -13,6 +13,8 @@ type RouteMapProps = {
     // no robarle el scroll a la página en el celular.
     interactivo?: boolean;
     capaTransito?: { url: string; onError: () => void };
+    // Para capas que maneja otro componente (la simulación) sobre el mismo mapa.
+    onMapa?: (mapa: L.Map | null) => void;
 };
 
 // Leaflet dibuja en SVG con atributos, que no resuelven `var(--x)`: se lee
@@ -28,7 +30,7 @@ function marcar(mapa: L.Map, { lat, lon, nombre }: { lat: number; lon: number; n
         .addTo(mapa);
 }
 
-export function RouteMap({ geometria, origen, paradas, alto, interactivo = false, capaTransito }: RouteMapProps) {
+export function RouteMap({ geometria, origen, paradas, alto, interactivo = false, capaTransito, onMapa }: RouteMapProps) {
     const contenedor = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -56,11 +58,13 @@ export function RouteMap({ geometria, origen, paradas, alto, interactivo = false
         marcar(mapa, origen, token("--asfalto-500"));
         paradas.forEach((parada) => marcar(mapa, parada, token(parada.cerrada ? "--asfalto-400" : "--servicio-600")));
         mapa.fitBounds(L.latLngBounds(geometria.length > 0 ? geometria : puntos), { padding: [24, 24] });
+        onMapa?.(mapa);
 
         return () => {
+            onMapa?.(null);
             mapa.remove();
         };
-    }, [geometria, origen, paradas, interactivo, capaTransito]);
+    }, [geometria, origen, paradas, interactivo, capaTransito, onMapa]);
 
     return (
         <div
