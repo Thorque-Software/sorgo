@@ -27,7 +27,7 @@ export type NuevoViaje = {
     chofer: number;
     vehiculo: number;
     origen: string;
-    destinos: number[];
+    destinos: { silo: number; kg: number }[];
     salidaPrevista: string;
     ctg: string;
     grano: Grano;

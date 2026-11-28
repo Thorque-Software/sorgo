@@ -13,6 +13,11 @@ import type { SeedMode } from "./types";
 const HORA_MS = 60 * 60 * 1000;
 const enHoras = (horas: number) => new Date(Date.now() + horas * HORA_MS);
 
+// Un semi cargado lleva unos 30.000 kg; con varias paradas la carga se
+// reparte en partes iguales entre los silos.
+const CARGA_POR_VIAJE_KG = 30_000;
+const kgPorParada = (paradas: number) => Math.round(CARGA_POR_VIAJE_KG / paradas);
+
 type Lugar = { nombre: string; lat: number; lon: number };
 
 // Coordenadas aproximadas de la zona núcleo: alcanzan para que las rutas
@@ -508,7 +513,8 @@ export async function seedLogistica(
                 await db
                     .update(viajeDestinosTable)
                     .set({
-                        silo: silosPorNombre.get(destino.nombre) ?? null
+                        silo: silosPorNombre.get(destino.nombre) ?? null,
+                        kgADescargar: kgPorParada(plan.destinos.length)
                     })
                     .where(
                         and(
@@ -579,6 +585,7 @@ export async function seedLogistica(
                 viaje: viaje.id,
                 orden: index + 1,
                 silo: silosPorNombre.get(destino.nombre) ?? null,
+                kgADescargar: kgPorParada(plan.destinos.length),
                 distanciaMetros: actual.distanciaMetros,
                 duracionSegundos: actual.duracionSegundos,
                 demoraTransitoSegundos: actual.demoraTransitoSegundos,

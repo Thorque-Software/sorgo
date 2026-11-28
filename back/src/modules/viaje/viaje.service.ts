@@ -12,7 +12,7 @@ export type ViajeServiceDeps = {
     db: Database;
     repository: ViajeRepository;
     ruteador: Ruteador;
-    turnero: Pick<TurneroService, "asegurarTurno" | "turnosDeParadas">;
+    turnero: Pick<TurneroService, "asegurarTurno" | "turnosDeParadas" | "registrarDescarga">;
     documentos: Pick<DocumentsService, "ultimoLegajoPorEntidad">;
 };
 
@@ -78,6 +78,7 @@ const armarDetalle = (
         estado: destino.estado,
         llegadaReal: destino.llegadaReal,
         completadoEn: destino.completadoEn,
+        kgADescargar: destino.kgADescargar,
         estimacion: estimaciones.get(destino.id) ?? null,
         tieneTurnero: destino.silo !== null,
         turno: describirTurno(turnos.get(destino.id)),
@@ -89,7 +90,7 @@ const armarDetalle = (
 // TomTom, y para elegir un viaje alcanza con lo que ya está guardado.
 const armarResumen = (fila: ViajeConVehiculo, destinos: ViajeDestino[], turnos: Map<number, TurnoDeParada>) => ({
     ...datosDelViaje(fila),
-    destinos: destinos.map(({ id, orden, nombre, estado }) => ({ id, orden, nombre, estado, turno: describirTurno(turnos.get(id)) })),
+    destinos: destinos.map(({ id, orden, nombre, estado, kgADescargar }) => ({ id, orden, nombre, estado, kgADescargar, turno: describirTurno(turnos.get(id)) })),
     paradasCompletadas: destinos.filter((d) => d.estado === "completado").length,
     terminadoEn: destinos[destinos.length - 1]?.completadoEn ?? null
 });
@@ -202,6 +203,12 @@ export function createViajeService({ db, repository, ruteador, turnero, document
         }
 
         await repository.actualizarDestino(paso.destino.id, { estado: "completado", completadoEn: ahora }, tx);
+        // Terminar de descargar en un silo es lo que mueve su stock real: en la
+        // misma transacción, para que el grano no quede contado a medias.
+        const descargada = destinos.find((d) => d.id === paso.destino.id);
+        if (descargada?.silo && descargada.kgADescargar) {
+            await turnero.registrarDescarga(descargada.silo, descargada.kgADescargar, tx);
+        }
         const siguiente = destinos[destinos.findIndex((d) => d.id === paso.destino.id) + 1];
         if (siguiente) {
             await repository.actualizarDestino(siguiente.id, { estado: "en_camino" }, tx);

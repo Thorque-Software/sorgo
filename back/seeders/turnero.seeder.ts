@@ -79,7 +79,11 @@ export async function seedTurnero(
             .values({
                 ...silo,
                 darsenasPorGrano: { Sorgo: [1, 2], Soja: [3] },
-                cuenta: i === 0 ? porteria.id : null
+                cuenta: i === 0 ? porteria.id : null,
+                // 5.000 t de capacidad y un stock distinto por silo, para que la
+                // portería vea niveles reales y lo que suman los camiones.
+                capacidadKg: 5_000_000,
+                stockKg: 2_600_000 + i * 350_000
             })
             .returning({ id: silosTable.id });
         silosPorNombre.set(silo.nombre, fila.id);

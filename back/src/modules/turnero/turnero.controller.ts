@@ -21,6 +21,10 @@ export function createTurneroController({ service }: TurneroControllerDeps) {
         ok(res, await service.estadoDeCuenta(res.locals.user.id));
     };
 
+    const stock: RequestHandler = async (_req, res) => {
+        ok(res, await service.stockDeCuenta(res.locals.user.id));
+    };
+
     const configurarDia: RequestHandler = async (req, res) => {
         const { fecha } = fechaValidator.parse(req.params);
         const cambios = configuracionDiaValidator.parse(req.body);
@@ -48,7 +52,7 @@ export function createTurneroController({ service }: TurneroControllerDeps) {
         updated(res, resultado, `Pase de ${turno.patente} validado. Ingreso confirmado en dársena ${turno.darsena}.`);
     };
 
-    return { estado, configurarDia, asignarManual, reprogramar, validarIngreso };
+    return { estado, stock, configurarDia, asignarManual, reprogramar, validarIngreso };
 }
 
 export type TurneroController = ReturnType<typeof createTurneroController>;

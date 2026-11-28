@@ -5,6 +5,7 @@ import * as dotenv from "dotenv";
 
 dotenv.config({ path: join(__dirname, "../.env") });
 
+import { sql } from "drizzle-orm";
 import { db } from "../src/db/client";
 import { createContainer } from "../src/container";
 import { createApp } from "../src/app";
@@ -103,8 +104,18 @@ describe("viajes del camionero", () => {
 
     it("recorre el viaje en curso parada por parada hasta terminarlo", async () => {
         const [{ id, destinos }] = delEstado("en_curso");
+        const stockDelPrimerSilo = async () => {
+            const { rows } = await db.execute<{ stock: number; kg: number }>(
+                sql`select s.stock_kg as stock, d.kg_a_descargar as kg from viaje_destinos d join silos s on s.id = d.silo where d.id = ${destinos[0].id}`
+            );
+            return rows[0];
+        };
+        const antes = await stockDelPrimerSilo();
+
         expectUpdated(await avanzar(id, `llegar:${destinos[0].id}`));
         expectUpdated(await avanzar(id, `completar:${destinos[0].id}`));
+        // Terminar de descargar pasa los kilos de la parada al stock del silo.
+        expect((await stockDelPrimerSilo()).stock).toBe(antes.stock + antes.kg);
         expectUpdated(await avanzar(id, `llegar:${destinos[1].id}`));
 
         const final = await avanzar(id, `completar:${destinos[1].id}`);

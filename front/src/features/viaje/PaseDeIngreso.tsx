@@ -1,13 +1,13 @@
 import { QRCodeSVG } from "qrcode.react";
 import { Alert, Badge, Card } from "../../design-system";
 import type { DestinoViaje, TurnoDeParada } from "../../api/viajes";
-import { formatFranjaTurno } from "../../lib/format";
+import { formatFranjaTurno, formatKg } from "../../lib/format";
 
-function ConQR({ turno }: { turno: TurnoDeParada }) {
+function ConQR({ turno, kg }: { turno: TurnoDeParada; kg: number | null }) {
     return (
         <Card
             title={`Turno en ${turno.silo}`}
-            subtitle={`Dársena ${turno.darsena}`}
+            subtitle={kg ? `Dársena ${turno.darsena} · bajás ${formatKg(kg)}` : `Dársena ${turno.darsena}`}
             actions={
                 <Badge tone="brand" dot>
                     Asignado
@@ -55,7 +55,7 @@ export function PaseDeIngreso({ destino }: { destino: DestinoViaje }) {
     return (
         <>
             {destino.avisoTurno ? <Alert tone="warning" title="Tu turno puede no alcanzar">{destino.avisoTurno}</Alert> : null}
-            <ConQR turno={destino.turno} />
+            <ConQR turno={destino.turno} kg={destino.kgADescargar} />
         </>
     );
 }

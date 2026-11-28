@@ -36,7 +36,7 @@ export type TurnoDeParada = {
 };
 
 export type ViajeResumen = DatosDelViaje & {
-    destinos: { id: number; orden: number; nombre: string; estado: EstadoParada; turno: TurnoDeParada | null }[];
+    destinos: { id: number; orden: number; nombre: string; estado: EstadoParada; kgADescargar: number | null; turno: TurnoDeParada | null }[];
     paradasCompletadas: number;
     terminadoEn: string | null;
 };
@@ -50,6 +50,8 @@ export type DestinoViaje = {
     estado: EstadoParada;
     llegadaReal: string | null;
     completadoEn: string | null;
+    // Kilos que baja el camión en esta parada.
+    kgADescargar: number | null;
     // Sólo las paradas que faltan tienen estimado: las cerradas muestran su hora real.
     estimacion: EstimacionTramo | null;
     tieneTurnero: boolean;

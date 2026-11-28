@@ -8,6 +8,26 @@ type ConTurno = { estado: EstadoTurnero; turno: Turno };
 
 export const getEstadoTurnero = (): Promise<Respuesta<EstadoTurnero>> => api.get("/silos/mio");
 
+export type CamionEntrante = {
+    parada: number;
+    estado: "pendiente" | "en_camino" | "llegado";
+    kg: number | null;
+    patente: string;
+    chofer: string;
+    turno: string | null;
+    fechaTurno: string | null;
+};
+
+export type StockDelSilo = {
+    nombre: string;
+    capacidadKg: number;
+    stockKg: number;
+    entranteKg: number;
+    camiones: CamionEntrante[];
+};
+
+export const getStockSilo = (): Promise<Respuesta<StockDelSilo>> => api.get("/silos/mio/stock");
+
 export const configurarDiaTurnero = (fecha: string, cambios: Partial<ConfiguracionDia>): Promise<Respuesta<EstadoTurnero>> =>
     api.put(`/silos/mio/dias/${fecha}`, cambios);
 

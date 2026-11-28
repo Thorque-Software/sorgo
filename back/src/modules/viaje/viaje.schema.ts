@@ -65,6 +65,9 @@ export const viajeDestinosTable = pgTable(
         lon: doublePrecision("lon").notNull(),
         // Si el destino es un silo con turnero, el camión necesita turno ahí.
         silo: integer("silo").references(() => silosTable.id),
+        // Cuánto grano baja el camión en esta parada. Un viaje con varias
+        // paradas reparte la carga entre ellas.
+        kgADescargar: integer("kg_a_descargar"),
         distanciaMetros: integer("distancia_metros"),
         duracionSegundos: integer("duracion_segundos"),
         demoraTransitoSegundos: integer("demora_transito_segundos"),

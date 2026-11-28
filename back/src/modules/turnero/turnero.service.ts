@@ -66,6 +66,20 @@ export function createTurneroService({ db, repository }: TurneroServiceDeps) {
 
     const estadoDeCuenta = async (cuenta: number) => repository.cargarEstado(await siloDeCuenta(cuenta));
 
+    // Lo que la portería ve del grano: cuánto hay, cuánto entra y qué viene
+    // en camino con cada camión. Las paradas sin kilos cargados no suman.
+    const stockDeCuenta = async (cuenta: number) => {
+        const silo = await siloDeCuenta(cuenta);
+        const entrantes = await repository.cargaEntrante(silo.id);
+        return {
+            nombre: silo.nombre,
+            capacidadKg: silo.capacidadKg,
+            stockKg: silo.stockKg,
+            entranteKg: entrantes.reduce((total, camion) => total + (camion.kg ?? 0), 0),
+            camiones: entrantes
+        };
+    };
+
     const configurarDia = async (cuenta: number, fecha: string, cambios: Partial<ConfiguracionDia>) => {
         const silo = await siloDeCuenta(cuenta);
         return operarSobreSilo(silo.id, async (estado, tx) => {
@@ -135,6 +149,8 @@ export function createTurneroService({ db, repository }: TurneroServiceDeps) {
 
     return {
         estadoDeCuenta,
+        stockDeCuenta,
+        registrarDescarga: repository.sumarAlStock,
         configurarDia,
         asignarManual,
         reprogramar,

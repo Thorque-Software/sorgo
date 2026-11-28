@@ -13,6 +13,10 @@ export const silosTable = pgTable("silos", {
     lat: doublePrecision("lat").notNull(),
     lon: doublePrecision("lon").notNull(),
     duracionMinutos: integer("duracion_minutos").notNull().default(30),
+    // Kilos de grano: cuánto entra en el silo y cuánto hay hoy. El stock sube
+    // cada vez que un camión termina de descargar acá.
+    capacidadKg: integer("capacidad_kg").notNull().default(5_000_000),
+    stockKg: integer("stock_kg").notNull().default(0),
     darsenasPorGrano: jsonb("darsenas_por_grano").$type<Partial<Record<Grano, number[]>>>(),
     cuenta: integer("cuenta").unique().references(() => usersTable.id)
 });

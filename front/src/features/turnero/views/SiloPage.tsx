@@ -11,6 +11,7 @@ import { FormularioCPE } from "../components/FormularioCPE";
 import { GrillaTurnos } from "../components/GrillaTurnos";
 import { TurnosDelDia } from "../components/TurnosDelDia";
 import { ValidadorQR } from "../components/ValidadorQR";
+import { StockDelSilo } from "../components/StockDelSilo";
 import { useTurnero } from "../store/useTurnero";
 
 export function SiloPage() {
@@ -51,6 +52,7 @@ export function SiloPage() {
                     ? "Si una CPE llega fuera del rango o el bloque está lleno, el motor la ubica en el próximo cupo libre sin cambiar el orden de llegada."
                     : "Podés habilitarlo abajo. Los turnos ya asignados se respetan: el motor no permite cerrar un día con CPE confirmada."}
             </RoadNotice>
+            <StockDelSilo />
             <Card title="Resumen de la fecha" subtitle={fechaLegible}>
                 <div style={fila}>
                     <Badge tone="brand" icon="truck">{resumen.turnosAsignados} asignados</Badge>

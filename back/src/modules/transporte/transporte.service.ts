@@ -65,7 +65,7 @@ export function createTransporteService({ db, repository, choferes, viajes }: Tr
         if (!(await repository.esChoferDeLaEmpresa(user, input.chofer))) throw new NotFound("Ese camionero no es de tu empresa");
         if (!(await repository.esVehiculoDeLaEmpresa(user, input.vehiculo))) throw new NotFound("Ese camión no es de tu empresa");
 
-        const silos = await repository.findSilosPorId(input.destinos);
+        const silos = await repository.findSilosPorId(input.destinos.map((d) => d.silo));
         if (silos.length !== input.destinos.length) throw new ValidationError("Alguno de los destinos no existe");
         const porId = new Map(silos.map((silo) => [silo.id, silo]));
         const origen = ACOPIOS.find((acopio) => acopio.id === input.origen)!;
@@ -86,9 +86,9 @@ export function createTransporteService({ db, repository, choferes, viajes }: Tr
                 tx
             );
             await repository.insertarDestinos(
-                input.destinos.map((siloId, i) => {
+                input.destinos.map(({ silo: siloId, kg }, i) => {
                     const silo = porId.get(siloId)!;
-                    return { viaje: viaje.id, orden: i + 1, nombre: silo.nombre, lat: silo.lat, lon: silo.lon, silo: silo.id };
+                    return { viaje: viaje.id, orden: i + 1, nombre: silo.nombre, lat: silo.lat, lon: silo.lon, silo: silo.id, kgADescargar: kg };
                 }),
                 tx
             );

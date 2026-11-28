@@ -49,6 +49,16 @@ export function formatFranjaTurno({ fecha, slotInicio, slotFin }: { fecha: strin
     return `${formatDiaYHora(`${fecha}T${slotInicio}:00`)}–${slotFin}`;
 }
 
+// Carga de un camión en kilos: "15.000 kg".
+export function formatKg(kg: number): string {
+    return `${Math.round(kg).toLocaleString("es-AR")} kg`;
+}
+
+// Stock de un silo en toneladas: miles de kilos se leen mejor así ("2.615 t").
+export function formatToneladas(kg: number): string {
+    return `${Math.round(kg / 1000).toLocaleString("es-AR")} t`;
+}
+
 // Distancias de ruta en km enteros: el decimal no le sirve a nadie en un viaje de 70 km.
 export function formatKm(metros: number): string {
     return `${Math.round(metros / 1000).toLocaleString("es-AR")} km`;

@@ -1,8 +1,10 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { Database, Tx } from "../../db/client";
 import { silosTable, siloDiasTable } from "./silo.schema";
 import { turnosTable } from "./turno.schema";
-import { viajeDestinosTable } from "../viaje/viaje.schema";
+import { viajeDestinosTable, viajesTable } from "../viaje/viaje.schema";
+import { choferesTable } from "../chofer/chofer.schema";
+import { vehiculosTable } from "../vehiculo/vehiculo.schema";
 import type { ConfiguracionDia, EstadoTurnero, Turno } from "./turnero.types";
 
 export type TurneroRepositoryDeps = {
@@ -123,7 +125,43 @@ export function createTurneroRepository({ db }: TurneroRepositoryDeps) {
         return filas.map(({ turno, codigo, siloNombre }) => ({ viajeDestino: turno.viajeDestino, siloNombre, turno: aTurno(turno, codigo) }));
     };
 
+    // El stock nunca pasa la capacidad: si llega más de lo que entra, el silo
+    // queda lleno y el excedente es un problema operativo, no un número negativo.
+    const sumarAlStock = (silo: number, kg: number, tx: Tx) =>
+        tx
+            .update(silosTable)
+            .set({ stockKg: sql`least(${silosTable.capacidadKg}, ${silosTable.stockKg} + ${kg})` })
+            .where(eq(silosTable.id, silo));
+
+    // Lo que todavía tiene que entrar al silo: paradas de viajes en curso que
+    // no terminaron de descargar acá.
+    const cargaEntrante = (silo: number) =>
+        db
+            .select({
+                parada: viajeDestinosTable.id,
+                estado: viajeDestinosTable.estado,
+                kg: viajeDestinosTable.kgADescargar,
+                patente: vehiculosTable.patenteTractor,
+                chofer: sql<string>`${choferesTable.nombre} || ' ' || ${choferesTable.apellido}`,
+                turno: turnosTable.slotInicio,
+                fechaTurno: turnosTable.fecha
+            })
+            .from(viajeDestinosTable)
+            .innerJoin(viajesTable, eq(viajeDestinosTable.viaje, viajesTable.id))
+            .innerJoin(choferesTable, eq(viajesTable.chofer, choferesTable.id))
+            .innerJoin(vehiculosTable, eq(viajesTable.vehiculo, vehiculosTable.id))
+            .leftJoin(turnosTable, eq(turnosTable.viajeDestino, viajeDestinosTable.id))
+            .where(
+                and(
+                    eq(viajeDestinosTable.silo, silo),
+                    eq(viajesTable.estado, "en_curso"),
+                    inArray(viajeDestinosTable.estado, ["pendiente", "en_camino", "llegado"])
+                )
+            );
+
     return {
+        sumarAlStock,
+        cargaEntrante,
         findSiloDeCuenta,
         bloquearSilo,
         cargarEstado,

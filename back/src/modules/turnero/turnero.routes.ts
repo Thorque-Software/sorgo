@@ -7,6 +7,7 @@ export function createTurneroRoutes(controller: TurneroController) {
 
     router.use(requireRole("silo"));
     router.get("/mio", controller.estado);
+    router.get("/mio/stock", controller.stock);
     router.put("/mio/dias/:fecha", controller.configurarDia);
     router.post("/mio/turnos", controller.asignarManual);
     router.post("/mio/turnos/:turnoId/reprogramar", controller.reprogramar);

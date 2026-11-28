@@ -6,7 +6,8 @@ import type { Grano, OpcionesDeViaje } from "../../../api/transporte";
 import { useRecurso } from "../../../lib/useRecurso";
 import { useToast } from "../../../notifications/ToastProvider";
 import { PageBody } from "../../../layout/PageBody";
-import { faltantes, useAltaDeViaje } from "./useAltaDeViaje";
+import { formatKg } from "../../../lib/format";
+import { CARGA_MAXIMA_KG, cargaTotal, faltantes, useAltaDeViaje } from "./useAltaDeViaje";
 
 const GRANOS: { value: Grano; label: string }[] = [
     { value: "Sorgo", label: "Sorgo" },
@@ -19,25 +20,42 @@ const ESTADO_CAMIONERO = { en_viaje: "en viaje", disponible: "disponible", sin_v
 
 function Destinos({ opciones, alta }: { opciones: OpcionesDeViaje; alta: ReturnType<typeof useAltaDeViaje> }) {
     const nombreDe = (id: number) => opciones.silos.find((s) => s.id === id)?.nombre ?? "";
-    const disponibles = opciones.silos.filter((s) => !alta.formulario.destinos.includes(s.id));
+    const elegidos = alta.formulario.destinos.map((d) => d.silo);
+    const disponibles = opciones.silos.filter((s) => !elegidos.includes(s.id));
+    const total = cargaTotal(alta.formulario.destinos);
 
     return (
-        <Field label="Destinos" htmlFor="viaje-destino" hint="En el orden en que los visita. Cada silo le da turno al camionero cuando sale.">
+        <Field label="Destinos y carga" htmlFor="viaje-destino" hint="En el orden en que los visita, con los kilos que baja en cada silo. Cada silo le da turno cuando sale.">
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
                 {alta.formulario.destinos.length > 0 ? (
                     <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
-                        {alta.formulario.destinos.map((id, i) => (
+                        {alta.formulario.destinos.map(({ silo, kg }, i) => (
                             <li
-                                key={id}
+                                key={silo}
                                 style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", padding: "var(--space-2) var(--space-3)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-sm)" }}
                             >
                                 <span style={{ fontWeight: "var(--weight-semibold)", minWidth: 20 }}>{i + 1}.</span>
-                                <span style={{ flex: 1 }}>{nombreDe(id)}</span>
-                                <IconButton icon="chevron-up" label={`Subir ${nombreDe(id)}`} size="sm" disabled={i === 0} onClick={() => alta.subirDestino(i)} />
-                                <IconButton icon="x" label={`Quitar ${nombreDe(id)}`} size="sm" onClick={() => alta.quitarDestino(id)} />
+                                <span style={{ flex: 1, minWidth: 0 }}>{nombreDe(silo)}</span>
+                                <div style={{ width: 120, display: "flex", alignItems: "center", gap: "var(--space-1)" }}>
+                                    <Input
+                                        aria-label={`Kilos a descargar en ${nombreDe(silo)}`}
+                                        inputMode="numeric"
+                                        value={kg}
+                                        style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}
+                                        onChange={(e) => alta.cambiarKg(silo, e.target.value)}
+                                    />
+                                    <span style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)" }}>kg</span>
+                                </div>
+                                <IconButton icon="chevron-up" label={`Subir ${nombreDe(silo)}`} size="sm" disabled={i === 0} onClick={() => alta.subirDestino(i)} />
+                                <IconButton icon="x" label={`Quitar ${nombreDe(silo)}`} size="sm" onClick={() => alta.quitarDestino(silo)} />
                             </li>
                         ))}
                     </ol>
+                ) : null}
+                {alta.formulario.destinos.length > 0 ? (
+                    <p style={{ fontSize: "var(--text-sm)", color: total > CARGA_MAXIMA_KG ? "var(--text-error)" : "var(--text-muted)", textAlign: "right" }}>
+                        Carga total {formatKg(total)} de {formatKg(CARGA_MAXIMA_KG)} posibles
+                    </p>
                 ) : null}
                 {disponibles.length > 0 ? (
                     <Select

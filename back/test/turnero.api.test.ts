@@ -41,6 +41,14 @@ describe("turnero del silo", () => {
         expect(res.body.data.turnos.length).toBeGreaterThan(0);
     });
 
+    it("la portería ve el stock del silo y la carga que viene en camino", async () => {
+        const res = await request(app).get("/silos/mio/stock").set(conSilo());
+        expect(res.status).toBe(200);
+        const { capacidadKg, stockKg, entranteKg, camiones } = res.body.data;
+        expect(stockKg).toBeLessThanOrEqual(capacidadKg);
+        expect(entranteKg).toBe(camiones.reduce((total: number, c: { kg: number | null }) => total + (c.kg ?? 0), 0));
+    });
+
     it("un camionero no puede operar el turnero", async () => {
         expectErrorResponse(await request(app).get("/silos/mio").set(conSilo(await login("camionero_uno"))), 403);
     });

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Badge, Card } from "../../design-system";
 import type { DestinoViaje, EstadoParada, ViajeDetalle as Viaje } from "../../api/viajes";
-import { formatDuracion, formatFranjaTurno, formatHora, formatKm } from "../../lib/format";
+import { formatDuracion, formatFranjaTurno, formatHora, formatKg, formatKm } from "../../lib/format";
 
 type TonoBadge = "neutral" | "brand" | "accent" | "success";
 
@@ -23,10 +23,10 @@ function recorridoDeParada(destino: DestinoViaje): string {
 }
 
 function detalleDeParada(destino: DestinoViaje): string {
-    const recorrido = recorridoDeParada(destino);
-    if (!destino.turno || destino.estado === "completado") return recorrido;
-    const turno = `Turno ${formatFranjaTurno(destino.turno)} · D${destino.turno.darsena}`;
-    return recorrido ? `${recorrido} · ${turno}` : turno;
+    const partes = [recorridoDeParada(destino)];
+    if (destino.kgADescargar) partes.push(`${destino.estado === "completado" ? "Descargaste" : "Bajás"} ${formatKg(destino.kgADescargar)}`);
+    if (destino.turno && destino.estado !== "completado") partes.push(`Turno ${formatFranjaTurno(destino.turno)} · D${destino.turno.darsena}`);
+    return partes.filter(Boolean).join(" · ");
 }
 
 function horaDeParada(destino: DestinoViaje): { hora: string; etiqueta: string } | null {

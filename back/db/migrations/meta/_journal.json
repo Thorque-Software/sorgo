@@ -57,6 +57,13 @@
       "when": 1795886528628,
       "tag": "0007_warm_shadowcat",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795892771255,
+      "tag": "0008_past_onslaught",
+      "breakpoints": true
     }
   ]
 }

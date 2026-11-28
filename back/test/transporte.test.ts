@@ -45,7 +45,7 @@ describe("panel del transporte", () => {
         chofer: opciones.choferes[0].id,
         vehiculo: opciones.vehiculos[0].id,
         origen: opciones.acopios[0].id,
-        destinos: [opciones.silos[0].id, opciones.silos[1].id],
+        destinos: [{ silo: opciones.silos[0].id, kg: 15000 }, { silo: opciones.silos[1].id, kg: 15000 }],
         salidaPrevista: new Date(Date.now() + 3600_000).toISOString(),
         ctg: "10999988887",
         grano: "Soja"
@@ -75,7 +75,8 @@ describe("panel del transporte", () => {
 
     it("no acepta un silo repetido ni un CTG mal formado", async () => {
         const silo = opciones.silos[0].id;
-        expectErrorResponse(await request(app).post("/transporte/viajes").set(auth()).send({ ...viajeValido(), destinos: [silo, silo] }), 400);
+        expectErrorResponse(await request(app).post("/transporte/viajes").set(auth()).send({ ...viajeValido(), destinos: [{ silo, kg: 1000 }, { silo, kg: 1000 }] }), 400);
+        expectErrorResponse(await request(app).post("/transporte/viajes").set(auth()).send({ ...viajeValido(), destinos: [{ silo, kg: 70000 }] }), 400);
         expectErrorResponse(await request(app).post("/transporte/viajes").set(auth()).send({ ...viajeValido(), ctg: "123" }), 400);
     });
 });
