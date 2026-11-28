@@ -2,7 +2,9 @@
 
 Documento de trabajo del equipo. Es la referencia para decidir qué se construye
 antes de las 18:00 y qué se deja afuera. El resumen para el pitch está en
-[proyecto.md](proyecto.md).
+[proyecto.md](proyecto.md). El análisis de la validación documental —qué
+documentos se usan, qué se chequea y por qué tarda— está en
+[validacion-documental.md](validacion-documental.md).
 
 ## 1. Objetivo
 
@@ -114,18 +116,24 @@ Como camionero quiero entrar con email y contraseña para ver mi turno.
 - Con credenciales inválidas, ve un error claro y no accede.
 - La sesión se mantiene al recargar (auth existente del template).
 
-#### C2 — Cargar y validar documentos (P0)
+#### C2 — Cargar y validar el legajo (P0)
 
-Como camionero quiero cargar mi DNI, licencia y CUIT para quedar habilitado
-antes de llegar al silo.
+Como camionero quiero cargar mi DNI, licencia, documentos del vehículo y la
+CPE del viaje para quedar habilitado antes de llegar al silo.
 
-- Puede cargar foto de DNI y foto de licencia, y completar nombre, apellido,
-  DNI, CUIT, categoría y vencimiento de licencia.
-- El sistema valida formato de DNI y CUIT, y que la licencia no esté vencida.
-- El estado queda `en_revision`, `habilitado` o `rechazado` con motivo.
+- Puede cargar foto de DNI y licencia, y completar nombre, apellido, DNI,
+  CUIT, subclase y vencimiento de licencia.
+- El transportista (o el camionero) carga cédula del chasis y acoplado,
+  seguro y VTV/RTO.
+- La CPE se asocia al viaje por número/QR; se cruzan patente, chofer, CUIT,
+  origen, destino, planta, especie, cosecha, kilos y cupo.
+- El sistema valida formatos, vencimientos, subclase compatible y
+  coincidencias entre documentos.
+- El estado queda `en_revision`, `habilitado`, `observado` o `rechazado` con
+  motivo.
 - Si está rechazado, puede volver a cargar.
-- Si el OCR no está disponible, el estado queda `en_revision` y el silo puede
-  aprobar manualmente.
+- Si el OCR no está disponible o la confianza es baja, el estado queda
+  `en_revision`/`observado` y el silo puede aprobar manualmente.
 
 #### C3 — Ver turno y QR (P0)
 
@@ -164,11 +172,12 @@ Como transportista quiero dar de alta a mis camioneros para asignarles viajes.
 
 Como transportista quiero cargar un viaje para reservar un turno en el silo.
 
-- Formulario: origen, silo de destino, fecha y hora de salida, patente, carga
-  y camionero.
+- Formulario: origen, silo de destino, fecha y hora de salida, vehículo
+  (chasis/acoplado), CPE/cupo, carga y camionero.
+- El transportista elige un vehículo de su flota o lo crea si no existe.
 - Al elegir origen y silo, el sistema muestra una vista previa del ETA con
   desglose antes de confirmar.
-- Solo se pueden asignar camioneros de la propia empresa.
+- Solo se pueden asignar camioneros y vehículos de la propia empresa.
 - El viaje queda `planificado` y se puede editar mientras no tenga turno
   confirmado; después, un cambio de hora obliga a reprogramar.
 
@@ -286,22 +295,31 @@ dos, no queda claro quién es responsable del ingreso.
 
 ### 8.2 Qué se valida en el acceso
 
+El detalle de cada control y de sus fallas está en
+[validacion-documental.md](validacion-documental.md#4-qué-se-valida-en-concreto).
+
 | Control | Qué mira | Automático | Resultado |
 |---|---|---|---|
 | QR | Firma, estado, vigencia, silo, no usado | Sí | Habilita o rechaza |
-| Turno | `confirmado`, ventana horaria, silo correcto | Sí | Habilita o rechaza |
-| Documentación | DNI, licencia vigente y categoría, CUIT, nombre | Sí (reglas/OCR) | Habilita o rechaza |
+| Turno / cupo | Código, fecha, banda, silo/planta, patente, no usado | Sí | Habilita o rechaza |
+| Identidad | DNI, nombre, CUIT, foto | Sí (OCR/reglas) + visual | Habilita o muestra al operador |
+| Licencia | Vigencia, subclase C1/C2/C3 o E1, restricciones | Sí (OCR/reglas) | Habilita o rechaza |
+| Vehículo | Cédula chasis y acoplado, seguro, VTV/RTO, patente | Sí (OCR/reglas) | Habilita o rechaza |
+| CPE | Estado, vigencia, CUITs, chofer, patente, origen, destino, planta, especie, cosecha, kilos, cupo, duplicados | Sí (QR/campos/reglas) | Habilita o rechaza |
+| Legajo de empresa | Constancia AFIP, ART, CNRT, F931, libre deuda (según planta) | Sí (vigencia) + revisión | Habilita o rechaza |
 | Identidad visual | Nombre, foto y últimos 4 del DNI | Muestra al operador | El operador confirma |
-| Viaje | Patente, carga y transportista | Muestra al operador | El operador confirma |
+| Carga física | Patente, especie y kilos contra la balanza | Muestra al operador | El operador/balanza confirma |
 
 ### 8.3 Qué no se valida
 
-- Autenticidad legal de DNI, licencia o CUIT contra registros oficiales.
+- Autenticidad legal de DNI, licencia, cédula, seguro, VTV o CUIT contra
+  registros oficiales (RENAPER, ANSV, DNRPA, AFIP, aseguradora).
 - Identidad biométrica o reconocimiento facial.
 - Calidad, humedad o peso del grano.
-- Documentación fitosanitaria, carta de porte o similar.
-- Seguro del camión y VTV (pueden sumarse después como documentos extra).
+- Documentación fitosanitaria, aduanera o de comercio exterior.
 - Antecedentes del camionero.
+- Que el vehículo esté físicamente apto: la VTV se valida como documento,
+  no como inspección.
 
 Estos puntos se dicen explícitamente en el pitch para no prometer de más.
 
@@ -331,32 +349,50 @@ confirmado ──▶ check_in ──▶ completado
 
 ### 8.5 Documentación
 
-Documentos y datos mínimos:
+El legajo mínimo para el MVP se arma con tres capas: persona, vehículo y
+viaje. La empresa se suma como cuarta capa si la planta lo exige.
 
-| Dato | Obligatorio | Validación MVP |
+| Documento | Obligatorio | Validación MVP |
 |---|---|---|
-| DNI (foto + número) | Sí | 7 u 8 dígitos; coincide con el perfil |
-| Licencia (foto + número, categoría, vencimiento) | Sí | Vigente; categoría C o superior |
-| CUIT | Sí | 11 dígitos y dígito verificador válido |
-| Nombre y apellido | Sí | Coincide con OCR o revisión manual |
+| DNI (foto + número) | Sí | 7 u 8 dígitos; nombre coincide con licencia y CPE |
+| Licencia (foto + número, subclase, vencimiento) | Sí | Vigente; C1/C2/C3 para rígido, E1 para articulado; sin restricciones incompatibles |
+| CUIT del chofer | Sí | 11 dígitos, dígito verificador, coincide con CPE |
+| CPE (PDF/QR + campos) | Sí | Estado activo, vigencia, CUITs, chofer, patente, origen/destino, planta, especie, cosecha, kilos, cupo, no duplicada |
+| Cupo / turno | Sí | Código, fecha, banda, planta, patente, no usado |
+| Cédula del chasis y del acoplado | Sí | Patente contra seguro, VTV y CPE; titular contra transportista |
+| Seguro (póliza + pago) | Sí | Vigencia, patente, cobertura, cuota al día |
+| VTV / RTO (chasis y acoplado) | Sí | Vigencia, patente, resultado aprobado |
+| Constancia de AFIP / ART / CNRT / F931 / libre deuda | Según planta | Vigencia y coincidencia con la empresa/chofer |
 | Teléfono | No | — |
 
-Estados del camionero:
+Estados del camionero / legajo:
 
 - `sin_documentos`: no cargó nada.
 - `en_revision`: cargó y espera validación.
 - `habilitado`: todos los obligatorios aprobados y vigentes.
-- `rechazado`: hay un documento inválido con motivo.
-- `vencido`: la licencia venció después de haber sido aprobada.
+- `observado`: hay un dato amarillo (baja confianza, falta un campo no
+  bloqueante) que requiere revisión.
+- `rechazado`: hay un documento inválido o una inconsistencia de fondo.
+- `vencido`: un documento venció después de haber sido aprobado.
 
 Reglas:
 
-- Un camionero `habilitado` puede recibir turno y QR.
-- Si la licencia vence, el estado se recalcula al leer y se bloquea el QR.
-- El OCR es parte del MVP: extrae los campos y alimenta las reglas. Si falla o
-  no hay proveedor disponible, el operador aprueba manualmente.
+- Un camionero `habilitado` puede recibir turno y QR. Un legajo `observado`
+  puede recibir turno, pero el QR queda bloqueado hasta resolver la
+  observación. Un legajo `rechazado` o `vencido` no recibe turno.
+- Si la licencia, el seguro o la VTV vencen, el estado se recalcula al leer y
+  se bloquea el QR.
+- El OCR es parte del MVP: extrae DNI, licencia, cédula, seguro, VTV y CPE.
+  Si la confianza es baja o falta un campo crítico, va a revisión manual.
+- La CPE se valida por QR/estado y por cruce de campos. Si no hay acceso
+  online a ARCA, se valida el PDF/QR y se marca confianza media.
+- El cupo se valida contra el turno de Sorgo. Si hay integración con STOP, se
+  contrasta el código; si no, se compara con los datos del viaje.
+- Los documentos de empresa se cargan una vez por transportista y se
+  controlan por vencimiento, no por viaje.
 - Las imágenes se guardan en storage local del back; no se exponen públicamente.
-- Para la demo se usan documentos ficticios, sin datos reales.
+- Para la demo se usan las muestras ficticias de
+  [`ejemplos-documentos/`](ejemplos-documentos/README.md), sin datos reales.
 
 ### 8.6 QR de ingreso
 
@@ -445,6 +481,10 @@ modelo de machine learning entrenado. En el pitch se presenta como
 | El QR está vencido | Se rechaza; el operador puede hacer override con motivo (P1). |
 | El turno es de otro silo | Se rechaza. |
 | La documentación está vencida | Se bloquea el QR y se pide renovar. |
+| La CPE no coincide con patente/chofer/planta | Se bloquea; se corrige o reemite en origen. |
+| La CPE está vencida o con contingencia | Se bloquea; se resuelve en ARCA antes de circular. |
+| Falta VTV, seguro o cédula del acoplado | Se bloquea; no se puede dar ingreso. |
+| Un documento está ilegible | Va a revisión manual (amarillo); no se rechaza de entrada. |
 | El camionero se reasigna | Solo antes del check-in. |
 | No hay slots | Se muestra el próximo disponible. |
 | Falla OSRM | Se usa estimación por distancia y confianza baja. |
@@ -458,12 +498,13 @@ modelo de machine learning entrenado. En el pitch se presenta como
 |---|---|---|
 | `users` | id, email, password, role | Ya existe; agregar rol |
 | `carriers` | id, userId, nombre, cuit | Empresa transportista |
-| `drivers` | id, userId, carrierId, nombre, apellido, dni, cuit, teléfono, fotoUrl, licencia, categoría, vencimiento, estado | Un usuario por camionero |
-| `documents` | id, driverId, tipo, archivo, ocrJson, estado, motivoRechazo, revisadoPor, revisadoAt | DNI, licencia, CUIT |
+| `drivers` | id, userId, carrierId, nombre, apellido, dni, cuit, teléfono, fotoUrl, licencia, subclase, vencimiento, estado | Un usuario por camionero |
+| `vehicles` | id, carrierId, dominio, tipo, marca, modelo, año, chasis, acopladoDominio, estado | Chasis y acoplado; el acoplado puede ser otra fila |
+| `documents` | id, entityType (`driver`/`vehicle`/`carrier`/`trip`), entityId, tipo, archivo, ocrJson, confianza, estado, vigencia, motivoRechazo, revisadoPor, revisadoAt | DNI, licencia, cédula, seguro, VTV, CPE, constancia AFIP, ART |
 | `silos` | id, nombre, dirección, lat, lng, horario, slotMinutos, capacidadPorSlot | Un silo para la demo |
 | `slots` | id, siloId, inicio, fin, capacidad | Seed de turnos |
-| `trips` | id, carrierId, driverId, siloId, origen, lat, lng, carga, patente, salida, distanciaKm, etaBaseMin, etaRealMin, desgloseJson, estado | Viaje/pedido |
-| `turns` | id, tripId, slotId, driverId, siloId, estado, qrJti, manualCode, checkedInAt, serviceStartedAt, completedAt, esperaMin | Turno |
+| `trips` | id, carrierId, driverId, vehicleId, siloId, origen, lat, lng, carga, patente, patenteAcoplado, cpeNumber, cpeStatus, cupoCode, salida, distanciaKm, etaBaseMin, etaRealMin, desgloseJson, estado | Viaje/pedido |
+| `turns` | id, tripId, slotId, driverId, siloId, estado, cupoCode, qrJti, manualCode, checkedInAt, serviceStartedAt, completedAt, esperaMin | Turno |
 | `eta_snapshots` | id, tripId, calculadoAt, etaRealMin, desgloseJson | P1; historial de ETA |
 
 Convenciones: seguir `back/ARCHITECTURE.md` (PK compuesta por usuario/empresa,
@@ -485,8 +526,11 @@ el template.
 | POST | `/trips/:id/turns` | Transportista | Asignar turno | P0 |
 | GET | `/drivers/me` | Camionero | Perfil | P0 |
 | PUT | `/drivers/me` | Camionero | Editar perfil | P1 |
-| POST | `/drivers/me/documents` | Camionero | Subir documento | P0 |
-| GET | `/drivers/me/documents` | Camionero | Ver estado | P0 |
+| POST | `/carriers/vehicles` | Transportista | Crear vehículo (chasis/acoplado) | P0 |
+| GET | `/carriers/vehicles` | Transportista | Listar vehículos | P0 |
+| POST | `/documents` | Camionero / transportista | Subir DNI, licencia, cédula, seguro, VTV o CPE | P0 |
+| GET | `/documents` | Autenticado | Ver legajo y estado | P0 |
+| POST | `/cpe/validate` | Camionero / transportista | Validar CPE y cupo contra el viaje | P0 |
 | GET | `/drivers/me/turns` | Camionero | Ver turnos | P0 |
 | GET | `/turns/:id/qr` | Camionero | Obtener QR | P0 |
 | POST | `/turns/:id/cancel` | Camionero / transportista | Cancelar | P1 |
@@ -530,11 +574,14 @@ resuelve con una librería de QR y un componente nuevo.
 ## 12. Datos de demo
 
 - **Silo:** "Silo Gran Rosario", lat `-32.947`, lng `-60.635`.
-- **Transportista:** "Transporte Los Primos", CUIT ficticio.
+- **Transportista:** "Transporte Los Primos", CUIT `30-71234567-8`.
 - **Camionero:** Juan Pérez, DNI `30.123.456`, CUIT `20-30123456-3`,
-  licencia categoría C, vencimiento 2027.
+  licencia subclase E1, vencimiento 2027.
+- **Vehículo:** chasis `AB123CD` + acoplado `AC456DE` (articulado).
 - **Viaje:** origen "Campo Pérez, Santa Fe" (`-32.998`, `-60.767`), destino el
-  silo, carga "Soja", patente "AB 123 CD", salida 15:00.
+  silo, carga "Soja", patente `AB123CD` / `AC456DE`, salida 15:00.
+- **CPE:** número `123456789012`, estado activo, cupo
+  `STOP-16:30-AB123CD`.
 - **Ruta:** 15 km de tierra; lluvia acumulada 12 mm en las últimas 24 h.
 - **ETA:** base 35 min, real 75 min; salida 15:00, llegada 16:15, turno 16:30.
 - **Slots:** 16:00, 16:30 y 17:00, capacidad 2.
@@ -542,8 +589,9 @@ resuelve con una librería de QR y un componente nuevo.
   vacía.
 - **Usuarios:** `camionero@sorgo.demo`, `transporte@sorgo.demo`,
   `silo@sorgo.demo`; contraseña `sorgo1234`.
-- **Documentos:** imágenes ficticias de DNI y licencia para probar el OCR; si
-  el OCR falla, los mismos datos se cargan a mano.
+- **Documentos:** muestras ficticias de DNI, licencia, cédula, seguro, VTV y
+  CPE en [`ejemplos-documentos/`](ejemplos-documentos/README.md); si el OCR
+  falla, los mismos datos se cargan a mano.
 - **Reset:** un comando de seed deja la demo reproducible en menos de 1 minuto.
 
 No usar datos personales reales. Si se usan fotos de documentos, que sean
@@ -605,6 +653,7 @@ cifras como resultados medidos.
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Límites de OSRM/Overpass/Open-Meteo | La demo se queda sin ETA | Cachear, timeout y fallback por distancia |
+| No hay API pública de CPE/STOP | No se puede validar online en la demo | Validar QR/PDF y campos; integración futura |
 | OCR impreciso | Documentación no se habilita | Aprobación manual y documentos precargados |
 | Cámara del navegador falla | No se puede escanear | Código manual |
 | Datos personales | Riesgo legal | Solo datos ficticios; no mostrar documentos reales |
@@ -622,6 +671,8 @@ cifras como resultados medidos.
 - [ ] Turno confirmado con capacidad.
 - [ ] Camionero ve QR y alerta.
 - [ ] Silo escanea/valida QR y da ingreso.
+- [ ] Legajo con DNI, licencia, cédula, seguro, VTV y CPE.
+- [ ] CPE y cupo validados contra el viaje.
 - [ ] Estado de documentación visible.
 - [ ] Cola del silo actualizada.
 - [ ] Reset de demo en menos de 1 minuto.

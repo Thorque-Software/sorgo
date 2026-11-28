@@ -2,7 +2,9 @@
 
 Turnero con identidad digital verificada para camiones que llegan a los silos
 del Gran Rosario. El detalle funcional, las reglas y el plan de corte están en
-[alcance.md](alcance.md).
+[alcance.md](alcance.md). El análisis de la validación documental —qué
+documentos se usan, qué se chequea y por qué tarda— está en
+[validacion-documental.md](validacion-documental.md).
 
 ## Equipo
 
@@ -34,17 +36,29 @@ Eso genera tres costos concretos:
 
 1. **El ETA del GPS es optimista.** No contempla el tipo de suelo ni la lluvia.
    El camionero cree que llega a las 16:00, llega 16:50 y pierde el turno.
-2. **La verificación es manual y presencial.** DNI, licencia, CUIT y datos del
-   viaje se controlan en la puerta, uno por uno, con el camión detenido.
+2. **La verificación es manual y presencial.** DNI, licencia, cédula, seguro,
+   VTV, CPE y cupo se controlan en la puerta, uno por uno, con el camión
+   detenido. Un dato que no coincide —una patente, un chofer, un CUIT— frena
+   la descarga y genera un ida y vuelta con el origen.
 3. **Nadie ve la cola completa.** El transportista coordina por teléfono y el
    silo no sabe qué camiones van a llegar ni a qué hora.
+
+La cuenta es simple: un verificador con 10 minutos por camión atiende 6
+camiones por hora; si llegan 100 camiones en 12 horas, llegan 8,3 por hora y
+la cola crece aunque no haya ningún error. Si además un dato de la CPE no
+coincide, el camión se frena hasta que el origen lo corrija o reemita. El
+análisis completo está en
+[validacion-documental.md](validacion-documental.md).
 
 ## Solución
 
 Sorgo calcula el **ETA real** del viaje combinando OSRM, el tipo de suelo de
 OpenStreetMap y la lluvia de Open-Meteo; con ese ETA asigna un **turno** en el
-silo. El camionero llega con su **documentación pre-validada** y un **QR de
-ingreso**. El silo escanea el QR y da ingreso sin revisar papeles.
+silo. Antes de salir, arma un **legajo digital** con OCR y reglas: DNI,
+licencia, cédula, seguro, VTV, CPE y cupo. El camionero llega con su
+documentación pre-validada y un **QR de ingreso**. El silo escanea el QR y da
+ingreso sin revisar papeles; solo interviene si el semáforo marca una
+excepción.
 
 En una frase: **el turno se adapta al tiempo real del camino y la verificación
 ocurre antes de llegar, no en la puerta.**
@@ -54,8 +68,8 @@ ocurre antes de llegar, no en la puerta.**
 ### Imprescindible para el pitch
 
 - [ ] Login con tres roles: camionero, transportista y operador de silo.
-- [ ] El transportista crea un camionero y carga un viaje (origen, silo,
-      fecha, patente, carga, camionero).
+- [ ] El transportista crea un camionero y un vehículo, y carga un viaje
+      (origen, silo, fecha, patente, acoplado, CPE, cupo, carga, camionero).
 - [ ] Sorgo calcula el ETA real y muestra el desglose: base OSRM, ajuste por
       suelo, ajuste por lluvia y minutos extra.
 - [ ] Sorgo propone un turno compatible con el ETA real y el transportista lo
@@ -63,16 +77,16 @@ ocurre antes de llegar, no en la puerta.**
 - [ ] El camionero ve su próximo turno, el ETA, la alerta de clima y el QR.
 - [ ] El operador de silo escanea el QR, ve la documentación habilitada y da
       ingreso; el turno pasa a `check_in`.
-- [ ] Carga y validación de documentación: OCR de DNI y licencia + reglas de
-      vigencia, con aprobación manual como fallback.
-- [ ] Estado de documentación visible: sin cargar, en revisión, habilitado o
-      rechazado.
+- [ ] Legajo digital: OCR de DNI, licencia, cédula, seguro, VTV y CPE + reglas
+      de vigencia y cruce, con aprobación manual como fallback.
+- [ ] Estado de documentación visible: sin cargar, en revisión, habilitado,
+      observado o rechazado.
 - [ ] Cola del día para el silo, con estado y espera estimada.
 - [ ] Datos de demo y guion de demo ensayado.
 
 ### Deseable si sobra tiempo
 
-- [ ] OCR de documentos adicionales (constancia de CUIT, seguro).
+- [ ] OCR de documentos de empresa (constancia de CUIT, ART, F931).
 - [ ] Re-cálculo automático del ETA cada 15 minutos y alerta de reprogramación.
 - [ ] Reprogramación automática de turno si el ETA se corre más de 20 minutos.
 - [ ] Métricas de espera antes/después y no-shows.
@@ -99,7 +113,7 @@ ocurre antes de llegar, no en la puerta.**
 | Asignación atómica de turnos | Ivon | Pendiente |
 | QR firmado y validación en puerta | Ivon | Pendiente |
 | Carga y estado de documentación | Lautaro | Pendiente |
-| OCR de DNI y licencia | Lautaro | Pendiente |
+| OCR de legajo (DNI, licencia, cédula, seguro, VTV, CPE) | Lautaro | Pendiente |
 | Design system y componentes base | Diego | Pendiente |
 | Front camionero (turno + QR + docs) | Diego | Pendiente |
 | Front transportista (camioneros + viajes) | Diego | Pendiente |
@@ -116,7 +130,10 @@ ocurre antes de llegar, no en la puerta.**
 | Open-Meteo | Lluvia acumulada 24 h y pronóstico 6 h | Sin API key |
 | OpenStreetMap tiles | Mapa de la ruta | Uso liviano |
 | QR | Generar el pase de ingreso | Token firmado, un solo uso |
-| OCR | Extraer datos de DNI y licencia | Si falla, revisión manual |
+| OCR | Extraer datos del legajo: DNI, licencia, cédula, seguro, VTV y CPE | Si falla, revisión manual |
+| Carta de Porte Electrónica (CPE) | Validar estado, datos y cupo | QR/PDF; sin API pública documentada para terceros, validación simulada en la demo |
+| STOP / turno | Validar cupo y banda horaria | Código alfanumérico; integración futura |
+| Constancia AFIP / ART | Validar legajo de la empresa | Se carga una vez y se controla por vencimiento |
 | Template del repo | Auth, usuarios, design system y deploy | Ya existe |
 
 ## Pitch
@@ -125,8 +142,9 @@ ocurre antes de llegar, no en la puerta.**
 - **Demo, en orden:**
   1. Transportista carga un viaje a un silo con 15 km de tierra.
   2. Sorgo muestra ETA base vs. ETA real por lluvia y asigna turno.
-  3. Camionero ve turno, alerta y QR.
-  4. Silo escanea el QR, ve documentación habilitada y da ingreso.
+  3. Camionero ve turno, legajo habilitado, alerta y QR.
+  4. Silo escanea el QR, ve documentación habilitada y da ingreso; se muestra
+     un caso amarillo que se resuelve en segundos.
   5. Cola y espera del día; cierre con impacto.
 - **Qué partió de algo existente:** el template del repo (back, front, design
   system y CI). Todo lo específico de Sorgo se construyó durante el hackathon.
@@ -136,8 +154,9 @@ ocurre antes de llegar, no en la puerta.**
 - **Un viaje tiene un camionero responsable a la vez.** Se puede reasignar
   antes del check-in; después, no. Dos camioneros por viaje (relevo) queda para
   después.
-- **Qué se valida en la puerta:** QR, vigencia del turno, documentación del
-  camionero y coincidencia con el viaje. No se valida autenticidad legal.
+- **Qué se valida en la puerta:** QR, turno/cupo, DNI, licencia, cédula,
+  seguro, VTV, CPE y coincidencia con el viaje. No se valida autenticidad
+  legal contra registros oficiales.
 - **El "intermediario" que eliminamos es el verificador manual de papeles en
   el acceso al silo**, no el corredor comercial. Ver supuesto en
   [alcance.md](alcance.md#2-qué-significa-eliminar-al-intermediario).
