@@ -1,0 +1,35 @@
+{
+  "version": "2026-11-28",
+  "supuestos": {
+    "valor_hora_parado_ars": { "valor": 8995.54, "tipo": "dato_referencia", "fuente": "https://bichosdecampo.com/wp-content/uploads/2026/02/Tarifa-nacional.pdf", "nota": "Estadía FETRA ene-2026, se cobra después de 24 h del primer turno hábil; usada como valor de referencia de la hora parada" },
+    "espera_playa_hoy_h": { "valor": 6.5, "rango": [6, 7], "tipo": "dato", "fuente": "https://www.argentina.gob.ar/node/126149" },
+    "espera_playa_puntual_h": { "valor": 4, "tipo": "dato", "fuente": "https://www.lanacion.com.ar/economia/campo/logistica-nueva-app-para-facilitar-descargas-nid2241746" },
+    "garita_verificacion_hoy_min": { "valor": 14, "rango": [8, 20], "tipo": "estimacion_propia", "fuente": "docs/validacion-documental.md" },
+    "garita_espera_hoy_min": { "valor": 17, "rango": [5, 30], "tipo": "estimacion_propia", "fuente": "docs/validacion-documental.md", "nota": "punto medio (17,5) redondeado a 17" },
+    "garita_qr_sorgo_min": { "valor": 2, "rango": [1, 2], "tipo": "supuesto_a_medir", "fuente": "supuesto del equipo" },
+    "atraso_tierra_mojada_min": { "valor": 50, "tipo": "ejemplo_demo", "fuente": "ejemplo del proyecto (16:00 -> 16:50)" },
+    "camiones_por_anio_gran_rosario": { "valor": 2000000, "tipo": "dato", "fuente": "https://news.agrofy.com.ar/noticia/215462/rige-sistema-stop-que-controla-ingreso-camiones-banda-horaria-zona-puertos-como" },
+    "tipo_cambio_ars_usd": { "valor": 1580, "tipo": "dato", "fuente": "https://www.conclusion.com.ar/?p=1473624", "nota": "Dólar oficial BNA, 18/11/2026" },
+    "toneladas_por_camion": { "valor": 30, "tipo": "supuesto" }
+  },
+  "formulas": {
+    "horas_parado_hoy": "espera_playa_hoy_h + (garita_verificacion_hoy_min + garita_espera_hoy_min) / 60",
+    "horas_parado_sorgo": "espera_playa_puntual_h + garita_qr_sorgo_min / 60",
+    "costo_hoy_ars": "horas_parado_hoy * valor_hora_parado_ars",
+    "costo_sorgo_ars": "horas_parado_sorgo * valor_hora_parado_ars",
+    "ahorro_por_camion_ars": "costo_hoy_ars - costo_sorgo_ars",
+    "ahorro_anual_ars": "ahorro_por_camion_ars * camiones_por_anio_gran_rosario",
+    "ahorro_anual_usd": "ahorro_anual_ars / tipo_cambio_ars_usd"
+  },
+  "resultados": {
+    "horas_parado_hoy": 7.0167,
+    "horas_parado_sorgo": 4.0333,
+    "ahorro_horas_por_camion": 2.9833,
+    "costo_hoy_ars": 63119,
+    "costo_sorgo_ars": 36282,
+    "ahorro_por_camion_ars": 26837,
+    "ahorro_por_camion_usd": 17,
+    "ahorro_anual_ars": 53673000000,
+    "ahorro_anual_usd": 34000000
+  }
+}

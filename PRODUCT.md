@@ -53,7 +53,9 @@ Name: **Sorgo**. No logo, colours or fonts exist; the design system defines them
 
 ## Evidence on Hand
 
-No real users, routes, documents, metrics or partner logos yet. Do not fabricate customers, partners, savings figures or validation accuracy.
+No real users, routes, documents, metrics or partner logos yet. Do not fabricate customers, partners or validation accuracy.
+
+The pitch figures live in `front/src/features/landing/pitchDatos.json`, each with its source and a type: port waiting hours, the reference cost of an hour parked, trucks per year into Gran Rosario, the exchange rate and the 50-minute delay of the example trip; `pitch.ts` derives the savings from them. Team estimates, assumptions still to measure and the demo example (turno 16:00, arrival 16:50, kept in `EtaEjemplo.ts`) stay labelled as such wherever they appear.
 
 ## Product Principles
 

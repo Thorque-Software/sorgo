@@ -1,0 +1,357 @@
+/* La ruta del ejemplo. En el celular corre de arriba hacia abajo junto al texto; desde 1024 px se acuesta y el texto
+   queda arriba de cada tramo. Las dos versiones comparten la pista, así el camión usa los mismos porcentajes. */
+
+.ruta {
+    /* Fuera de escala a propósito: los 15 km de tierra son la historia y se dibujan casi tan largos como los 131 de asfalto. */
+    --pista: 2fr 2fr 2fr 3fr;
+    --fin-asfalto: calc(200% / 9);
+    --mitad-tierra: calc(400% / 9);
+    --en-acopio: calc(600% / 9);
+    --ancho-ruta: 96px;
+    --banquina: 7px;
+    display: grid;
+    grid-template-columns: var(--ancho-ruta) minmax(0, 1fr);
+    grid-template-rows: var(--pista);
+    column-gap: var(--space-6);
+    /* El carril del camión se corre entero con transform: sin el recorte, empujaría el scroll horizontal. */
+    overflow-x: clip;
+}
+
+.ruta__capas {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    display: grid;
+    grid-template-rows: subgrid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ruta__capa {
+    position: relative;
+    padding-block: var(--space-2) var(--space-10);
+}
+
+.ruta__capa h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-xl);
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+}
+
+.ruta__capa h3 svg {
+    flex: none;
+}
+
+.ruta__capa > p {
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+    text-wrap: pretty;
+}
+
+.ruta__cartel {
+    margin-bottom: var(--space-4);
+}
+
+.ruta__camino {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    position: relative;
+    display: grid;
+    grid-template-rows: subgrid;
+}
+
+.ruta__tramo {
+    position: relative;
+    border: 0 solid;
+    border-inline-width: var(--banquina);
+}
+
+.ruta__tramo--asfalto {
+    grid-row: 1;
+    background: var(--asfalto-800);
+    border-color: var(--asfalto-400);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.ruta__tramo--tierra {
+    grid-row: 2 / 4;
+    background: var(--senal-700);
+    border-color: var(--senal-800);
+}
+
+.ruta__tramo--acopio {
+    grid-row: 4;
+    background: var(--asfalto-200);
+    border-color: var(--asfalto-300);
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.ruta__trazo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.ruta__h {
+    display: none;
+}
+
+.ruta__borde {
+    stroke: var(--asfalto-0);
+    stroke-width: 3;
+}
+
+.ruta__eje {
+    stroke: var(--asfalto-0);
+    stroke-width: 4;
+    stroke-dasharray: 26 18;
+}
+
+/* Huellas continuas y más anchas que el eje del asfalto, para que no se lean como pintura de ruta. */
+.ruta__huellas line {
+    stroke: var(--senal-800);
+    stroke-width: 10;
+}
+
+.ruta__lluvia line {
+    stroke: var(--servicio-200);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.ruta__charcos ellipse {
+    fill: var(--servicio-200);
+    stroke: var(--servicio-500);
+    stroke-width: 2;
+}
+
+.ruta__silos {
+    position: absolute;
+    inset: 12%;
+    width: 76%;
+    height: 76%;
+}
+
+.ruta__silos circle {
+    fill: var(--asfalto-0);
+    stroke: var(--asfalto-600);
+    stroke-width: 3;
+}
+
+.ruta__silos circle + circle {
+    fill: none;
+    stroke: var(--asfalto-300);
+    stroke-width: 2;
+}
+
+/* Mojones como los de KmPosts: el número del km es lo único en escala real del dibujo. */
+.ruta__mojon {
+    position: absolute;
+    z-index: 1;
+    right: calc(-1 * var(--banquina) - 17px);
+    top: var(--en);
+    translate: 0 calc(-1 * var(--en));
+    width: 34px;
+    padding: 3px 0;
+    border: 2px solid var(--asfalto-900);
+    border-radius: 4px 4px 0 0;
+    background: var(--asfalto-0);
+    color: var(--asfalto-900);
+    font: var(--weight-bold) var(--text-xs) / 1.2 var(--font-display);
+    text-align: center;
+}
+
+.ruta__placa {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 56%;
+    translate: -50% -50%;
+    padding: 2px var(--space-2);
+    border: 2px solid var(--asfalto-900);
+    border-radius: var(--radius-sm);
+    background: var(--asfalto-0);
+    color: var(--asfalto-900);
+    font: var(--weight-black) var(--text-md) / 1.2 var(--font-display);
+    white-space: nowrap;
+}
+
+/* Arriba de la mitad del tramo: el camión frena en la mitad y lo taparía. */
+.ruta__placa--atraso {
+    top: 26%;
+    background: var(--senal-400);
+}
+
+.ruta__carril {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    transform: translateY(var(--avance, 0%));
+}
+
+.ruta__camion {
+    position: absolute;
+    top: 0;
+    left: calc(var(--banquina) + 4px);
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 46px;
+    border: 2px solid var(--asfalto-900);
+    border-radius: var(--radius-sm);
+    background: var(--asfalto-0);
+    color: var(--asfalto-900);
+}
+
+.ruta__camion svg {
+    rotate: 90deg;
+}
+
+/* Fin del asfalto, mitad de la tierra y playa del acopio, en partes de --pista. */
+.ruta[data-paso="1"] .ruta__carril { --avance: calc(var(--fin-asfalto) - 60px); }
+.ruta[data-paso="2"] .ruta__carril { --avance: calc(var(--mitad-tierra) - 24px); }
+.ruta[data-paso="3"] .ruta__carril { --avance: calc(var(--en-acopio) + 12px); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .ruta__carril {
+        transition: transform 1400ms var(--ease-standard);
+    }
+
+    /* En la tierra el camión va más despacio: el tramo corto tarda más que todo el asfalto. */
+    .ruta[data-paso="2"] .ruta__carril {
+        transition-duration: 2400ms;
+    }
+
+    /* Al volver a salir no recorre la ruta para atrás: aparece en el km 0. */
+    .ruta[data-paso="0"] .ruta__carril {
+        transition: none;
+    }
+
+    .ruta[data-paso="0"] .ruta__camion {
+        animation: ruta-sale 360ms var(--ease-out) both;
+    }
+}
+
+@keyframes ruta-sale {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ruta {
+        --pista: 3fr 2fr 2fr 3fr;
+        --fin-asfalto: 30%;
+        --mitad-tierra: 50%;
+        --en-acopio: 70%;
+        --ancho-ruta: 168px;
+        --banquina: 10px;
+        grid-template-columns: var(--pista);
+        grid-template-rows: auto var(--ancho-ruta);
+        column-gap: 0;
+    }
+
+    .ruta__capas {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        grid-template-columns: subgrid;
+        grid-template-rows: none;
+    }
+
+    /* Cada capa cuelga de un poste que baja hasta el punto de la ruta donde pesa. */
+    .ruta__capa {
+        display: flex;
+        flex-direction: column;
+        padding: 0 var(--space-8) 0 0;
+    }
+
+    .ruta__capa::after {
+        content: "";
+        flex: 1 0 var(--space-8);
+        width: 3px;
+        margin: var(--space-4) 0 0 var(--space-4);
+        background: var(--asfalto-400);
+    }
+
+    .ruta__camino {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        grid-template-columns: subgrid;
+        grid-template-rows: none;
+    }
+
+    .ruta__tramo {
+        grid-row: 1;
+        border-inline-width: 0;
+        border-block-width: var(--banquina);
+    }
+
+    .ruta__tramo--asfalto {
+        grid-column: 1;
+        border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    }
+
+    .ruta__tramo--tierra {
+        grid-column: 2 / 4;
+    }
+
+    .ruta__tramo--acopio {
+        grid-column: 4;
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .ruta__h {
+        display: inline;
+    }
+
+    .ruta__v {
+        display: none;
+    }
+
+    .ruta__silos {
+        inset: 8% auto 8% 50%;
+        translate: -50% 0;
+        width: auto;
+        height: 84%;
+    }
+
+    .ruta__mojon {
+        right: auto;
+        top: auto;
+        left: var(--en);
+        bottom: calc(-1 * var(--banquina) - 16px);
+        translate: calc(-1 * var(--en)) 0;
+    }
+
+    .ruta__placa {
+        top: 30%;
+        left: 50%;
+        font-size: var(--text-xl);
+    }
+
+    .ruta__placa--atraso {
+        top: 30%;
+    }
+
+    .ruta__carril {
+        transform: translateX(var(--avance, 0%));
+    }
+
+    .ruta__camion {
+        top: auto;
+        bottom: calc(var(--banquina) + 10px);
+        left: 8px;
+        width: 60px;
+        height: 48px;
+    }
+
+    .ruta__camion svg {
+        rotate: none;
+    }
+}

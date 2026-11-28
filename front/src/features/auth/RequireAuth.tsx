@@ -10,7 +10,7 @@ export function RequireAuth() {
     const location = useLocation();
 
     if (loading) return <FullscreenSpinner />;
-    // `from` viaja para que el login devuelva a la pantalla pedida, no siempre al feed.
+    // `from` viaja para que el login devuelva a la pantalla pedida, no siempre al inicio.
     if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
 
     return <Outlet />;
