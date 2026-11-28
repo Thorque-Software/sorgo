@@ -193,7 +193,7 @@ export type PersonaModule = ReturnType<typeof createPersonaModule>;
 
 1. `src/modules/<nombre>/<nombre>.schema.ts` — tabla de Drizzle.
 2. Agregar el export de la tabla al barrel `src/db/schema.ts`.
-3. `npm run db:generate` (genera la migración) y `npm run db:migrate` (la aplica).
+3. `bun run db:generate` (genera la migración) y `bun run db:migrate` (la aplica).
 4. `<nombre>.validator.ts`, `<nombre>.filter.ts`.
 5. `<nombre>.repository.ts`.
 6. `<nombre>.service.ts`.
@@ -202,15 +202,14 @@ export type PersonaModule = ReturnType<typeof createPersonaModule>;
 9. Cablear el módulo nuevo en `src/container.ts` (agregarlo a `createContainer`, pasarle las dependencias de otros módulos si necesita).
 10. Montarlo en `src/app.ts` (`app.use('/<prefix>', auth, container.<nombre>.router)`).
 11. Si otro módulo necesita crear datos por defecto de éste (como `user` con sus clientes), o si éste necesita el repository/service de otro, ver la sección de arriba sobre dependencias entre módulos.
-12. `npm run docs:api` para regenerar `docs/api.md` con las rutas nuevas.
+12. Agregar las requests nuevas a la colección de Bruno en `docs/`.
 13. Seeder en `seeders/<nombre>.seeder.ts` si el módulo necesita datos de prueba, cableado en `seeders/index.ts`.
 14. Tests en `test/<nombre>.test.ts` (vitest + supertest, ver cualquier test existente como referencia de estilo).
 
 ## Verificación antes de dar por terminada una tarea
 
 ```
-npx tsc --noEmit -p tsconfig.json   # tipos
-npx eslint src/ seeders/            # estilo (incluye las reglas locales de eslint-rules/)
-npx madge --circular --extensions ts src   # ciclos de imports
-npm test                            # tests
+bunx tsc --noEmit    # tipos (TypeScript 7)
+bun run lint         # oxlint: estilo, reglas locales de eslint-rules/ y ciclos de imports
+bun run test         # tests (vitest; no confundir con `bun test`)
 ```
