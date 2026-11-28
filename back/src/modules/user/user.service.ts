@@ -4,6 +4,9 @@ import { UserRepository } from "./user.repository";
 import { UserUpdate, User, CreateUserInput } from "./user.validator";
 import { ValidationError } from "../../lib/http/errors";
 
+// Hash de relleno con el mismo costo que `register`: un email inexistente tarda lo mismo que una contraseña mal puesta.
+const DUMMY_HASH = bcrypt.hashSync("sorgo-dummy-password", 10);
+
 export type UserServiceDeps = {
     repository: UserRepository;
 };
@@ -35,7 +38,7 @@ export function createUserService({ repository }: UserServiceDeps) {
 
     const authenticate = async (email: string, password: string): Promise<User> => {
         const credentials = await repository.findCredentials(email);
-        const match = credentials ? await bcrypt.compare(password, credentials.passwordHash) : false;
+        const match = await bcrypt.compare(password, credentials?.passwordHash ?? DUMMY_HASH);
 
         if (!credentials || !match) throw new Unauthorized("Email o contraseña incorrectos");
 
