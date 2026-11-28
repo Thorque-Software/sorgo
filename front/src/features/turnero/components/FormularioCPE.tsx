@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Button, Card, Field, Input, Select } from "../../../design-system";
-import { grillaFormulario } from "../estilos";
+import { Button, Card, DatePicker, Field, Input, Select, TimePicker } from "../../../design-system";
+import { columna, grillaFormulario } from "../estilos";
 import type { Grano, ViajeHabilitado } from "../engine/types";
 import { fechaDeHoy } from "../store/hoy";
+import { useTurnero } from "../store/useTurnero";
 
 // Datos de ejemplo para cargar a mano un camión que llega sin viaje en la app.
 const VIAJE_DEMO = {
@@ -15,7 +16,6 @@ const VIAJE_DEMO = {
     horaSalidaCPE: "15:00",
     etaMinutos: 90
 };
-import { useTurnero } from "../store/useTurnero";
 
 const GRANOS: Grano[] = ["Sorgo", "Soja", "Maiz", "Trigo"];
 
@@ -67,15 +67,16 @@ export function FormularioCPE() {
     return (
         <Card
             title="Cargar un camión a mano"
-            subtitle="El motor ubica el camión en el primer bloque libre según CTG y ETA real."
+            subtitle="Para el camión que llega sin viaje en la app. El turno va al primer horario libre desde que llega."
         >
-            <form onSubmit={enviar} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+            <form onSubmit={enviar} style={columna}>
                 <div style={grillaFormulario}>
                     <Field label="Chofer" htmlFor="turnero-chofer" required>
                         <Input
                             id="turnero-chofer"
                             value={formulario.chofer}
                             iconStart="user-round"
+                            autoComplete="off"
                             onChange={(evento) => actualizar("chofer", evento.target.value)}
                         />
                     </Field>
@@ -84,10 +85,11 @@ export function FormularioCPE() {
                             id="turnero-patente"
                             value={formulario.patente}
                             iconStart="truck"
+                            autoComplete="off"
                             onChange={(evento) => actualizar("patente", evento.target.value)}
                         />
                     </Field>
-                    <Field label="N° CTG / CPE" htmlFor="turnero-cpe" hint="11 dígitos" required>
+                    <Field label="CTG de la carta de porte" htmlFor="turnero-cpe" hint="11 números" required>
                         <Input
                             id="turnero-cpe"
                             value={formulario.cpe}
@@ -106,29 +108,31 @@ export function FormularioCPE() {
                         />
                     </Field>
                     <Field
-                        label="Fecha de salida CPE"
+                        label="Día de salida"
                         htmlFor="turnero-fecha-salida"
-                        hint="Si cae cerrado, salta al próximo día hábil"
+                        hint="Si ese día está cerrado, el turno pasa al próximo día abierto"
                         required
                     >
-                        <Input
+                        <DatePicker
                             id="turnero-fecha-salida"
-                            type="date"
                             value={formulario.fechaCPE}
-                            iconStart="calendar"
                             onChange={(evento) => actualizar("fechaCPE", evento.target.value)}
                         />
                     </Field>
-                    <Field label="Hora de salida CPE" htmlFor="turnero-salida" required>
-                        <Input
+                    <Field label="Hora de salida" htmlFor="turnero-salida" required>
+                        <TimePicker
                             id="turnero-salida"
-                            type="time"
+                            step={5}
                             value={formulario.horaSalidaCPE}
-                            iconStart="clock"
                             onChange={(evento) => actualizar("horaSalidaCPE", evento.target.value)}
                         />
                     </Field>
-                    <Field label="ETA real" htmlFor="turnero-eta" hint="OSRM + suelo + lluvia" required>
+                    <Field
+                        label="Viaje hasta el silo"
+                        htmlFor="turnero-eta"
+                        hint="Con la ruta, el tramo de tierra y la lluvia"
+                        required
+                    >
                         <Input
                             id="turnero-eta"
                             type="number"
@@ -140,9 +144,11 @@ export function FormularioCPE() {
                         />
                     </Field>
                 </div>
-                <Button type="submit" iconStart="calendar" fullWidth>
-                    Asignar turno con esta CPE
-                </Button>
+                <span>
+                    <Button type="submit" iconStart="calendar" className="turnero-boton-principal">
+                        Asignar turno
+                    </Button>
+                </span>
             </form>
         </Card>
     );

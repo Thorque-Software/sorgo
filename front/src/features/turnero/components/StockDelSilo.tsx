@@ -30,7 +30,7 @@ const COLUMNAS: TableColumn<CamionEntrante>[] = [
     { header: "Turno", cell: (c) => c.turno ?? "—", muted: true }
 ];
 
-// Cada silo en su panel: los dos se leen como piezas hermanas, no como un gráfico suelto.
+// Los dos silos van lado a lado sin caja propia: ya están dentro de la tarjeta y una caja más sería una tarjeta anidada.
 const PANEL = {
     margin: 0,
     display: "flex",
@@ -38,10 +38,7 @@ const PANEL = {
     alignItems: "center",
     gap: "var(--space-3)",
     textAlign: "center" as const,
-    padding: "var(--space-4)",
-    border: "1px solid var(--border-subtle)",
-    borderRadius: "var(--radius-md)",
-    background: "var(--asfalto-50)"
+    padding: 0
 };
 
 const TITULO_PANEL = { margin: 0, alignSelf: "flex-start", font: "var(--weight-bold) var(--text-lg) var(--font-display)" };
@@ -72,7 +69,7 @@ function Silos({ stock }: { stock: Stock }) {
 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "var(--space-4)", alignItems: "start" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-6)", alignItems: "start" }}>
                 <figure style={PANEL}>
                     <h3 style={TITULO_PANEL}>Lo que va a entrar</h3>
                     <SiloVisual

@@ -34,9 +34,9 @@ function Marco() {
                 style={{
                     height: "72%",
                     aspectRatio: "1",
-                    border: "2px solid rgba(255, 255, 255, 0.9)",
+                    border: "2px solid var(--asfalto-0)",
                     borderRadius: "var(--radius-md)",
-                    boxShadow: "0 0 0 9999px rgba(17, 19, 17, 0.45)"
+                    boxShadow: "0 0 0 9999px color-mix(in srgb, var(--asfalto-900) 45%, transparent)"
                 }}
             />
         </div>
@@ -70,11 +70,11 @@ export function EscanerQR({ alLeer }: { alLeer: (codigo: string) => void }) {
 
                 {!activo ? (
                     <div style={CENTRADO}>
-                        <Icon name="qr-code" size={28} color="rgba(255, 255, 255, 0.7)" />
+                        <Icon name="qr-code" size={28} color="color-mix(in srgb, var(--asfalto-0) 70%, transparent)" />
                         <span style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-lg)", fontWeight: "var(--weight-semibold)" }}>
                             {estado === "iniciando" ? "Pidiendo permiso a la cámara…" : "Cámara apagada"}
                         </span>
-                        <span style={{ fontSize: "var(--text-sm)", color: "rgba(255, 255, 255, 0.7)", maxWidth: "34ch" }}>
+                        <span style={{ fontSize: "var(--text-sm)", color: "color-mix(in srgb, var(--asfalto-0) 70%, transparent)", maxWidth: "34ch" }}>
                             {estado === "error" ? "Probá de nuevo o cargá el código a mano." : "Prendela y apuntá al QR del parabrisas."}
                         </span>
                     </div>
@@ -104,7 +104,7 @@ export function EscanerQR({ alLeer }: { alLeer: (codigo: string) => void }) {
                     </Button>
                 )}
                 <span style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)" }}>
-                    {activo ? "Apuntá al QR del parabrisas: el ingreso se registra solo." : "Usá la webcam de la portería o la cámara del celular."}
+                    {activo ? "Apuntá al QR del parabrisas: el ingreso se registra solo." : "Usá la cámara de la computadora de la portería o la del celular."}
                 </span>
             </div>
         </div>

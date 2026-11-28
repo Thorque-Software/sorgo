@@ -7,7 +7,7 @@ import { StockDelSilo } from "../components/StockDelSilo";
 export function GranoPage() {
     return (
         <>
-            <Topbar breadcrumb="Portería" title="Grano en el silo" />
+            <Topbar title="Grano en el silo" />
             <PageBody>
                 <StockDelSilo />
             </PageBody>

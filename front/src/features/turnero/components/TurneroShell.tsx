@@ -1,26 +1,34 @@
+import { useEffect } from "react";
 import { Outlet } from "react-router-dom";
-import { Alert, Badge, Topbar } from "../../../design-system";
+import { Badge, Topbar } from "../../../design-system";
+import { useToast } from "../../../notifications/ToastProvider";
 import { contenedor } from "../estilos";
 import { TurneroProvider } from "../store/TurneroProvider";
 import { useTurnero } from "../store/useTurnero";
+import "./turnero.css";
 
 function Layout() {
     const { estado, feedback } = useTurnero();
+    const { showToast } = useToast();
+
+    // El aviso sale por el toast de la app: la acción puede estar a una pantalla del encabezado y el toast ya esquiva la barra del teléfono.
+    useEffect(() => {
+        if (feedback) showToast(feedback.tono, feedback.mensaje);
+    }, [feedback, showToast]);
 
     return (
         <>
             <Topbar
-                breadcrumb="Portería"
-                title="Turnero"
-                actions={<Badge tone="success" dot>En vivo</Badge>}
-                user={<Badge tone="brand" icon="truck">{estado.configuracion.nombre}</Badge>}
+                title="Turnos de descarga"
+                user={
+                    <span className="turnero-solo-escritorio">
+                        <Badge tone="brand" icon="warehouse">
+                            {estado.configuracion.nombre}
+                        </Badge>
+                    </span>
+                }
             />
             <main style={contenedor}>
-                {feedback ? (
-                    <Alert tone={feedback.tono} title={feedback.tono === "success" ? "Listo" : "No se pudo completar"}>
-                        {feedback.mensaje}
-                    </Alert>
-                ) : null}
                 <Outlet />
             </main>
         </>

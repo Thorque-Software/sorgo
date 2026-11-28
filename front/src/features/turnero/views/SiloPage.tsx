@@ -1,17 +1,22 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Badge, Card, RoadNotice, RouteSign } from "../../../design-system";
-import { formatDate } from "../../../lib/format";
-import { fila } from "../estilos";
+import { RouteSign } from "../../../design-system";
+import { diaCorto } from "../calendario";
 import { resumenDelDia, turnosDelDia } from "../engine/turneroEngine";
 import { Silo3DMonitor } from "../Silo3DMonitor";
 import { CalendarioTurnos } from "../components/CalendarioTurnos";
-import { ConfiguracionDia } from "../components/ConfiguracionDia";
 import { FormularioCPE } from "../components/FormularioCPE";
 import { GrillaTurnos } from "../components/GrillaTurnos";
 import { TurnosDelDia } from "../components/TurnosDelDia";
 import { ValidadorQR } from "../components/ValidadorQR";
+import { fechaDeHoy } from "../store/hoy";
 import { useTurnero } from "../store/useTurnero";
+
+function detalleDelDia(abierto: boolean, configurado: boolean, asignados: number, ingresados: number): string {
+    if (!configurado) return "Sin horario cargado";
+    if (!abierto) return "Día cerrado: los turnos pasan al próximo día abierto";
+    return `${asignados} por llegar · ${ingresados} ya entraron`;
+}
 
 export function SiloPage() {
     const [parametros] = useSearchParams();
@@ -21,58 +26,57 @@ export function SiloPage() {
         (turno) => turno.qrToken === token || turno.turnoId === token
     );
     const fechaInicial =
-        turnoPorToken?.fecha ?? Object.keys(estado.configuracion.dias).sort()[0] ?? "";
+        turnoPorToken?.fecha ?? Object.keys(estado.configuracion.dias).sort()[0] ?? fechaDeHoy();
     const [seleccionada, setSeleccionada] = useState(fechaInicial);
     const dia = estado.configuracion.dias[seleccionada];
     const resumen = resumenDelDia(estado, seleccionada);
     const turnos = turnosDelDia(estado, seleccionada);
     const nivelInicial = Math.round((resumen.turnosIngresados / Math.max(resumen.cuposOcupados, 1)) * 100);
-    const fechaLegible = formatDate(`${seleccionada}T12:00:00`);
 
+    // En el teléfono las dos columnas se vuelven una sola y `order` intercala las piezas: primero el cartel, después el calendario.
     return (
-        <>
-            <h2 style={{ fontSize: "var(--text-xl)", margin: 0 }}>Silo / Portería</h2>
-            <RouteSign
-                tone="servicio"
-                destination={estado.configuracion.nombre}
-                distance={fechaLegible}
-                value={`${resumen.cuposLibres}/${resumen.cuposTotales || 0}`}
-                valueLabel="cupos libres"
-                detail={`${resumen.turnosAsignados} asignados · ${resumen.turnosIngresados} ingresados · bloques de ${estado.configuracion.duracionMinutos} min`}
-            />
-            <RoadNotice
-                title={
-                    dia?.habilitado
-                        ? `Ventana ${dia.apertura} - ${dia.cierre} · cupo simultáneo ${dia.cupoMaximo}`
-                        : "Día cerrado: las CPE saltan al próximo día hábil"
-                }
-            >
-                {dia?.habilitado
-                    ? "Si una CPE llega fuera del rango o el bloque está lleno, el motor la ubica en el próximo cupo libre sin cambiar el orden de llegada."
-                    : "Podés habilitarlo abajo. Los turnos ya asignados se respetan: el motor no permite cerrar un día con CPE confirmada."}
-            </RoadNotice>
-            <Card title="Resumen de la fecha" subtitle={fechaLegible}>
-                <div style={fila}>
-                    <Badge tone="brand" icon="truck">{resumen.turnosAsignados} asignados</Badge>
-                    <Badge tone="success" icon="circle-check">{resumen.turnosIngresados} ingresados</Badge>
-                    <Badge tone="accent" icon="cloud-rain">{resumen.reprogramaciones} reprogramaciones</Badge>
+        <div className="turnero-silo">
+            <h2 className="turnero-sr">Portería</h2>
+            <div className="turnero-silo__principal">
+                <div style={{ order: 2 }}>
+                    <CalendarioTurnos seleccionada={seleccionada} onSeleccionar={setSeleccionada} />
                 </div>
-            </Card>
-            <CalendarioTurnos seleccionada={seleccionada} onSeleccionar={setSeleccionada} />
-            <ConfiguracionDia key={`configuracion-${seleccionada}`} fecha={seleccionada} />
-            <FormularioCPE />
-            <GrillaTurnos fecha={seleccionada} />
-            <TurnosDelDia fecha={seleccionada} />
-            {/* `key` lo vuelve a montar al tocar el QR de un turno en la grilla,
-                para que el campo arranque con ese pase cargado. */}
-            <ValidadorQR key={`validador-${token ?? ""}`} />
-            <Silo3DMonitor
-                key={`monitor-${seleccionada}`}
-                fecha={seleccionada}
-                turnos={turnos}
-                nivelInicial={nivelInicial}
-                nombreSilo={estado.configuracion.nombre}
-            />
-        </>
+                <div style={{ order: 3 }}>
+                    <GrillaTurnos fecha={seleccionada} />
+                </div>
+                <div style={{ order: 4 }}>
+                    <TurnosDelDia fecha={seleccionada} />
+                </div>
+                <div style={{ order: 7 }}>
+                    <Silo3DMonitor
+                        key={`monitor-${seleccionada}`}
+                        fecha={seleccionada}
+                        turnos={turnos}
+                        nivelInicial={nivelInicial}
+                        nombreSilo={estado.configuracion.nombre}
+                    />
+                </div>
+            </div>
+            <div className="turnero-silo__lateral">
+                <div style={{ order: 1 }}>
+                    <RouteSign
+                        tone="servicio"
+                        destination={estado.configuracion.nombre}
+                        distance={diaCorto(seleccionada)}
+                        value={dia?.habilitado ? String(resumen.cuposLibres) : undefined}
+                        valueLabel={dia?.habilitado ? `cupos libres de ${resumen.cuposTotales}` : undefined}
+                        detail={detalleDelDia(Boolean(dia?.habilitado), Boolean(dia), resumen.turnosAsignados, resumen.turnosIngresados)}
+                    />
+                </div>
+                <div style={{ order: 5 }}>
+                    {/* `key` lo vuelve a montar al tocar el QR de un turno en la grilla,
+                        para que el campo arranque con ese pase cargado. */}
+                    <ValidadorQR key={`validador-${token ?? ""}`} />
+                </div>
+                <div style={{ order: 6 }}>
+                    <FormularioCPE />
+                </div>
+            </div>
+        </div>
     );
 }

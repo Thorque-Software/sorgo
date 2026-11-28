@@ -12,6 +12,9 @@ import type {
     ViajeHabilitado
 } from "./types";
 
+// Los mensajes muestran "28/11", como lo dice la gente; la fecha ISO queda para los datos.
+const fechaCorta = (fecha: string) => `${fecha.slice(8, 10)}/${fecha.slice(5, 7)}`;
+
 const CPE_PATTERN = /^\d{11}$/;
 const FECHA_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const HORA_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -79,31 +82,31 @@ function validarConfiguracionDia(dia: ConfiguracionDia): string | null {
     const apertura = aMinutos(dia.apertura);
     const cierre = aMinutos(dia.cierre);
     if (apertura === null || cierre === null || cierre <= apertura) {
-        return "El rango horario del día es inválido.";
+        return "La hora de cierre tiene que ser posterior a la de apertura.";
     }
     if (!Number.isInteger(dia.cupoMaximo) || dia.cupoMaximo <= 0) {
-        return "El cupo simultáneo del día es inválido.";
+        return "La cantidad de camiones a la vez tiene que ser 1 o más.";
     }
     if (dia.darsenas.length === 0 || dia.darsenas.some((numero) => !Number.isInteger(numero) || numero <= 0)) {
-        return "El día no tiene dársenas válidas configuradas.";
+        return "Cargá al menos una dársena para este día.";
     }
     if (new Set(dia.darsenas).size !== dia.darsenas.length) {
-        return "Las dársenas configuradas están repetidas.";
+        return "Hay dársenas repetidas.";
     }
     if (dia.cupoMaximo > dia.darsenas.length) {
-        return "El cupo simultáneo no puede superar la cantidad de dársenas.";
+        return "No pueden descargar más camiones a la vez que dársenas hay.";
     }
     return null;
 }
 
 function validarConfiguracion(configuracion: ConfiguracionSilo): string | null {
     if (!Number.isInteger(configuracion.duracionMinutos) || configuracion.duracionMinutos <= 0) {
-        return "La duración de los bloques horarios es inválida.";
+        return "La duración de cada turno no es válida.";
     }
     const fechas = Object.keys(configuracion.dias);
-    if (fechas.length === 0) return "El silo no tiene días configurados.";
+    if (fechas.length === 0) return "El silo no tiene ningún día con horario.";
     for (const fecha of fechas) {
-        if (!fechaValida(fecha)) return `La fecha ${fecha} del silo es inválida.`;
+        if (!fechaValida(fecha)) return `La fecha ${fecha} no es válida.`;
         const problema = validarConfiguracionDia(configuracion.dias[fecha]);
         if (problema) return `${fecha}: ${problema}`;
     }
@@ -153,19 +156,19 @@ function validarViaje(viaje: ViajeHabilitado, siloId: string): ResultadoTurnero<
     // El legajo del camionero no bloquea el turno: se revisa en portería y el
     // QR tiene que existir aunque el OCR todavía no esté aprobado.
     if (!CPE_PATTERN.test(viaje.cpe)) {
-        return fallar("CPE_INVALIDO", "La Carta de Porte Electrónica debe tener un CTG de 11 dígitos.");
+        return fallar("CPE_INVALIDO", "El CTG de la carta de porte tiene que tener 11 números.");
     }
     if (viaje.siloId !== siloId) {
-        return fallar("DATOS_VIAJE_INVALIDOS", "La CPE no corresponde al silo de destino configurado.");
+        return fallar("DATOS_VIAJE_INVALIDOS", "La carta de porte va a otro silo.");
     }
     if (!fechaValida(viaje.fechaCPE) || aMinutos(viaje.horaSalidaCPE) === null) {
-        return fallar("DATOS_VIAJE_INVALIDOS", "La fecha o la hora de salida de la CPE son inválidas.");
+        return fallar("DATOS_VIAJE_INVALIDOS", "Revisá el día y la hora de salida.");
     }
     if (!viaje.chofer.trim() || !viaje.patente.trim()) {
-        return fallar("DATOS_VIAJE_INVALIDOS", "Faltan el chofer o la patente del vehículo.");
+        return fallar("DATOS_VIAJE_INVALIDOS", "Falta el chofer o la patente.");
     }
     if (!Number.isFinite(viaje.etaMinutos) || viaje.etaMinutos < 0) {
-        return fallar("DATOS_VIAJE_INVALIDOS", "El ETA informado por Rutas/Clima es inválido.");
+        return fallar("DATOS_VIAJE_INVALIDOS", "Los minutos de viaje no son válidos.");
     }
     return { ok: true, valor: true };
 }
@@ -184,7 +187,7 @@ function ubicarPrimerHueco(estado: EstadoTurnero, viaje: ViajeHabilitado): Resul
 
     const llegada = calcularLlegada(viaje);
     if (!llegada) {
-        return fallar("DATOS_VIAJE_INVALIDOS", "No se pudo calcular la hora de llegada estimada.");
+        return fallar("DATOS_VIAJE_INVALIDOS", "No pudimos calcular a qué hora llega el camión.");
     }
 
     const minutoLlegada = ((llegada.totalMinutos % MINUTOS_POR_DIA) + MINUTOS_POR_DIA) % MINUTOS_POR_DIA;
@@ -212,7 +215,7 @@ function ubicarPrimerHueco(estado: EstadoTurnero, viaje: ViajeHabilitado): Resul
 
     return fallar(
         "SIN_HUECOS",
-        `No hay cupos libres desde el ${llegada.fecha} a las ${llegada.hora} para la CPE ${viaje.cpe}.`
+        `No quedan cupos libres desde el ${fechaCorta(llegada.fecha)} a las ${llegada.hora} para el CTG ${viaje.cpe}.`
     );
 }
 
@@ -234,7 +237,7 @@ export function asignarTurno(
     opciones?: GeneradoresTurno
 ): ResultadoTurnero<Asignacion> {
     if (estado.turnos.some((turno) => turno.cpe === viaje.cpe)) {
-        return fallar("CPE_DUPLICADO", `La CPE ${viaje.cpe} ya tiene un turno asignado.`);
+        return fallar("CPE_DUPLICADO", `El CTG ${viaje.cpe} ya tiene turno.`);
     }
 
     const ubicacion = ubicarPrimerHueco(estado, viaje);
@@ -276,17 +279,17 @@ export function reprogramarPorClima(
     opciones?: GeneradoresTurno
 ): ResultadoTurnero<Asignacion> {
     if (!Number.isFinite(minutosExtra) || minutosExtra <= 0) {
-        return fallar("DATOS_VIAJE_INVALIDOS", "La demora por lluvia debe ser mayor a cero minutos.");
+        return fallar("DATOS_VIAJE_INVALIDOS", "La demora por lluvia tiene que ser de más de cero minutos.");
     }
 
     const turno = estado.turnos.find(
         (item) => item.turnoId === identificadorTurno || item.qrToken === identificadorTurno
     );
     if (!turno) {
-        return fallar("TURNO_NO_ENCONTRADO", "No existe un turno con ese identificador.");
+        return fallar("TURNO_NO_ENCONTRADO", "No encontramos ese turno.");
     }
     if (turno.estado === "INGRESADO") {
-        return fallar("TURNO_YA_INGRESADO", "El camión ya ingresó: su turno no se puede reprogramar.");
+        return fallar("TURNO_YA_INGRESADO", "El camión ya entró: su turno no se puede correr.");
     }
 
     const estadoSinTurno: EstadoTurnero = {
@@ -344,10 +347,10 @@ export function confirmarIngreso(estado: EstadoTurnero, identificador: string): 
     const limpio = identificador.trim();
     const turno = estado.turnos.find((item) => item.qrToken === limpio || item.turnoId === limpio);
     if (!turno) {
-        return fallar("TURNO_NO_ENCONTRADO", "No existe un turno con ese código QR.");
+        return fallar("TURNO_NO_ENCONTRADO", "No hay ningún turno con ese código.");
     }
     if (turno.estado === "INGRESADO") {
-        return fallar("TURNO_YA_INGRESADO", "Este pase ya fue usado en portería.");
+        return fallar("TURNO_YA_INGRESADO", "Este pase ya se usó en la portería.");
     }
 
     const actualizado: Turno = { ...turno, estado: "INGRESADO" };
@@ -369,7 +372,7 @@ export function guardarConfiguracionDia(
     cambios: Partial<ConfiguracionDia>
 ): ResultadoTurnero<EstadoTurnero> {
     if (!fechaValida(fecha)) {
-        return fallar("CONFIGURACION_INVALIDA", "La fecha seleccionada es inválida.");
+        return fallar("CONFIGURACION_INVALIDA", "La fecha elegida no es válida.");
     }
 
     const actual = estado.configuracion.dias[fecha] ?? {
@@ -387,7 +390,7 @@ export function guardarConfiguracionDia(
     if (!dia.habilitado && turnos.length > 0) {
         return fallar(
             "DIA_CON_TURNOS",
-            `No se puede cerrar el ${fecha}: tiene ${turnos.length} turnos asignados. Reprogramalos primero.`
+            `No podés cerrar el ${fechaCorta(fecha)}: tiene ${turnos.length} turnos. Correlos a otro día primero.`
         );
     }
 
@@ -400,18 +403,18 @@ export function guardarConfiguracionDia(
         if (inicio === null || fin === null || inicio < apertura || fin > cierre) {
             return fallar(
                 "CONFIGURACION_INVALIDA",
-                `El turno de ${turno.patente} queda fuera del nuevo horario del ${fecha}.`
+                `El turno de ${turno.patente} queda afuera del nuevo horario del ${fechaCorta(fecha)}.`
             );
         }
         if (!dia.darsenas.includes(turno.darsena)) {
             return fallar(
                 "CONFIGURACION_INVALIDA",
-                `El turno de ${turno.patente} usa la dársena ${turno.darsena}, que no está disponible.`
+                `El turno de ${turno.patente} usa la dársena ${turno.darsena}, que sacaste.`
             );
         }
         const cantidad = (porBloque.get(turno.slotInicio) ?? 0) + 1;
         if (cantidad > dia.cupoMaximo) {
-            return fallar("CONFIGURACION_INVALIDA", `El nuevo cupo no alcanza para los turnos del ${fecha}.`);
+            return fallar("CONFIGURACION_INVALIDA", `Con menos camiones a la vez no entran los turnos del ${fechaCorta(fecha)}.`);
         }
         porBloque.set(turno.slotInicio, cantidad);
     }
