@@ -23,7 +23,7 @@ function Datos({ chofer }: { chofer: ChoferDetalle }) {
                 style={{
                     margin: 0,
                     display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))",
                     gap: "var(--space-4)"
                 }}
             >
@@ -42,7 +42,7 @@ function Contenido({ id, onBack }: { id: number; onBack: () => void }) {
 
     return (
         <>
-            <Topbar title={titulo} breadcrumb="Camioneros" onBack={onBack} />
+            <Topbar title={titulo} onBack={onBack} backLabel="Volver a camioneros" />
             <PageBody>
                 {estado.tipo === "cargando" ? (
                     <>
@@ -94,7 +94,7 @@ export function CamioneroDetallePage() {
     if (!Number.isInteger(id) || id <= 0) {
         return (
             <>
-                <Topbar title="Camionero" breadcrumb="Camioneros" onBack={volver} />
+                <Topbar title="Camionero" onBack={volver} backLabel="Volver a camioneros" />
                 <PageBody>
                     <EmptyState
                         icon="users"

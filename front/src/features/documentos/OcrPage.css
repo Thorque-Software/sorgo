@@ -71,23 +71,6 @@
     gap: var(--space-4);
 }
 
-.ocr-page__file {
-    width: 100%;
-    padding: var(--space-3);
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--surface-card);
-    color: var(--text-body);
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-}
-
-.ocr-page__files {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--text-sm);
-}
-
 .ocr-page__badges {
     display: flex;
     flex-wrap: wrap;

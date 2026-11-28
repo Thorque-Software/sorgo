@@ -20,7 +20,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
                 <div className="auth-shell__claim-block">
                     <h2 className="auth-shell__claim">Llegá al acopio a tiempo y con los papeles en regla.</h2>
                     <p className="auth-shell__claim-text">
-                        El ETA real suma la tierra y la lluvia del camino, para que no pierdas el turno.
+                        El ETA real cuenta los tramos de tierra y la lluvia reciente, para que no pierdas el turno.
                     </p>
                 </div>
             </aside>

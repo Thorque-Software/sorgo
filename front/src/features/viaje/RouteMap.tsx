@@ -70,7 +70,7 @@ export function RouteMap({ geometria, origen, paradas, alto, interactivo = false
         <div
             ref={contenedor}
             role="img"
-            aria-label={`Mapa del recorrido desde ${origen.nombre} a ${paradas.map((p) => p.nombre).join(", ")}`}
+            aria-label={`Mapa del recorrido desde ${origen.nombre} hasta ${paradas.map((p) => p.nombre).join(", ")}`}
             style={{ height: alto, width: "100%", zIndex: 0 }}
         />
     );

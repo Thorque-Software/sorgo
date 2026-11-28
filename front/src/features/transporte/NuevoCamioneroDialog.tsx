@@ -30,7 +30,7 @@ function validar(form: NuevoChofer): Errores {
 
 const CAMPOS_EN_DOS_COLUMNAS = {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))",
     gap: "var(--space-4)"
 } as const;
 

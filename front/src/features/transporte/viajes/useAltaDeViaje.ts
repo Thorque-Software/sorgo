@@ -35,8 +35,8 @@ export function faltantes(f: FormularioViaje): string[] {
     return faltan;
 }
 
-// `datetime-local` no trae zona: se interpreta en la hora del navegador y
-// viaja al back como instante UTC.
+// Día y hora llegan sin zona: se interpretan en la hora del navegador y
+// viajan al back como instante UTC.
 const aViaje = (f: FormularioViaje): NuevoViaje => ({
     chofer: Number(f.chofer),
     vehiculo: Number(f.vehiculo),

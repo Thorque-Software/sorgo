@@ -18,12 +18,14 @@ export type ApiErrorItem = {
     message: string;
 };
 
+export const ERROR_GENERICO = "Algo falló. Probá de nuevo.";
+
 export class ApiError extends Error {
     status: number;
     errors: ApiErrorItem[];
 
     constructor(status: number, errors: ApiErrorItem[]) {
-        super(errors.map((e) => e.message).join("\n") || "Error desconocido");
+        super(errors.map((e) => e.message).join("\n") || ERROR_GENERICO);
         this.status = status;
         this.errors = errors;
     }
@@ -75,7 +77,7 @@ async function request<T>(path: string, method: Method, body?: unknown): Promise
     const data = text ? JSON.parse(text) : undefined;
 
     if (!res.ok) {
-        const errors: ApiErrorItem[] = data?.errors ?? [{ code: "Error", message: data?.error ?? "Error desconocido" }];
+        const errors: ApiErrorItem[] = data?.errors ?? [{ code: "Error", message: data?.error ?? ERROR_GENERICO }];
         throw new ApiError(res.status, errors);
     }
 

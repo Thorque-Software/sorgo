@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import type { ChangeEvent } from "react";
-import { Alert, Badge, Button, Card, EmptyState, Icon, Skeleton } from "../../../design-system";
+import { Alert, Badge, Button, Card, EmptyState, Icon, Skeleton, Table } from "../../../design-system";
 import { aplicarDelLegajo, getLegajo, validarLegajo } from "../../../api/choferes";
 import type { LegajoDelChofer } from "../../../api/choferes";
 import { uploadDocuments } from "../../../api/documents";
@@ -38,41 +38,43 @@ function SubirArchivos({ texto, variante, ocupado, onElegir }: { texto: string; 
     );
 }
 
-function Cruce({ dato, ocupado, onAplicar }: { dato: LegajoDelChofer; ocupado: boolean; onAplicar: (campo: LegajoDelChofer["cruce"][number]["campo"]) => void }) {
+type FilaCruce = LegajoDelChofer["cruce"][number];
+
+const enMono = (fila: FilaCruce) => (fila.campo === "dni" || fila.campo === "cuit" ? "var(--font-mono)" : undefined);
+
+function Cruce({ dato, ocupado, onAplicar }: { dato: LegajoDelChofer; ocupado: boolean; onAplicar: (campo: FilaCruce["campo"]) => void }) {
     return (
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "var(--text-sm)" }}>
-            <thead>
-                <tr style={{ textAlign: "left", color: "var(--text-muted)" }}>
-                    <th style={{ padding: "var(--space-2) 0", fontWeight: "var(--weight-medium)" }}>Dato</th>
-                    <th style={{ fontWeight: "var(--weight-medium)" }}>En la ficha</th>
-                    <th style={{ fontWeight: "var(--weight-medium)" }}>Leído por OCR</th>
-                    <th />
-                </tr>
-            </thead>
-            <tbody>
-                {dato.cruce.map((fila) => (
-                    <tr key={fila.campo} style={{ borderTop: "1px solid var(--border-subtle)" }}>
-                        <td style={{ padding: "var(--space-2) var(--space-2) var(--space-2) 0", fontWeight: "var(--weight-semibold)" }}>{fila.etiqueta}</td>
-                        <td style={{ fontFamily: fila.campo === "dni" || fila.campo === "cuit" ? "var(--font-mono)" : undefined }}>{fila.ficha}</td>
-                        <td style={{ fontFamily: fila.campo === "dni" || fila.campo === "cuit" ? "var(--font-mono)" : undefined, color: fila.leido ? undefined : "var(--text-muted)" }}>
-                            {fila.leido ?? "No figura"}
-                        </td>
-                        <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                            {fila.coincide === true ? (
-                                <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--text-success)" }}>
-                                    <Icon name="check" size={16} /> Coincide
-                                </span>
-                            ) : null}
-                            {fila.coincide === false ? (
-                                <Button size="sm" variant="secondary" disabled={ocupado} onClick={() => onAplicar(fila.campo)}>
-                                    Usar lo leído
-                                </Button>
-                            ) : null}
-                        </td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
+        <Table
+            dense
+            rows={dato.cruce}
+            rowKey={(fila: FilaCruce) => fila.campo}
+            aria-label="Ficha contra lo leído"
+            columns={[
+                { header: "Dato", cell: (fila: FilaCruce) => <strong>{fila.etiqueta}</strong> },
+                { header: "En la ficha", wrap: true, cell: (fila: FilaCruce) => <span style={{ fontFamily: enMono(fila) }}>{fila.ficha}</span> },
+                {
+                    header: "Leído",
+                    wrap: true,
+                    cell: (fila: FilaCruce) => (
+                        <span style={{ fontFamily: enMono(fila), color: fila.leido ? undefined : "var(--text-muted)" }}>{fila.leido ?? "No figura"}</span>
+                    )
+                },
+                {
+                    header: "",
+                    align: "right",
+                    cell: (fila: FilaCruce) =>
+                        fila.coincide === true ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--text-success)" }}>
+                                <Icon name="check" size={16} /> Coincide
+                            </span>
+                        ) : fila.coincide === false ? (
+                            <Button size="sm" variant="secondary" disabled={ocupado} onClick={() => onAplicar(fila.campo)}>
+                                Usar lo leído
+                            </Button>
+                        ) : null
+                }
+            ]}
+        />
     );
 }
 
@@ -88,7 +90,7 @@ function Resultado({ dato, ocupado, acciones }: { dato: LegajoDelChofer; ocupado
                 </Alert>
             ) : (
                 <Alert tone="warning" title="No recibe turno en el silo">
-                    {noCruzado ? "Falta cruzar el legajo con la ficha." : "El legajo tiene que quedar en regla para que el turnero le dé turno."}
+                    {noCruzado ? "Falta cruzar el legajo con la ficha." : "Con el legajo en regla, el silo le da turno."}
                 </Alert>
             )}
 
@@ -149,7 +151,7 @@ export function LegajoDelCamionero({ chofer }: { chofer: { id: number; nombre: s
     const semaforo = dato?.legajo ? dato.legajo.semaforoEfectivo : "sin_legajo";
 
     return (
-        <Card title="Legajo" subtitle="DNI, licencia, seguro, VTV y carta de porte leídos por OCR" actions={dato ? <SemaforoLegajoBadge semaforo={semaforo} /> : undefined}>
+        <Card title="Legajo" subtitle="DNI, licencia, seguro, RTO/VTV y carta de porte" actions={dato ? <SemaforoLegajoBadge semaforo={semaforo} /> : undefined}>
             {estado.tipo === "cargando" && !dato ? <Skeleton height={120} /> : null}
             {estado.tipo === "error" ? <Alert tone="error" title="No pudimos cargar el legajo">{estado.mensaje}</Alert> : null}
 
@@ -157,7 +159,7 @@ export function LegajoDelCamionero({ chofer }: { chofer: { id: number; nombre: s
                 <EmptyState
                     icon="upload"
                     title="Todavía no cargaste su legajo"
-                    description="Subí fotos o PDF de sus documentos. El OCR los lee y los compara con la ficha."
+                    description="Subí fotos o PDF de sus documentos. La app los lee y los compara con la ficha."
                     action={<SubirArchivos texto="Subir documentos" variante="primary" ocupado={ocupado} onElegir={acciones.subir} />}
                 />
             ) : null}

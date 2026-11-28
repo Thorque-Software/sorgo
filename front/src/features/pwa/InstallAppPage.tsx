@@ -5,9 +5,9 @@ import { isIos, isSafariDesktop } from "./platform";
 import { useInstallPrompt } from "./useInstallPrompt";
 
 const BENEFITS: Array<{ icon: string; text: string }> = [
-    { icon: "layout-dashboard", text: "Abre a pantalla completa desde el ícono, sin la barra del navegador." },
-    { icon: "circle-check", text: "Arranca aunque no tengas conexión: la pantalla de la app queda guardada en el dispositivo." },
-    { icon: "download", text: "Se instala en el momento, sin pasar por una tienda de aplicaciones." }
+    { icon: "layout-dashboard", text: "Se abre a pantalla completa desde el ícono, sin la barra del navegador." },
+    { icon: "circle-check", text: "Si te quedás sin conexión, se abre igual y se actualiza sola cuando vuelve." },
+    { icon: "download", text: "Se instala en el momento, sin pasar por Play Store ni App Store." }
 ];
 
 // Instrucciones manuales para los navegadores que no ofrecen `beforeinstallprompt`
@@ -27,9 +27,9 @@ function manualSteps(): string[] {
         ];
     }
     return [
-        "Abrí esta pantalla en Chrome o Edge, en el teléfono o en la computadora.",
-        "Tocá el ícono de instalar de la barra de direcciones, o el menú del navegador.",
-        "Confirmá con «Instalar»: el ícono queda en tu inicio o escritorio."
+        "Abrí esta pantalla en Chrome o Edge, en el celular o en la computadora.",
+        "Tocá el ícono de instalar en la barra de direcciones o abrí el menú del navegador.",
+        "Confirmá con «Instalar». El ícono queda en la pantalla de inicio o en el escritorio."
     ];
 }
 
@@ -50,7 +50,7 @@ function InstallSteps() {
     return (
         <div className="flex flex-col gap-4">
             <p className="text-sm text-text-muted text-pretty">
-                Este navegador no ofrece el botón de instalación. Se puede instalar igual, en dos pasos:
+                Este navegador no muestra el botón de instalar. Podés instalarla igual:
             </p>
             <ol className="m-0 flex flex-col gap-2 pl-5 text-sm">
                 {manualSteps().map((step) => (
@@ -65,29 +65,28 @@ function InstallSteps() {
 
 // Pantalla dedicada a la instalación: explica qué gana la persona y ofrece el
 // prompt nativo cuando el navegador lo permite. Es la versión extensa de lo que
-// el aviso del feed ofrece en una línea.
+// InstallAppBanner ofrece en una línea.
 export function InstallAppPage() {
     const { canInstall, isInstalled, install } = useInstallPrompt();
 
     return (
         <>
-            <Topbar title="Instalar app" user={<AccountMenu />} />
+            <Topbar title="Instalar la app" user={<AccountMenu />} />
             <PageBody>
                 <Card
                     title="Sorgo en tu dispositivo"
-                    subtitle="Instalada se abre como una app, no como una pestaña."
                     actions={isInstalled ? <Badge tone="success" dot>Instalada</Badge> : null}
                 >
                     <div className="flex flex-col gap-5">
                         <BenefitList />
                         {isInstalled ? (
                             <p className="text-sm text-text-muted text-pretty">
-                                Ya la estás usando desde el ícono de este dispositivo y no hace falta hacer nada más.
+                                Ya estás usando la app instalada. No tenés que hacer nada más.
                             </p>
                         ) : canInstall ? (
                             <div>
                                 <Button iconStart="download" onClick={install}>
-                                    Instalar Sorgo
+                                    Instalar la app
                                 </Button>
                             </div>
                         ) : (

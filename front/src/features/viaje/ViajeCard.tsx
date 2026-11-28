@@ -7,6 +7,7 @@ import { EstadoViajeBadge } from "./EstadoViajeBadge";
 function cuandoEs(viaje: ViajeResumen): string {
     if (viaje.estado === "finalizado" && viaje.terminadoEn) return `Terminaste ${formatDiaYHora(viaje.terminadoEn)}`;
     if (viaje.estado === "en_curso" && viaje.salidaReal) return `Saliste ${formatDiaYHora(viaje.salidaReal)}`;
+    if (viaje.estado === "cancelado") return `Iba a salir ${formatDiaYHora(viaje.salidaPrevista)}`;
     return `Salís ${formatDiaYHora(viaje.salidaPrevista)}`;
 }
 
@@ -24,7 +25,7 @@ function Paradas({ viaje }: { viaje: ViajeResumen }) {
                         <span style={{ flex: 1 }}>{destino.nombre}</span>
                         {destino.turno && !completada ? (
                             <span style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
-                                Turno {destino.turno.slotInicio} · D{destino.turno.darsena}
+                                Turno {destino.turno.slotInicio} · dársena {destino.turno.darsena}
                             </span>
                         ) : null}
                     </li>
@@ -38,11 +39,12 @@ function Paradas({ viaje }: { viaje: ViajeResumen }) {
 // que ser grande.
 export function ViajeCard({ viaje }: { viaje: ViajeResumen }) {
     const ultimo = viaje.destinos[viaje.destinos.length - 1];
+    const desde = viaje.origen.nombre.replace("Acopio ", "");
 
     return (
         <Link to={`/viaje/${viaje.id}`} style={{ display: "block", color: "inherit", textDecoration: "none", borderRadius: "var(--radius-md)" }}>
             <Card
-                title={`${viaje.origen.nombre.replace("Acopio ", "")} → ${ultimo?.nombre ?? "sin destino"}`}
+                title={ultimo ? `${desde} a ${ultimo.nombre}` : desde}
                 subtitle={cuandoEs(viaje)}
                 actions={<EstadoViajeBadge estado={viaje.estado} />}
                 footer={

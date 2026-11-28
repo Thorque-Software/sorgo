@@ -7,31 +7,26 @@ export function BarrasPorCantidad({ filas, titulo }: { filas: Fila[]; titulo: st
     const maximo = Math.max(1, ...filas.map((f) => f.cantidad));
 
     return (
-        <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: "0 var(--space-2)" }} aria-label={titulo}>
-            <tbody>
-                {filas.map(({ etiqueta, cantidad }) => (
-                    <tr key={etiqueta} title={`${etiqueta}: ${cantidad}`}>
-                        <th scope="row" style={{ textAlign: "left", fontWeight: "var(--weight-medium)", fontSize: "var(--text-sm)", width: "34%", paddingRight: "var(--space-3)" }}>
-                            {etiqueta}
-                        </th>
-                        <td style={{ width: "100%" }}>
-                            <div
-                                aria-hidden
-                                style={{
-                                    height: 10,
-                                    width: `${(cantidad / maximo) * 100}%`,
-                                    minWidth: cantidad > 0 ? 4 : 0,
-                                    background: "var(--ruta-500)",
-                                    borderRadius: "0 4px 4px 0"
-                                }}
-                            />
-                        </td>
-                        <td style={{ paddingLeft: "var(--space-3)", textAlign: "right", fontVariantNumeric: "tabular-nums", fontWeight: "var(--weight-semibold)" }}>
-                            {cantidad}
-                        </td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
+        <ul aria-label={titulo} style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+            {filas.map(({ etiqueta, cantidad }) => (
+                <li
+                    key={etiqueta}
+                    style={{ display: "grid", gridTemplateColumns: "minmax(0, 34%) minmax(0, 1fr) auto", alignItems: "center", gap: "var(--space-3)" }}
+                >
+                    <span style={{ fontWeight: "var(--weight-medium)", fontSize: "var(--text-sm)", overflowWrap: "anywhere" }}>{etiqueta}</span>
+                    <span
+                        aria-hidden
+                        style={{
+                            height: 10,
+                            width: `${(cantidad / maximo) * 100}%`,
+                            minWidth: cantidad > 0 ? 4 : 0,
+                            background: "var(--ruta-500)",
+                            borderRadius: "0 4px 4px 0"
+                        }}
+                    />
+                    <span style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", fontWeight: "var(--weight-semibold)" }}>{cantidad}</span>
+                </li>
+            ))}
+        </ul>
     );
 }

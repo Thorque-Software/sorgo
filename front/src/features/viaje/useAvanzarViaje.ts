@@ -21,7 +21,7 @@ export function useAvanzarViaje({ avanzar, notificar, alTerminar }: Dependencias
             .then(({ message }) => notificar("success", message))
             .catch((error: unknown) => {
                 const yaAvanzo = error instanceof ApiError && error.status === 409;
-                notificar(yaAvanzo ? "warning" : "error", error instanceof Error ? error.message : "No pudimos guardar el paso");
+                notificar(yaAvanzo ? "warning" : "error", error instanceof Error ? error.message : "No pudimos guardar lo que marcaste. Probá de nuevo.");
             })
             .finally(() => {
                 setEnviando(false);
