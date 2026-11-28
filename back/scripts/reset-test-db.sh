@@ -22,9 +22,9 @@ dropdb -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" --if-exists --force "$TEST_DB_N
 createdb -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" "$TEST_DB_NAME"
 
 echo "Migrando..."
-DB_NAME="$TEST_DB_NAME" npx drizzle-kit migrate
+DB_NAME="$TEST_DB_NAME" bunx drizzle-kit migrate
 
 echo "Seedeando..."
-DB_NAME="$TEST_DB_NAME" npx ts-node seeders/index.ts
+DB_NAME="$TEST_DB_NAME" bun seeders/index.ts
 
 echo "Listo: $TEST_DB_NAME con datos de seed."

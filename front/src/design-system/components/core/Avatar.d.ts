@@ -1,4 +1,4 @@
-/** Initials-only circular avatar — Epublit never stores user photos. */
+/** Initials-only circular avatar — Sorgo never stores user photos. */
 export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** Full name; first two words become the initials. */
   name: string;

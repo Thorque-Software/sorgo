@@ -6,12 +6,12 @@ export function Switch({ label, checked, disabled, onChange, style, ...rest }) {
       <input type="checkbox" checked={!!checked} disabled={disabled} onChange={onChange} style={{position:'absolute',opacity:0,width:0,height:0}} />
       <span style={{
         position:'relative', width:34, height:19, borderRadius:'var(--radius-pill)',
-        background: checked ? 'var(--pino-600)' : 'var(--papel-300)',
+        background: checked ? 'var(--ruta-600)' : 'var(--asfalto-300)',
         transition:'background-color var(--dur-fast) var(--ease-standard)', flex:'0 0 auto',
       }}>
         <span style={{
           position:'absolute', top:2, left: checked ? 17 : 2, width:15, height:15,
-          borderRadius:'var(--radius-pill)', background:'var(--papel-0)', boxShadow:'var(--shadow-sm)',
+          borderRadius:'var(--radius-pill)', background:'var(--asfalto-0)', boxShadow:'var(--shadow-sm)',
           transition:'left var(--dur-fast) var(--ease-standard)',
         }} />
       </span>

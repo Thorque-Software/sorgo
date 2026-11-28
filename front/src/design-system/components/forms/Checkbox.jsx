@@ -10,13 +10,13 @@ export function Checkbox({ label, checked, indeterminate, disabled, onChange, st
       <span style={{
         display:'inline-flex',alignItems:'center',justifyContent:'center',width:17,height:17,
         borderRadius:'var(--radius-xs)',
-        background: on ? 'var(--pino-600)' : 'var(--papel-0)',
-        border:'1px solid '+(on ? 'var(--pino-600)' : 'var(--border-strong)'),
+        background: on ? 'var(--ruta-600)' : 'var(--asfalto-0)',
+        border:'1px solid '+(on ? 'var(--ruta-600)' : 'var(--border-strong)'),
         boxShadow: on ? 'none' : 'var(--shadow-inset)',
         transition:'var(--transition-control)', flex:'0 0 auto',
       }}>
-        {indeterminate ? <span style={{width:8,height:2,background:'var(--papel-0)',borderRadius:1}} />
-          : checked ? <Icon name="check" size={12} color="var(--papel-0)" /> : null}
+        {indeterminate ? <span style={{width:8,height:2,background:'var(--asfalto-0)',borderRadius:1}} />
+          : checked ? <Icon name="check" size={12} color="var(--asfalto-0)" /> : null}
       </span>
       {label ? <span style={{fontSize:'var(--text-sm)',color:'var(--text-body)'}}>{label}</span> : null}
     </label>

@@ -33,8 +33,8 @@ cat <<EOF > migrations/local/meta/_journal.json
 EOF
 
 # ⚡ Generar tablas locales
-npx drizzle-kit push
+bunx drizzle-kit push
 
 echo "✅ Base de datos y Drizzle reseteados correctamente."
 
-npm run seed
+bun run seed

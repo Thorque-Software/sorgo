@@ -1,11 +1,31 @@
 name: ci
 
-# Antes de mergear: lint, tipos y tests del back, y que el front compile.
+# Antes de mergear: formato de los commits, lint, tipos y tests del back, y que el front compile.
 on:
     pull_request:
     workflow_dispatch:
 
 jobs:
+    commits:
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - name: Validar asuntos de commit
+              env:
+                  BASE: ${{ github.event.pull_request.base.sha }}
+                  HEAD: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  status=0
+                  msg=$(mktemp)
+                  for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+                    git log -1 --format=%s "$sha" > "$msg"
+                    sh .githooks/commit-msg "$msg" || status=1
+                  done
+                  exit $status
+
     back:
         runs-on: ubuntu-latest
         defaults:
@@ -25,17 +45,16 @@ jobs:
                     --health-timeout 5s
                     --health-retries 10
         steps:
-            - uses: actions/checkout@v4
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@v7
+            - uses: oven-sh/setup-bun@v2
               with:
-                  node-version: 22
-                  cache: npm
-                  cache-dependency-path: back/package-lock.json
-            - run: npm ci
+                  bun-version-file: back/package.json
+            - run: bun install --frozen-lockfile
             - run: cp .env.example .env
-            - run: npm run lint
-            - run: npx tsc --noEmit
-            - run: npm test
+            - run: bun run lint
+            - run: bunx tsc --noEmit
+            # `bun test` es el runner propio de bun: los tests son de vitest.
+            - run: bun run test
 
     front:
         runs-on: ubuntu-latest
@@ -43,12 +62,10 @@ jobs:
             run:
                 working-directory: front
         steps:
-            - uses: actions/checkout@v4
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@v7
+            - uses: oven-sh/setup-bun@v2
               with:
-                  node-version: 22
-                  cache: npm
-                  cache-dependency-path: front/package-lock.json
-            - run: npm ci
-            - run: npm run lint
-            - run: npm run build
+                  bun-version-file: front/package.json
+            - run: bun install --frozen-lockfile
+            - run: bun run lint
+            - run: bun run build

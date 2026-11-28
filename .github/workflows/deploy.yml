@@ -9,9 +9,10 @@ name: deploy
 on:
     push:
         branches: [dev, staging, main]
-        # Cambiar sólo workflows no tiene que disparar un deploy.
+        # Cambiar sólo workflows o documentación no tiene que disparar un deploy.
         paths-ignore:
             - ".github/workflows/**"
+            - "docs/**"
     workflow_dispatch:
 
 concurrency:

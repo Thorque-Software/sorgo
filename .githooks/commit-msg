@@ -1,0 +1,16 @@
+#!/bin/sh
+# Mismo chequeo local (core.hooksPath) y en CI (.github/workflows/ci.yml).
+subject=$(head -n 1 "$1")
+
+case "$subject" in
+    "Merge "*) exit 0 ;;
+esac
+
+if printf '%s\n' "$subject" | grep -Eq '^(ADD|FIX|REFACTOR|DELETE): [^ ].*[^.]$'; then
+    exit 0
+fi
+
+echo "Asunto de commit inválido: \"$subject\"" >&2
+echo "Formato: TIPO: descripción, con TIPO = ADD | FIX | REFACTOR | DELETE y sin punto final." >&2
+echo "Ejemplo: FIX: reintentar la conexión a la base al arrancar" >&2
+exit 1

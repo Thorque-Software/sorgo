@@ -1,17 +1,13 @@
-import React from 'react';
-
-// Lockup blanco: es el único activo de marca existente y está pensado para
-// fondo oscuro (ver readme.md, "Faltantes de marca"). Por eso este
-// componente se usa sobre --pino-900/--papel-900 y nunca sobre superficies
-// claras, donde el wordmark blanco desaparece.
-//
-// La URL se resuelve con `import.meta.url` (no con un path relativo suelto)
-// para que siga siendo válida en cualquier ruta de la app, igual que en Icon.
-const lockupUrl = new URL('../../assets/logo-epublit-lockup-light.png', import.meta.url).href;
-
-export function BrandLockup({ height = 22, alt = 'Epublit', style, ...rest }) {
+// Escudo de ruta + nombre: la marca habla el mismo idioma que la cartelería vial.
+export function BrandLockup({ height = 24, inverse = false, style, ...rest }) {
+  const fg = inverse ? 'var(--asfalto-0)' : 'var(--asfalto-900)';
   return (
-    <img src={lockupUrl} alt={alt} {...rest}
-      style={{ height, width: 'auto', display: 'block', ...style }} />
+    <span role="img" aria-label="Sorgo" {...rest} style={{display:'inline-flex',alignItems:'center',gap:Math.round(height*0.35),color:fg,...style}}>
+      <svg width={Math.round(height*0.9)} height={height} viewBox="0 0 36 40" aria-hidden="true">
+        <path d="M2 2h32v20c0 9-7.2 15.2-16 16C9.2 37.2 2 31 2 22z" fill="var(--ruta-700)" stroke={inverse ? 'var(--asfalto-0)' : 'var(--ruta-700)'} strokeWidth="3" strokeLinejoin="round"/>
+        <path d="M18 30V13M18 19c-3-1-5-3-6-6M18 16c3-1 5-3 6-6" fill="none" stroke="var(--senal-400)" strokeWidth="3" strokeLinecap="round"/>
+      </svg>
+      <span style={{font:`var(--weight-black) ${Math.round(height*0.82)}px/1 var(--font-display)`,letterSpacing:'var(--tracking-wide)'}}>SORGO</span>
+    </span>
   );
 }

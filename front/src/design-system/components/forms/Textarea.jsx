@@ -8,8 +8,8 @@ export function Textarea({ invalid, rows=4, style, ...rest }) {
       style={{
         width:'100%', padding:'9px 10px', resize:'vertical',
         fontFamily:'var(--font-body)', fontSize:'var(--text-sm)', lineHeight:'var(--leading-normal)',
-        color:'var(--text-body)', background:'var(--papel-0)',
-        border:'1px solid '+(invalid ? 'var(--border-error)' : f ? 'var(--pino-500)' : 'var(--border-default)'),
+        color:'var(--text-body)', background:'var(--asfalto-0)',
+        border:'1px solid '+(invalid ? 'var(--border-error)' : f ? 'var(--ruta-500)' : 'var(--border-default)'),
         borderRadius:'var(--radius-sm)', outline:'none',
         boxShadow: f ? 'var(--ring-focus)' : 'var(--shadow-inset)',
         transition:'var(--transition-control)', ...style,

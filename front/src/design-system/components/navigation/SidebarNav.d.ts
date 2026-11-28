@@ -18,7 +18,6 @@ export interface SidebarNavProps extends React.HTMLAttributes<HTMLElement> {
   value?: string;
   onChange?: (value: string) => void;
   /** Path to the white lockup PNG, relative to the consuming file. */
-  logoSrc?: string;
   /** Bottom block — usually the user row. */
   footer?: React.ReactNode;
 }

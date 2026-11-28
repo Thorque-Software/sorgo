@@ -1,57 +1,58 @@
 :root{
-  /* ---- Brand: pino (deep green from the Epublit mark) ---- */
-  --pino-50:#EEF6F5;--pino-100:#D9EAE8;--pino-200:#B5D5D2;--pino-300:#8CC3BF;
-  --pino-400:#4F9E99;--pino-500:#2C7975;--pino-600:#22605D;--pino-700:#1C4F4C;
-  --pino-800:#17403E;--pino-900:#12302F;--pino-950:#0C2120;
+  /* ---- ruta: verde de los carteles de Vialidad Nacional ---- */
+  --ruta-50:#EAF4EE;--ruta-100:#CFE6D8;--ruta-200:#9FCCB2;--ruta-300:#6AAF89;
+  --ruta-400:#3A9163;--ruta-500:#187A4C;--ruta-600:#0B6A40;--ruta-700:#0B5E3B;
+  --ruta-800:#0A4B30;--ruta-900:#083A26;--ruta-950:#05261A;
 
-  /* ---- Brand: violeta (secondary accent) ---- */
-  --violeta-50:#F4F1FC;--violeta-100:#E7E2F7;--violeta-200:#D0C7EF;--violeta-300:#B3A8E0;
-  --violeta-400:#8878CE;--violeta-500:#6E5CBC;--violeta-600:#5B4BA8;--violeta-700:#4B3A92;
-  --violeta-800:#3C2E75;--violeta-900:#2E2359;--violeta-950:#1E1740;
+  /* ---- senal: amarillo de las señales de advertencia ---- */
+  --senal-50:#FFF9DB;--senal-100:#FFF0A8;--senal-200:#FFE470;--senal-300:#FFD83D;
+  --senal-400:#F5C400;--senal-500:#E0AE00;--senal-600:#B88C00;--senal-700:#8A6800;
+  --senal-800:#6B5100;--senal-900:#4A3800;--senal-950:#2E2300;
 
-  /* ---- Neutrals: papel (warm paper white -> ink) ---- */
-  --papel-0:#FFFFFF;--papel-50:#F9F8F4;--papel-100:#F2F1EB;--papel-200:#E6E4DC;
-  --papel-300:#D3D1C7;--papel-400:#AFADA3;--papel-500:#87857C;--papel-600:#63625B;
-  --papel-700:#454440;--papel-800:#2A2A27;--papel-900:#1A1D1C;
+  /* ---- servicio: azul de los carteles de servicios ---- */
+  --servicio-50:#E8F0FA;--servicio-100:#CCDDF3;--servicio-200:#9BBCE6;--servicio-500:#2D6CC0;
+  --servicio-600:#1F57A8;--servicio-700:#18468A;--servicio-800:#12356A;
+
+  /* ---- asfalto: neutros fríos, del blanco del cartel a la tinta ---- */
+  --asfalto-0:#FFFFFF;--asfalto-50:#F2F3F1;--asfalto-100:#E6E8E5;--asfalto-200:#D5D8D4;
+  --asfalto-300:#BCC0BB;--asfalto-400:#959A94;--asfalto-500:#6F746E;--asfalto-600:#545852;
+  --asfalto-700:#3B3F3A;--asfalto-800:#262925;--asfalto-900:#111311;
 
   /* ---- Raw semantic hues ---- */
-  --exito-600:#2C7975;--exito-100:#D9EAE8;
-  --aviso-600:#B4791C;--aviso-100:#FBEFD6;
-  --error-600:#A8332B;--error-100:#F8E3E1;
-  --info-600:#5B4BA8;--info-100:#E7E2F7;
+  --exito-600:#0B6A40;--exito-100:#CFE6D8;
+  --aviso-600:#8A6800;--aviso-100:#FFF0A8;
+  --error-600:#B3261E;--error-100:#FBE4E2;
+  --info-600:#1F57A8;--info-100:#E8F0FA;
 
   /* ================= Semantic aliases ================= */
-  /* Surfaces */
-  --surface-page:var(--papel-50);
-  --surface-card:var(--papel-0);
-  --surface-sunken:var(--papel-100);
-  --surface-inverse:var(--pino-900);
-  --surface-brand:var(--pino-600);
-  --surface-brand-soft:var(--pino-50);
-  --surface-accent:var(--violeta-600);
-  --surface-accent-soft:var(--violeta-50);
-  --surface-hover:var(--papel-100);
-  --surface-selected:var(--pino-50);
+  --surface-page:var(--asfalto-50);
+  --surface-card:var(--asfalto-0);
+  --surface-sunken:var(--asfalto-100);
+  --surface-inverse:var(--ruta-700);
+  --surface-brand:var(--ruta-700);
+  --surface-brand-soft:var(--ruta-50);
+  --surface-accent:var(--senal-400);
+  --surface-accent-soft:var(--senal-50);
+  --surface-hover:var(--asfalto-100);
+  --surface-selected:var(--ruta-50);
 
-  /* Text */
-  --text-body:var(--papel-900);
-  --text-muted:var(--papel-600);
-  --text-subtle:var(--papel-500);
-  --text-inverse:var(--papel-50);
-  --text-brand:var(--pino-600);
-  --text-accent:var(--violeta-700);
-  --text-link:var(--pino-600);
-  --text-link-hover:var(--pino-800);
+  --text-body:var(--asfalto-900);
+  --text-muted:var(--asfalto-600);
+  --text-subtle:var(--asfalto-500);
+  --text-inverse:var(--asfalto-0);
+  --text-brand:var(--ruta-700);
+  --text-accent:var(--senal-800);
+  --text-link:var(--ruta-700);
+  --text-link-hover:var(--ruta-900);
   --text-error:var(--error-600);
   --text-success:var(--exito-600);
   --text-warning:var(--aviso-600);
 
-  /* Borders */
-  --border-subtle:var(--papel-200);
-  --border-default:var(--papel-300);
-  --border-strong:var(--papel-400);
-  --border-brand:var(--pino-600);
-  --border-accent:var(--violeta-600);
+  --border-subtle:var(--asfalto-200);
+  --border-default:var(--asfalto-300);
+  --border-strong:var(--asfalto-500);
+  --border-brand:var(--ruta-700);
+  --border-accent:var(--senal-500);
   --border-error:var(--error-600);
-  --focus-ring:var(--violeta-500);
+  --focus-ring:var(--asfalto-900);
 }

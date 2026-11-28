@@ -15,10 +15,10 @@ export function InstallAppBanner() {
     return (
         <Card>
             <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-                <Icon name="download" size={20} color="var(--pino-600)" />
+                <Icon name="download" size={20} color="var(--ruta-600)" />
                 <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ margin: 0, fontSize: "var(--text-sm)", fontWeight: "var(--weight-medium)" }}>
-                        Instalá Epublit en este dispositivo
+                        Instalá Sorgo en este dispositivo
                     </p>
                     <p style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>
                         Abre desde el ícono y arranca aunque no tengas conexión.

@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "oxc", "import"],
+  "categories": { "correctness": "error" },
+  "jsPlugins": ["./eslint-rules/index.js"],
+  "rules": {
+    "import/no-cycle": "error",
+    "complexity": ["warn", { "max": 10 }],
+    "local/no-redundant-wrapper": "error",
+    "local/no-spread-await": "error",
+    "local/no-large-ternary": "error"
+  }
+}

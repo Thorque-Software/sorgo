@@ -19,7 +19,7 @@ export function SessionUser({ name = '', caption, onLogout, logoutLabel = 'Cerra
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{
           display: 'block', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)',
-          color: 'var(--papel-50)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+          color: 'var(--asfalto-50)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>{name}</span>
         {caption ? (
           <span style={{
@@ -42,7 +42,7 @@ export function SessionUser({ name = '', caption, onLogout, logoutLabel = 'Cerra
           cursor: 'pointer', transition: 'var(--transition-control)',
         }}
       >
-        <Icon name="log-out" size={16} color={hover ? 'var(--papel-0)' : 'rgba(217,234,232,.75)'} />
+        <Icon name="log-out" size={16} color={hover ? 'var(--asfalto-0)' : 'rgba(217,234,232,.75)'} />
       </button>
     </div>
   );

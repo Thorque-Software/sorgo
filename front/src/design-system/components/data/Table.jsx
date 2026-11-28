@@ -28,7 +28,7 @@ export function Table({ columns=[], rows=[], selectable, dense, onRowClick, empt
         <thead>
           <tr>
             {selectable ? (
-              <th style={{width:40, padding:pad, background:'var(--papel-50)', borderBottom:'1px solid var(--border-subtle)'}}>
+              <th style={{width:40, padding:pad, background:'var(--asfalto-50)', borderBottom:'1px solid var(--border-subtle)'}}>
                 <Checkbox checked={allSelected} indeterminate={someSelected} onChange={toggleAll} />
               </th>
             ) : null}
@@ -37,7 +37,7 @@ export function Table({ columns=[], rows=[], selectable, dense, onRowClick, empt
                 textAlign: c.align || 'left', padding:pad, whiteSpace:'nowrap',
                 fontSize:'var(--text-2xs)', fontWeight:'var(--weight-semibold)',
                 letterSpacing:'var(--tracking-caps)', textTransform:'uppercase',
-                color:'var(--text-muted)', background:'var(--papel-50)',
+                color:'var(--text-muted)', background:'var(--asfalto-50)',
                 borderBottom:'1px solid var(--border-subtle)',
                 width: c.width,
               }}>{c.header}</th>
@@ -54,7 +54,7 @@ export function Table({ columns=[], rows=[], selectable, dense, onRowClick, empt
               onMouseEnter={()=>setHover(ri)} onMouseLeave={()=>setHover(-1)}
               onClick={onRowClick ? ()=>onRowClick(r,ri) : undefined}
               style={{
-                background: hover===ri ? 'var(--papel-50)' : 'transparent',
+                background: hover===ri ? 'var(--asfalto-50)' : 'transparent',
                 cursor: onRowClick ? 'pointer' : 'default',
                 transition:'background-color var(--dur-instant) var(--ease-standard)',
               }}>

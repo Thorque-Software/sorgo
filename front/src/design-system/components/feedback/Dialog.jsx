@@ -31,7 +31,7 @@ export function Dialog({ open=true, title, description, footer, width=520, onClo
         </header>
         <div style={{padding:'var(--space-2) var(--space-5) var(--space-5)',overflowY:'auto',flex:'1 1 auto',minHeight:0}}>{children}</div>
         {footer ? (
-          <footer style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)',flex:'0 0 auto',padding:'var(--space-4) var(--space-5)',borderTop:'1px solid var(--border-subtle)',background:'var(--papel-50)'}}>{footer}</footer>
+          <footer style={{display:'flex',justifyContent:'flex-end',gap:'var(--space-2)',flex:'0 0 auto',padding:'var(--space-4) var(--space-5)',borderTop:'1px solid var(--border-subtle)',background:'var(--asfalto-50)'}}>{footer}</footer>
         ) : null}
       </div>
     </div>

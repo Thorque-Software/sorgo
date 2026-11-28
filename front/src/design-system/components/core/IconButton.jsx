@@ -13,8 +13,8 @@ export function IconButton({ icon, label, size='md', variant='ghost', active, di
       style={{
         display:'inline-flex', alignItems:'center', justifyContent:'center',
         width:s.b, height:s.b, padding:0, borderRadius:'var(--radius-sm)',
-        color: solid ? 'var(--papel-0)' : active ? 'var(--text-brand)' : 'var(--text-muted)',
-        background: solid ? (h?'var(--pino-700)':'var(--pino-600)') : active ? 'var(--pino-50)' : h ? 'var(--surface-hover)' : 'transparent',
+        color: solid ? 'var(--asfalto-0)' : active ? 'var(--text-brand)' : 'var(--text-muted)',
+        background: solid ? (h?'var(--ruta-700)':'var(--ruta-600)') : active ? 'var(--ruta-50)' : h ? 'var(--surface-hover)' : 'transparent',
         border:'1px solid '+(variant==='outline' ? 'var(--border-default)' : 'transparent'),
         cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1,
         transition:'var(--transition-control)', ...style,

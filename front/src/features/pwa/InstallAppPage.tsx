@@ -46,7 +46,7 @@ function BenefitList() {
         >
             {BENEFITS.map((benefit) => (
                 <li key={benefit.icon} style={{ display: "flex", alignItems: "flex-start", gap: "var(--space-3)" }}>
-                    <Icon name={benefit.icon} size={18} color="var(--pino-600)" style={{ marginTop: 1 }} />
+                    <Icon name={benefit.icon} size={18} color="var(--ruta-600)" style={{ marginTop: 1 }} />
                     <span style={{ fontSize: "var(--text-sm)", textWrap: "pretty" }}>{benefit.text}</span>
                 </li>
             ))}
@@ -105,7 +105,7 @@ export function InstallAppPage() {
                     }}
                 >
                     <Card
-                        title="Epublit en tu dispositivo"
+                        title="Sorgo en tu dispositivo"
                         subtitle="Instalada se abre como una app, no como una pestaña."
                         actions={isInstalled ? <Badge tone="success" dot>Instalada</Badge> : null}
                     >
@@ -118,7 +118,7 @@ export function InstallAppPage() {
                             ) : canInstall ? (
                                 <div>
                                     <Button iconStart="download" onClick={install}>
-                                        Instalar Epublit
+                                        Instalar Sorgo
                                     </Button>
                                 </div>
                             ) : (

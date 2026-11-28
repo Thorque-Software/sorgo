@@ -88,9 +88,9 @@ export function PhotoUpload({ value, onSelect, onRemove, onRejected, maxSizeMb, 
         onDrop={(e) => { e.preventDefault(); setDragOver(false); !disabled && handleFiles(e.dataTransfer.files); }}
         style={{
           width: 96, height: 96, flex: '0 0 auto', overflow: 'hidden', cursor: disabled ? 'not-allowed' : 'pointer',
-          borderRadius: 'var(--radius-pill)', border: '1px solid ' + (invalid ? 'var(--border-error)' : dragOver ? 'var(--pino-500)' : 'var(--border-subtle)'),
+          borderRadius: 'var(--radius-pill)', border: '1px solid ' + (invalid ? 'var(--border-error)' : dragOver ? 'var(--ruta-500)' : 'var(--border-subtle)'),
           boxShadow: dragOver ? 'var(--ring-focus)' : 'var(--shadow-xs)',
-          background: showPhoto ? 'var(--papel-0)' : 'var(--pino-100)',
+          background: showPhoto ? 'var(--asfalto-0)' : 'var(--ruta-100)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           transition: 'var(--transition-control)',
         }}
@@ -98,7 +98,7 @@ export function PhotoUpload({ value, onSelect, onRemove, onRejected, maxSizeMb, 
         {showPhoto ? (
           <img src={value} alt="" onError={() => setImgFailed(true)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
-          <Icon name="user-round" size={32} color="var(--pino-700)" style={{ opacity: 0.7 }} />
+          <Icon name="user-round" size={32} color="var(--ruta-700)" style={{ opacity: 0.7 }} />
         )}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', paddingTop: 2 }}>
@@ -109,7 +109,7 @@ export function PhotoUpload({ value, onSelect, onRemove, onRejected, maxSizeMb, 
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 6, height: 'var(--height-control-sm)', padding: '0 10px',
             fontFamily: 'var(--font-body)', fontSize: 'var(--text-xs)', fontWeight: 'var(--weight-semibold)',
-            color: 'var(--text-body)', background: 'var(--papel-0)', border: '1px solid var(--border-default)',
+            color: 'var(--text-body)', background: 'var(--asfalto-0)', border: '1px solid var(--border-default)',
             borderRadius: 'var(--radius-sm)', boxShadow: 'var(--shadow-xs)', cursor: disabled ? 'not-allowed' : 'pointer',
             opacity: disabled ? 0.65 : 1, transition: 'var(--transition-control)',
           }}

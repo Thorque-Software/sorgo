@@ -1,7 +1,4 @@
-// Barrel único del sistema de diseño: se importa siempre desde acá
-// ("./design-system" o "../design-system"), nunca apuntando directo a un
-// archivo dentro de components/**. Esa regla está reforzada en
-// adherence.oxlintrc.json (no-restricted-imports).
+// Barrel único: el sistema de diseño se importa siempre desde acá, nunca desde un archivo de components/**.
 export { Avatar } from "./components/core/Avatar.jsx";
 export { Badge } from "./components/core/Badge.jsx";
 export { BrandLockup } from "./components/core/BrandLockup.jsx";
@@ -11,7 +8,6 @@ export { Icon } from "./components/core/Icon.jsx";
 export { IconButton } from "./components/core/IconButton.jsx";
 export { LikeButton } from "./components/core/LikeButton.jsx";
 export { Skeleton } from "./components/core/Skeleton.jsx";
-export { StatCard } from "./components/core/StatCard.jsx";
 
 export { EmptyState } from "./components/data/EmptyState.jsx";
 export { Pagination } from "./components/data/Pagination.jsx";
@@ -24,12 +20,10 @@ export { Tooltip } from "./components/feedback/Tooltip.jsx";
 
 export { Checkbox } from "./components/forms/Checkbox.jsx";
 export { Combobox } from "./components/forms/Combobox.jsx";
-export { CoverUpload } from "./components/forms/CoverUpload.jsx";
 export { Field } from "./components/forms/Field.jsx";
 export { Input } from "./components/forms/Input.jsx";
 export { PasswordField } from "./components/forms/PasswordField.jsx";
 export { PhotoUpload } from "./components/forms/PhotoUpload.jsx";
-export { QuantityStepper } from "./components/forms/QuantityStepper.jsx";
 export { Radio } from "./components/forms/Radio.jsx";
 export { Select } from "./components/forms/Select.jsx";
 export { SegmentedControl } from "./components/forms/SegmentedControl.jsx";
@@ -41,3 +35,7 @@ export { SessionUser } from "./components/navigation/SessionUser.jsx";
 export { SidebarNav } from "./components/navigation/SidebarNav.jsx";
 export { Tabs } from "./components/navigation/Tabs.jsx";
 export { Topbar } from "./components/navigation/Topbar.jsx";
+
+export { KmPosts } from "./components/route/KmPosts.jsx";
+export { RoadNotice } from "./components/route/RoadNotice.jsx";
+export { RouteSign } from "./components/route/RouteSign.jsx";

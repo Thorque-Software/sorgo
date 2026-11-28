@@ -37,7 +37,7 @@ export function LoginPage() {
     };
 
     return (
-        <AuthShell eyebrow="Iniciar sesión" title="Entrá a tu cuenta" subtitle="Usá el usuario y la contraseña con los que te registraste.">
+        <AuthShell title="Entrá a tu cuenta" subtitle="Usá el usuario y la contraseña con los que te registraste.">
             <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
                 {error ? <Alert tone="error" title="No pudimos iniciar tu sesión">{error}</Alert> : null}
 

@@ -20,7 +20,7 @@ export function Card({ title, subtitle, actions, footer, padded=true, children, 
       ) : null}
       <div style={{padding: padded ? 'var(--space-5)' : 0}}>{children}</div>
       {footer ? (
-        <footer style={{padding:'var(--space-3) var(--space-5)',borderTop:'1px solid var(--border-subtle)',background:'var(--papel-50)',fontSize:'var(--text-xs)',color:'var(--text-muted)'}}>{footer}</footer>
+        <footer style={{padding:'var(--space-3) var(--space-5)',borderTop:'1px solid var(--border-subtle)',background:'var(--asfalto-50)',fontSize:'var(--text-xs)',color:'var(--text-muted)'}}>{footer}</footer>
       ) : null}
     </section>
   );

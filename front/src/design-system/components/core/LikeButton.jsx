@@ -26,7 +26,7 @@ export function LikeButton({ liked = false, count: total = 0, onToggle, pending 
   // in-hoverable pero no `disabled`: deshabilitarlo de verdad le sacaría el
   // foco al usuario de teclado justo después de reaccionar.
   const background = liked
-    ? (hover && !blocked ? 'var(--pino-100)' : 'var(--surface-selected)')
+    ? (hover && !blocked ? 'var(--ruta-100)' : 'var(--surface-selected)')
     : (hover && !blocked ? 'var(--surface-hover)' : 'transparent');
 
   return (
@@ -49,7 +49,7 @@ export function LikeButton({ liked = false, count: total = 0, onToggle, pending 
         fontFamily: 'var(--font-body)', fontSize: s.font,
         color: liked ? 'var(--text-brand)' : 'var(--text-muted)',
         background,
-        border: '1px solid ' + (liked ? 'var(--pino-100)' : 'transparent'),
+        border: '1px solid ' + (liked ? 'var(--ruta-100)' : 'transparent'),
         borderRadius: 'var(--radius-sm)',
         cursor: blocked ? (pending ? 'progress' : 'not-allowed') : 'pointer',
         opacity: disabled ? 0.65 : 1,

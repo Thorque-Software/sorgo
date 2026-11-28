@@ -10,4 +10,4 @@ source .env
 set +a
 
 ./scripts/reset-test-db.sh
-NODE_ENV=dev DB_NAME="${TEST_DB_NAME:-${DB_NAME}_test}" npx vitest run "$@"
+NODE_ENV=dev DB_NAME="${TEST_DB_NAME:-${DB_NAME}_test}" bunx vitest run "$@"

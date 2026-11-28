@@ -37,7 +37,7 @@ export function AppLayout() {
                     minWidth: 0,
                     fontSize: "var(--text-sm)",
                     fontWeight: "var(--weight-medium)",
-                    color: "var(--papel-100)",
+                    color: "var(--asfalto-100)",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap"
@@ -49,14 +49,14 @@ export function AppLayout() {
                 icon="log-out"
                 label="Cerrar sesión"
                 size="sm"
-                style={{ color: "var(--papel-300)" }}
+                style={{ color: "var(--asfalto-300)" }}
                 onClick={handleLogout}
             />
         </div>
     );
 
     return (
-        <div style={{ display: "flex", minHeight: "100vh", background: "var(--papel-50)" }}>
+        <div style={{ display: "flex", minHeight: "100vh", background: "var(--asfalto-50)" }}>
             <SidebarNav
                 items={NAV_ITEMS}
                 value={currentSection(location.pathname)}

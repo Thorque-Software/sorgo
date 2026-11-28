@@ -28,20 +28,68 @@ cp back/.env.example back/.env
 cp front/.env.example front/.env
 ln -s back/.env .env            # docker compose lee el .env de la raíz
 
-docker compose up -d postgresdb
-cd back && npm install && npm run db:migrate:run && npm run seed && npm run dev
-cd front && npm install && npm run dev
+docker --context kiri compose up -d postgresdb   # local: Docker de Kiri (WSL2)
+cd back && bun install && bun run db:migrate:run && bun run seed && bun run dev
+cd front && bun install && bun run dev
 ```
+
+En local los contenedores corren en Kiri (`docker --context kiri ...`, o
+`docker context use kiri` una vez). Kiri tiene que estar levantado. Docker
+Desktop queda sólo para lo que Kiri no soporte.
+
+Se usa [bun](https://bun.com) para instalar y correr scripts, en local y en CI
+(nunca npm ni npx). La versión está en el campo `packageManager` de cada
+`package.json`. Cada paquete tiene su propio `bun.lock` porque las imágenes
+de Docker se construyen con `back/` y `front/` como contexto.
 
 El seed crea `usuario_uno` y `usuario_dos` (password `seed12345`).
 
 ## Tests
 
 ```bash
-cd back && npm test
+cd back && bun run test
 ```
 
+Es `bun run test`, no `bun test`: el segundo es el runner propio de bun y
+los tests son de vitest.
+
 Recrea la base `<DB_NAME>_test`, la migra, la seedea y corre vitest.
+
+## Herramientas
+
+- **TypeScript 7** (`tsc` nativo) en back y front: `bunx tsc --noEmit` en el
+  back, `bun run build` (`tsc -b`) en el front. TS 7.0 no trae la API JS de
+  TypeScript, así que no se suman herramientas que la importen
+  (typescript-eslint, ts-node, madge, eslint-plugin-sonarjs).
+- **Lint:** oxlint en los dos paquetes (`bun run lint`). En el back carga las
+  reglas propias de `back/eslint-rules/` como plugin JS y chequea ciclos de
+  imports con `import/no-cycle`.
+- En local el back corre directo con bun (`bun --watch src/index.ts`). La
+  imagen de producción compila con `tsc` y corre en Node 24.
+
+## Commits
+
+El asunto es `TIPO: descripción`, con `TIPO` uno de:
+
+| Tipo | Cuándo |
+|---|---|
+| `ADD` | funcionalidad, archivo, contenido o dependencia nueva |
+| `FIX` | corrige algo roto |
+| `REFACTOR` | cambia estructura o versiones sin cambiar comportamiento |
+| `DELETE` | saca código, archivos o dependencias |
+
+En mayúsculas, sin scope, en imperativo y sin punto final. Ejemplo:
+`FIX: reintentar la conexión a la base al arrancar`. Un tipo por commit.
+
+Para validarlo en local, una vez por clon:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+El job `commits` de `ci.yml` corre el mismo hook sobre cada commit del PR.
+Las ramas no tienen formato obligatorio: un nombre corto que diga qué hace
+(`design-system-tokens`, `fix-login-redirect`).
 
 ## Ramas y entornos
 
