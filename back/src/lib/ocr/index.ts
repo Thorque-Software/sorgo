@@ -10,6 +10,7 @@ export { toFileInput, type FileInput } from "./file";
 export { documentTypes } from "./schema";
 
 export type { OcrReader, OcrReaderResult } from "./reader";
+export type { TokenUsage } from "./provider";
 export type {
     CedulaVerdeDatos,
     CpeDatos,

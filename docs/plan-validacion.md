@@ -13,13 +13,16 @@ El análisis funcional está en [validacion-documental.md](validacion-documental
 y el detalle del motor de Wade en [reuso-wade.md](reuso-wade.md). Este documento
 es el plan de ejecución.
 
-> **Estado (28/11 12:38):** Fase 1 implementada en `back/src/lib/ocr/`.
-> `bun run ocr` lee las muestras y `bun run ocr:mock` fuerza fixtures. La key
-> cargada es de OpenAI, así que el modo real usa `gpt-5.4-mini`; DeepSeek
-> sigue soportado si se configura `DEEPSEEK_API_KEY`.
+> **Estado (28/11 12:43):** Fases 1 y 2 implementadas. El motor OCR está en
+> `back/src/lib/ocr/` y la API de documentos en `back/src/modules/documents/`.
+> La key cargada es de OpenAI, así que el modo real usa `gpt-5.4-mini`;
+> DeepSeek sigue soportado si se configura `DEEPSEEK_API_KEY`.
 >
 > **Prueba real:** 7/7 documentos detectados, campos críticos correctos,
 > 6,3 s y ~12k tokens con `gpt-5.4-mini` sobre las muestras ficticias.
+>
+> **Prueba de API:** upload multipart, cola, normalización, consulta y descarga
+> del archivo original cubiertos por tests de integración con PostgreSQL.
 
 ## 1. Resultado esperado
 
@@ -257,20 +260,21 @@ separa la CPE en una segunda llamada.
 
 **Objetivo:** que un archivo subido se procese y se pueda consultar.
 
-- [ ] Agregar `multer` y tipos.
-- [ ] Tablas `document_batches` y `documents`; migración Drizzle.
-- [ ] Storage local `back/storage/documents/`, sin exposición pública.
-- [ ] Límites: 10 archivos, 10 MB por archivo, MIME permitido.
-- [ ] `POST /documents` → 202 con `id` y `status: "queue"`.
-- [ ] Worker: procesa la cola al recibir y barre pendientes cada 30 s.
-- [ ] `GET /documents/:id` → estado, documentos, checks y semáforo.
-- [ ] `GET /documents` → filtros por entidad, tipo y estado.
-- [ ] PDF: `mutool` en el Dockerfile; si no está, error claro y revisión manual.
+- [x] Agregar `multer` y tipos.
+- [x] Tablas `document_batches` y `documents`; migración Drizzle.
+- [x] Storage local `back/files/documents/`, sin exposición pública.
+- [x] Límites: 10 archivos, 10 MB por archivo, MIME permitido.
+- [x] `POST /documents` → 202 con `id` y `status: "queue"`.
+- [x] Worker: procesa la cola al recibir y barre pendientes cada 30 s.
+- [x] `GET /documents/:id` → estado, documentos y archivos.
+- [x] `GET /documents` → filtros por entidad y estado.
+- [ ] PDF: `mutool` en el Dockerfile; por ahora se acepta y falla con un
+  mensaje claro para derivar a revisión manual.
 
 **Salida:** subir una muestra, ver `processing` y después `done`.
 
 **Done:** el flujo funciona con imágenes; un archivo inválido queda `failed`
-sin tumbar el proceso.
+sin tumbar el proceso. Probado con tests de integración.
 
 ### Fase 3 — Reglas y semáforo (15:05–16:05)
 
@@ -366,6 +370,23 @@ devuelven checks. El módulo HTTP sólo adapta.
 `documents.estado`: `detectado`, `observado`, `aprobado`, `rechazado`.
 El estado del legajo (`sin_documentos`, `en_revision`, `habilitado`,
 `observado`, `rechazado`, `vencido`) se calcula, no se guarda duplicado.
+
+### 5.2 API implementada
+
+| Método | Ruta | Para qué |
+|---|---|---|
+| `POST` | `/documents` | Multipart campo `files`; acepta `entityType`, `entityId` y `referencia`. Responde `202`. |
+| `GET` | `/documents` | Lista con `status`, `entityType`, `entityId`, `page`, `pageSize`. |
+| `GET` | `/documents/:id` | Estado, documentos normalizados y metadata de archivos. |
+| `GET` | `/documents/:id/files/:index` | Descarga autenticada del archivo original. |
+
+```bash
+curl -X POST http://localhost:3001/documents \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "entityType=driver" \
+  -F "entityId=1" \
+  -F "files=@dni.png"
+```
 
 ## 6. Estrategia de OCR
 

@@ -42,6 +42,7 @@ const schema = z
             .default("auto"),
         OCR_MODEL: optionalText,
         OCR_BASE_URL: optionalText,
+        DOCUMENTS_DIR: z.string().default("files/documents"),
 
         DB_HOST: z.string().default("localhost"),
         DB_USER: z.string(),
