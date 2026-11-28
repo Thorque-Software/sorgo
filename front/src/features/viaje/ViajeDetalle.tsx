@@ -28,7 +28,17 @@ function AvisoDeTransito({ viaje }: { viaje: ViajeActual }) {
         );
     }
 
-    if (viaje.total.demoraTransitoSegundos < DEMORA_RELEVANTE_SEGUNDOS) return null;
+    // Sin esta línea, "no hay demora" se confunde con "no se calculó": el
+    // camionero tiene que saber que el horario ya mira el tránsito de ahora.
+    if (viaje.total.demoraTransitoSegundos < DEMORA_RELEVANTE_SEGUNDOS) {
+        const demora = viaje.total.demoraTransitoSegundos;
+        return (
+            <Alert
+                tone="success"
+                title={demora < 60 ? "Tránsito en vivo: sin demoras" : `Tránsito en vivo: apenas +${formatDuracion(demora)}`}
+            />
+        );
+    }
 
     const peor = tramoMasDemorado(viaje.destinos);
     return (
