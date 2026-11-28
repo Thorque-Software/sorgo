@@ -109,29 +109,31 @@ function tramosSinBocas(): [number, number][] {
     return tramos;
 }
 
-/** Una capa por superficie y en orden; la banquina y la línea de borde se cortan donde entra cada camino. */
+/**
+ * Una capa por superficie y en orden. La banquina corre entera y la boca la tapa desde una capa más arriba:
+ * cortarla dejaba ver el suelo en las cuñas entre la curva de la boca y el borde del asfalto.
+ * La línea de borde sí se corta, porque la pintura va por encima de la boca.
+ */
 function dibujarRuta(lote: Lote): void {
     const blanco = 0xf0efe8;
     plano(lote, -LARGO_RUTA, LARGO_RUTA, -BORDE_ASFALTO, BORDE_ASFALTO, ALTURA_SUELO.asfalto, 0x4a4b4c, "asfalto");
     [1, -1].forEach((lado) => plano(lote, -LARGO_RUTA, LARGO_RUTA, lado * 0.13 - 0.06, lado * 0.13 + 0.06, ALTURA_SUELO.pintura, 0xf2c230, "pintura"));
-    plano(lote, -LARGO_RUTA, LARGO_RUTA, BORDE_ASFALTO, FIN_BANQUINA, ALTURA_SUELO.banquina, 0xa39577, "banquina");
     plano(lote, -LARGO_RUTA, LARGO_RUTA, LINEA_BORDE - 0.075, LINEA_BORDE + 0.075, ALTURA_SUELO.pintura, blanco, "pintura");
     [1, -1].forEach((lado) => {
-        const [z0, z1] = lado > 0 ? [FIN_BANQUINA, FIN_VERDE] : [-FIN_VERDE, -FIN_BANQUINA];
-        plano(lote, -LARGO_RUTA, LARGO_RUTA, z0, z1, ALTURA_SUELO.suelo, 0x7f8c4c, "suelo");
+        const [banquina0, banquina1] = lado > 0 ? [BORDE_ASFALTO, FIN_BANQUINA] : [-FIN_BANQUINA, -BORDE_ASFALTO];
+        const [verde0, verde1] = lado > 0 ? [FIN_BANQUINA, FIN_VERDE] : [-FIN_VERDE, -FIN_BANQUINA];
+        plano(lote, -LARGO_RUTA, LARGO_RUTA, banquina0, banquina1, ALTURA_SUELO.banquina, 0xa39577, "banquina");
+        plano(lote, -LARGO_RUTA, LARGO_RUTA, verde0, verde1, ALTURA_SUELO.suelo, 0x7f8c4c, "suelo");
     });
-    for (const [x0, x1] of tramosSinBocas()) {
-        plano(lote, x0, x1, -FIN_BANQUINA, -BORDE_ASFALTO, ALTURA_SUELO.banquina, 0xa39577, "banquina");
-        plano(lote, x0, x1, -LINEA_BORDE - 0.075, -LINEA_BORDE + 0.075, ALTURA_SUELO.pintura, blanco, "pintura");
-    }
+    for (const [x0, x1] of tramosSinBocas()) plano(lote, x0, x1, -LINEA_BORDE - 0.075, -LINEA_BORDE + 0.075, ALTURA_SUELO.pintura, blanco, "pintura");
     for (const boca of BOCAS) if (boca.material !== "barro") dibujarBoca(lote, boca, ALTURA_SUELO.calle);
 }
 
 /** Eucalipto de cortina: la copa baja hasta un tercio del tronco y se afina arriba; un tronco largo con una bola arriba parece un chupetín. */
 function dibujarArbol(lote: Lote): void {
     lote.cilindro(0.15, 9, 0, 4.5, 0, 0xc2b7a3, { segmentos: 3, abierto: true, radioAbajo: 0.3, horneado: true });
-    lote.pieza(new THREE.IcosahedronGeometry(1, 0), 0, 7.6, 0, 0x5f7458, { sx: 2.5, sy: 4.4, sz: 2.3, ry: 0.4, horneado: true });
-    lote.pieza(new THREE.OctahedronGeometry(1, 0), 0.4, 12.4, -0.25, 0x71866a, { sx: 1.8, sy: 3.4, sz: 1.7, ry: 0.9, horneado: true });
+    lote.pieza(new THREE.IcosahedronGeometry(1, 0), -0.2, 7.4, 0.1, 0x5f7458, { sx: 2.7, sy: 4, sz: 2.5, ry: 0.4, horneado: true });
+    lote.pieza(new THREE.IcosahedronGeometry(1, 0), 0.45, 11.6, -0.3, 0x6c8264, { sx: 2.1, sy: 3.6, sz: 2, ry: 1.3, rz: 0.12, horneado: true });
 }
 
 function dibujarChacra(lote: Lote, x: number, z: number, rumbo: number): void {
@@ -187,7 +189,8 @@ function dibujarPueblo(lote: Lote): void {
 }
 
 export type Paisaje = {
-    actualizar: (dt: number, tiempo: number) => void;
+    /** mojado oscurece el cielo; la cámara decide si vale la pena dibujar el sorgo en 3D. */
+    actualizar: (dt: number, tiempo: number, camara: THREE.Vector3, mojado: number) => void;
 };
 
 export type DependenciasPaisaje = {
@@ -199,7 +202,9 @@ export type DependenciasPaisaje = {
 };
 
 export function crearPaisaje({ escena, recursos, paleta, lote }: DependenciasPaisaje): Paisaje {
-    escena.add(domoCielo(recursos));
+    const domo = domoCielo(recursos);
+    escena.add(domo);
+    const materialDomo = domo.material as THREE.MeshBasicMaterial;
     const sol = new THREE.Mesh(
         recursos.geometria(new THREE.CircleGeometry(70, 24)),
         recursos.material(new THREE.MeshBasicMaterial({ color: 0xfff4d6, fog: false, toneMapped: false }))
@@ -242,7 +247,7 @@ export function crearPaisaje({ escena, recursos, paleta, lote }: DependenciasPai
         PLANTA,
         { x0: PLAYA.x0, x1: PLAYA.x1, z0: PLAYA.z0, z1: -FIN_VERDE },
         CAMPO,
-        { x0: CAMINO_CAMPO_X - 6, x1: CAMINO_CAMPO_X + 6, z0: CAMPO.z1 - 1, z1: -FIN_VERDE },
+        { x0: CAMINO_CAMPO_X - 3.5, x1: CAMINO_CAMPO_X + 3.5, z0: CAMPO.z1 - 1, z1: -FIN_VERDE },
         { x0: -LARGO_RUTA, x1: LARGO_RUTA, z0: -12, z1: 12 },
         { x0: CAMINO_TIERRA_X - 4, x1: CAMINO_TIERRA_X + 4, z0: -LARGO_RUTA, z1: 0 },
         { x0: -LARGO_RUTA, x1: LARGO_RUTA, z0: -566, z1: -554 }
@@ -306,6 +311,7 @@ export function crearPaisaje({ escena, recursos, paleta, lote }: DependenciasPai
         }
     }
     const sorgo = new THREE.InstancedMesh(recursos.geometria(surco), paleta.materiales.lejos, filas.length);
+    const centroSorgo = new THREE.Vector3(-118, 0, -80);
     filas.forEach((matriz, indice) => sorgo.setMatrixAt(indice, matriz));
     sorgo.computeBoundingSphere();
     escena.add(sorgo);
@@ -342,8 +348,10 @@ export function crearPaisaje({ escena, recursos, paleta, lote }: DependenciasPai
         const distancia = Math.hypot(centroX, centroZ + 70);
         // Del lado de la ruta que mira la cámara general no van cortinas: taparían la planta.
         const tapaLaPlanta = centroZ > -20 && Math.abs(centroX - 60) < 900;
-        if (!tapaLaPlanta && distancia > 260 && distancia < 2100 && arbolAzar() < 0.22) hilera(lote2.x0, lote2.z0, lote2.x1, lote2.z0, 9);
-        if (!tapaLaPlanta && distancia > 260 && distancia < 2100 && arbolAzar() < 0.08) hilera(lote2.x0, lote2.z0, lote2.x0, lote2.z1, 9);
+        // Tampoco junto a la ruta donde pasa el viaje del guion: taparían el pórtico, la playa y el camino de tierra.
+        const tapaElViaje = centroZ < 0 && centroZ > -140 && centroX > 150 && centroX < 640;
+        if (!tapaLaPlanta && !tapaElViaje && distancia > 260 && distancia < 2100 && arbolAzar() < 0.22) hilera(lote2.x0, lote2.z0, lote2.x1, lote2.z0, 9);
+        if (!tapaLaPlanta && !tapaElViaje && distancia > 260 && distancia < 2100 && arbolAzar() < 0.08) hilera(lote2.x0, lote2.z0, lote2.x0, lote2.z1, 9);
         if (distancia < 600) {
             alambrado(lote2.x0, lote2.z1, lote2.x1, lote2.z1);
             alambrado(lote2.x0, lote2.z0, lote2.x0, lote2.z1);
@@ -467,7 +475,8 @@ export function crearPaisaje({ escena, recursos, paleta, lote }: DependenciasPai
         }
     }
     const cielo = new THREE.Group();
-    nubes.construir(cielo, { ...paleta, materiales: { nube: recursos.material(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })) } }, recursos);
+    const materialNubes = recursos.material(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+    nubes.construir(cielo, { ...paleta, materiales: { nube: materialNubes } }, recursos);
     escena.add(cielo);
 
     const playa = crearLote();
@@ -475,7 +484,7 @@ export function crearPaisaje({ escena, recursos, paleta, lote }: DependenciasPai
 
     const trafico = [
         { colores: null, velocidad: 22, x: -500 },
-        { colores: coloresPara(4), velocidad: 19, x: 300 },
+        { colores: coloresPara(1), velocidad: 19, x: 300 },
         { colores: null, velocidad: 25, x: 900 }
     ].map(({ colores, velocidad, x }, indice) => {
         const grupo = new THREE.Group();
@@ -495,7 +504,11 @@ export function crearPaisaje({ escena, recursos, paleta, lote }: DependenciasPai
     });
 
     return {
-        actualizar(dt, tiempo) {
+        actualizar(dt, tiempo, camara, mojado) {
+            // De lejos los surcos 3D no se distinguen de la textura del lote y son el grupo más pesado del paisaje.
+            sorgo.visible = camara.distanceTo(centroSorgo) < 400;
+            materialDomo.color.setScalar(1 - 0.42 * mojado);
+            materialNubes.color.setScalar(1 - 0.4 * mojado);
             for (const molino of molinos) molino.rotation.x += dt * 1.6;
             cielo.position.x += dt * 1.2;
             baliza.visible = tiempo % 1.4 < 0.5;

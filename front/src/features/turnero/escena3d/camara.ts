@@ -25,10 +25,14 @@ export type Director = {
     irA: (vista: ClaveToma) => void;
     /** El próximo cuadro salta a la toma sin viajar: va en el pico de un fundido. */
     cortar: () => void;
+    /** Metros entre la cámara y donde la pondría la toma (null: la que elegiría el director). */
+    distanciaA: (vista: ClaveToma | null, lider: LiderCamara | null) => number;
     /** Punto que mira la cámara, para centrar la sombra y la niebla en lo que se ve. */
     objetivo: () => THREE.Vector3;
     reanudar: () => void;
     orbitar: (dx: number, dy: number) => void;
+    /** Deja la cámara fija en un punto, en modo manual: sirve para revisar de cerca uniones y bordes. */
+    colocar: (desde: THREE.Vector3Like, hacia: THREE.Vector3Like) => void;
     zoom: (factor: number) => void;
     guiado: () => boolean;
     toma: () => string;
@@ -93,16 +97,16 @@ export function crearDirector(poseDe: (clave: ClaveEstacion) => Pose, tiempoSubi
                 return;
             case "ingreso":
                 // Adelante de la cabina, del lado del chofer: el cabezal gira hacia acá y la pantalla se lee de frente.
-                enMarco(poseDe("ingreso"), 3.1 - Math.min(t, 4) * 0.08, 3.35, -1.55 - Math.min(t, 4) * 0.04, nuevaPosicion);
-                enMarco(poseDe("ingreso"), -1.0, 2.6, -1.75, nuevoObjetivo);
+                enMarco(poseDe("ingreso"), 2.9 - Math.min(t, 4) * 0.08, 4.5, -3.7 - Math.min(t, 4) * 0.03, nuevaPosicion);
+                enMarco(poseDe("ingreso"), -1.0, 2.45, -1.7, nuevoObjetivo);
                 return;
             case "ingresoManual":
-                enMarco(poseDe("ingreso"), 3.4 + deriva * 0.4, 4.1, -8.2, nuevaPosicion);
-                enMarco(poseDe("ingreso"), -2.6, 1.7, -2.1, nuevoObjetivo);
+                enMarco(poseDe("ingreso"), 2.2 + deriva * 0.3, 3.9, -8.6, nuevaPosicion);
+                enMarco(poseDe("ingreso"), -2.4, 1.7, -2.0, nuevoObjetivo);
                 return;
             case "aerea":
-                nuevaPosicion.set(612 + Math.sin(t * 0.04) * 6, 92, 140);
-                nuevoObjetivo.set(300, 0, -112);
+                nuevaPosicion.set(600 + Math.sin(t * 0.04) * 6, 86, 150);
+                nuevoObjetivo.set(292, 4, -136);
                 return;
             case "campo":
                 nuevaPosicion.set(CAMINO_CAMPO_X + 24 + deriva, 8.5, -58);
@@ -117,13 +121,13 @@ export function crearDirector(poseDe: (clave: ClaveEstacion) => Pose, tiempoSubi
                 nuevoObjetivo.set(PORTICO_X - 12, 4.4, -1.5);
                 return;
             case "playa":
-                nuevaPosicion.set(PLAYA.entrada - 10 + deriva * 3, 34, 32);
-                nuevoObjetivo.set((PLAYA.entrada + PLAYA.salida) / 2 - 10, 0, PLAYA.carril - 2);
+                nuevaPosicion.set(PLAYA.entrada + 22 + deriva * 2, 20, 8);
+                nuevoObjetivo.set(PLAYA.entrada - 88, 0, PLAYA.carril - 1);
                 return;
             case "seguir":
                 if (lider) {
-                    enMarco(frenteSeguido, -23, 8.5, -10, nuevaPosicion);
-                    enMarco(frenteSeguido, 5, 1.8, 0, nuevoObjetivo);
+                    enMarco(frenteSeguido, -33, 11, -9, nuevaPosicion);
+                    enMarco(frenteSeguido, 12, 1.5, 0, nuevoObjetivo);
                     return;
                 }
                 calcular("aerea", lider, t);
@@ -234,12 +238,21 @@ export function crearDirector(poseDe: (clave: ClaveEstacion) => Pose, tiempoSubi
         cortar() {
             cortarAlActualizar = true;
         },
+        distanciaA(vista, lider) {
+            calcular(vista ?? elegir(lider), lider, 0);
+            return nuevaPosicion.distanceTo(posicion);
+        },
         objetivo() {
             return objetivo;
         },
         reanudar() {
             modo = "guiado";
             retomar();
+        },
+        colocar(desde, hacia) {
+            pasarAManual();
+            posicion.copy(desde);
+            objetivo.copy(hacia);
         },
         orbitar(dx, dy) {
             pasarAManual();

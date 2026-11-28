@@ -45,6 +45,8 @@ export type Mundo = {
     actualizar: (dt: number, tiempo: number, estado: EstadoMundo) => void;
     /** 0 seco, 1 lloviendo: la escena baja el sol con esto. */
     mojado: () => number;
+    /** En las tomas abiertas la sombra de la fila no se distingue y duplica sus triángulos. */
+    sombraDeLaFila: (activa: boolean) => void;
 };
 
 export type DependenciasMundo = {
@@ -289,7 +291,9 @@ function crearTrazaEta(recursos: Recursos, rutas: RutasGuion): { malla: THREE.Me
 }
 
 /** Dos InstancedMesh, tractores y semis, cada uno con su color por equipo: la fila entera cuesta dos llamadas. */
-function crearFila(escena: THREE.Scene, recursos: Recursos, paleta: Paleta): (cola: number, lugarProtagonista: number | null) => void {
+type Fila = { actualizar: (cola: number, lugarProtagonista: number | null) => void; mallas: THREE.InstancedMesh[] };
+
+function crearFila(escena: THREE.Scene, recursos: Recursos, paleta: Paleta): Fila {
     const blancos = { cabina: 0xffffff, semi: 0xffffff, lona: 0x8a8f86 };
     const loteTractor = crearLote();
     dibujarTractorEstacionado(loteTractor, blancos);
@@ -298,11 +302,11 @@ function crearFila(escena: THREE.Scene, recursos: Recursos, paleta: Paleta): (co
     const tractores = new THREE.InstancedMesh(loteTractor.geometria(recursos), paleta.materiales.mate, LUGARES_COLA);
     const semis = new THREE.InstancedMesh(loteSemi.geometria(recursos), paleta.materiales.mate, LUGARES_COLA);
     const color = new THREE.Color();
+    // Ninguna cabina verde: el protagonista es el único de Sorgo y en la fila tiene que destacarse.
+    const cabinas = [0xc7362b, 0xe8e6df, 0x2a5aa0, 0xe0a21e, 0xd9622b];
     for (let i = 0; i < LUGARES_COLA; i += 1) {
-        // Ninguno con la cabina verde del protagonista: en la fila tiene que destacarse.
-        const colores = coloresPara(i * 2 + 7 + (i >= 3 ? 1 : 0));
-        tractores.setColorAt(i, color.setHex(colores.cabina));
-        semis.setColorAt(i, color.setHex(colores.semi));
+        tractores.setColorAt(i, color.setHex(cabinas[(i * 3) % cabinas.length]));
+        semis.setColorAt(i, color.setHex(coloresPara(i * 2 + 7).semi));
     }
     for (const malla of [tractores, semis]) {
         malla.castShadow = true;
@@ -314,7 +318,7 @@ function crearFila(escena: THREE.Scene, recursos: Recursos, paleta: Paleta): (co
     const matriz = new THREE.Matrix4();
     let colaMostrada = -1;
     let lugarMostrado: number | null = -2;
-    return (cola, lugarProtagonista) => {
+    const actualizar = (cola: number, lugarProtagonista: number | null): void => {
         if (cola === colaMostrada && lugarProtagonista === lugarMostrado) return;
         colaMostrada = cola;
         lugarMostrado = lugarProtagonista;
@@ -331,6 +335,7 @@ function crearFila(escena: THREE.Scene, recursos: Recursos, paleta: Paleta): (co
             malla.computeBoundingSphere();
         }
     };
+    return { actualizar, mallas: [tractores, semis] };
 }
 
 export function crearMundo({ escena, recursos, paleta, lote, atlas, rutas }: DependenciasMundo): Mundo {
@@ -383,11 +388,14 @@ export function crearMundo({ escena, recursos, paleta, lote, atlas, rutas }: Dep
     loteLuces.construir(escena, { ...paleta, materiales: { luces: materialLuces }, proyectan: new Set(), reciben: new Set() }, recursos);
     let anilloMostrado: EstadoMundo["anillo"] | null = null;
 
-    const actualizarFila = crearFila(escena, recursos, paleta);
+    const fila = crearFila(escena, recursos, paleta);
     let mojado = 0;
 
     return {
         mojado: () => mojado,
+        sombraDeLaFila(activa) {
+            for (const malla of fila.mallas) malla.castShadow = activa;
+        },
         actualizar(dt, tiempo, estado) {
             mojado += ((estado.lluvia ? 1 : 0) - mojado) * Math.min(1, dt * 0.9);
             if (Math.abs(mojado - (estado.lluvia ? 1 : 0)) < 0.002) mojado = estado.lluvia ? 1 : 0;
@@ -406,7 +414,7 @@ export function crearMundo({ escena, recursos, paleta, lote, atlas, rutas }: Dep
                 anilloMostrado = estado.anillo;
                 materialLuces.color.setHex(estado.anillo === "verde" ? 0x2bff6a : 0xff3020);
             }
-            actualizarFila(estado.cola, estado.lugarProtagonista);
+            fila.actualizar(estado.cola, estado.lugarProtagonista);
 
             const objetivoEta = estado.lineaEta ? 0.92 : 0;
             eta.material.opacity += (objetivoEta - eta.material.opacity) * Math.min(1, dt * 2.5);

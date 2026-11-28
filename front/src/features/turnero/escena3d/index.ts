@@ -3,7 +3,7 @@ import type { Turno } from "../engine/types";
 import { crearDirector } from "./camara";
 import type { ClaveToma, LiderCamara } from "./camara";
 import { COLOR_GRANO, coloresPara, crearFlota } from "./camion";
-import { avanzarGuion, COLA_INICIAL, crearGuion, crearRutasGuion, ID_PROTAGONISTA, planificarEscena, reiniciarGuion, sEnPlanta } from "./guion";
+import { avanzarGuion, COLA_INICIAL, crearGuion, FUNDIDO, crearRutasGuion, ID_PROTAGONISTA, planificarEscena, reiniciarGuion, sEnPlanta } from "./guion";
 import { crearMundo } from "./mundo";
 import type { EstadoMundo } from "./mundo";
 import type { Equipo, EstadoEquipo } from "./camion";
@@ -28,6 +28,8 @@ const APORTE_POR_CAMION = CAPACIDAD_SILO / 10;
 const TANGENTE_HORIZONTAL_MINIMA = Math.tan(THREE.MathUtils.degToRad(22.5)) * 1.6;
 const FRAME_LENTO = 22;
 const NIEBLA = 0.00105;
+/** Más lejos que esto la cámara no viaja de una toma a otra: corta con un fundido. */
+const SALTO_CON_FUNDIDO = 90;
 const SOMBRA = { cerca: 48, lejos: 260 };
 /** Cabina verde de Sorgo: en la fila y en la toma aérea el protagonista se distingue de los demás equipos. */
 const COLORES_PROTAGONISTA = coloresPara(4);
@@ -73,6 +75,9 @@ type Depuracion = {
     reiniciar: () => void;
     establecerVelocidad: (velocidad: number) => void;
     pausar: (pausado: boolean) => void;
+    mirar: (desde: [number, number, number], hacia: [number, number, number]) => void;
+    /** Cámara y camión seguido en este cuadro, para medir saltos desde la consola. */
+    sonda: () => number[];
     guion: () => { lista: boolean; cortes: number; fundido: number; s: number; v: number; ruta: string; lugarEnCola: number | null; factor: number; toma: string };
     desglose: () => string[];
     toma: () => string;
@@ -448,8 +453,8 @@ function montarEscena(renderer: THREE.WebGLRenderer, contenedor: HTMLElement, op
         entradaPlanta.nivel = siloT / CAPACIDAD_SILO;
         entradaPlanta.caudal = caudalCinta;
         planta.actualizar(entradaPlanta);
-        paisaje.actualizar(dt, tiempo);
         mundo.actualizar(dt, tiempo, actualizarEstadoMundo());
+        paisaje.actualizar(dt, tiempo, camara.position, mundo.mojado());
     }
 
     function lecturaDe(camion: CamionRecorrido, turno: Turno): LecturaHud | null {
@@ -477,7 +482,8 @@ function montarEscena(renderer: THREE.WebGLRenderer, contenedor: HTMLElement, op
         const camion = camionSeguido();
         const visita = camion ? visitas.get(camion.id) : undefined;
         const nivel = Math.round(Math.min(1, siloT / CAPACIDAD_SILO) * 100);
-        const escenaLista = modo === "guion" && guion.lista;
+        // Con un corte de cámara pendiente el espectador todavía no ve la escena pedida.
+        const escenaLista = modo === "guion" && guion.lista && escenaCamara === guion.escena && tomaEnEspera === undefined && fundidoCamara === 0;
         if (!camion || !visita) {
             return { paso: null, progreso: 0, lectura: null, turno: null, nivel, descargados, mensaje: "Esperando camión…", camaraGuiada: director.guiado(), escenaLista };
         }
@@ -500,20 +506,46 @@ function montarEscena(renderer: THREE.WebGLRenderer, contenedor: HTMLElement, op
     /** Con descarga la cámara vuelve al director, que sigue la visita igual que en el bucle libre. */
     function tomaDe(escenaActual: EscenaGuion): ClaveToma | null {
         if (escenaActual.descarga && VISTAS_DE_PLANTA.includes(escenaActual.vista)) return null;
-        if (escenaActual.vista === "ingreso" && escenaActual.ingreso === "manual") return "ingresoManual";
+        // Sin QR la toma abre para que se vea la barrera baja (y, en manual, la revisión).
+        if (escenaActual.vista === "ingreso" && escenaActual.ingreso !== "qr") return "ingresoManual";
         return escenaActual.vista;
     }
 
-    function encuadrarEscena(): void {
-        if (modo !== "guion" || guion.escena === escenaCamara || guion.fase === "baja") return;
-        escenaCamara = guion.escena;
-        const toma = tomaDe(escenaCamara);
+    function aplicarToma(toma: ClaveToma | null): void {
         if (toma) director.irA(toma);
         else director.reanudar();
     }
 
+    // undefined: nada pendiente; null: devolverle la cámara al director.
+    let tomaEnEspera: ClaveToma | null | undefined = undefined;
+    let fundidoCamara = 0;
+    /** Entre un primer plano y la toma aérea la cámara no viaja atravesando el camión: corta con un fundido corto. */
+    function encuadrarEscena(dt: number): void {
+        if (tomaEnEspera !== undefined) {
+            fundidoCamara = Math.min(1, fundidoCamara + dt / FUNDIDO.baja);
+            if (fundidoCamara >= 1) {
+                aplicarToma(tomaEnEspera);
+                director.cortar();
+                tomaEnEspera = undefined;
+            }
+        } else {
+            fundidoCamara = Math.max(0, fundidoCamara - dt / FUNDIDO.sube);
+        }
+        if (modo !== "guion" || guion.escena === escenaCamara) return;
+        // El fundido del guion ya tapa el cambio: un corte de cámara pendiente quedó viejo.
+        if (guion.fase === "baja") {
+            tomaEnEspera = undefined;
+            return;
+        }
+        escenaCamara = guion.escena;
+        const toma = tomaDe(escenaCamara);
+        const lejos = guion.fundido < 0.99 && director.distanciaA(toma, datosLider) > SALTO_CON_FUNDIDO;
+        tomaEnEspera = lejos ? toma : undefined;
+        if (!lejos) aplicarToma(toma);
+    }
+
     function actualizarCamara(dt: number): void {
-        encuadrarEscena();
+        encuadrarEscena(dt);
         const camion = camionSeguido();
         const actuales = estacionesActuales();
         if (camion && camion.id !== idLider) {
@@ -560,6 +592,8 @@ function montarEscena(renderer: THREE.WebGLRenderer, contenedor: HTMLElement, op
     escena.add(camara);
     const materialFundido = fundido.material as THREE.MeshBasicMaterial;
 
+    const colorHorizonte = new THREE.Color(COLOR_HORIZONTE);
+    const colorTormenta = new THREE.Color(0x8d918e);
     const foco = new THREE.Vector3();
     const rayo = new THREE.Vector3();
     let mitadSombra = 0;
@@ -568,8 +602,9 @@ function montarEscena(renderer: THREE.WebGLRenderer, contenedor: HTMLElement, op
         const mojado = mundo.mojado();
         sol.intensity = 2.5 - 1.1 * mojado;
         cielo.intensity = 1.3 - 0.35 * mojado;
+        niebla.color.lerpColors(colorHorizonte, colorTormenta, mojado * 0.7);
         fundido.position.set(0, 0, -(camara.near + 0.05));
-        materialFundido.opacity = modo === "guion" ? guion.fundido : 0;
+        materialFundido.opacity = modo === "guion" ? Math.max(guion.fundido, fundidoCamara) : 0;
         fundido.visible = materialFundido.opacity > 0.001;
         if (modo !== "guion") return;
         camara.getWorldDirection(rayo);
@@ -585,6 +620,7 @@ function montarEscena(renderer: THREE.WebGLRenderer, contenedor: HTMLElement, op
         sol.position.copy(DIRECCION_SOL).multiplyScalar(220 + mitad).add(foco);
         if (Math.abs(mitad - mitadSombra) / mitad < 0.05) return;
         mitadSombra = mitad;
+        mundo.sombraDeLaFila(mitad < 120);
         sombra.left = -mitad;
         sombra.right = mitad;
         sombra.top = mitad * 0.8;
@@ -783,6 +819,13 @@ function montarEscena(renderer: THREE.WebGLRenderer, contenedor: HTMLElement, op
         const depuracion: Depuracion = {
             reproducirEscena: reproducir,
             reiniciar: volverAlInicio,
+            sonda() {
+                const direccion = camara.getWorldDirection(new THREE.Vector3());
+                return [camara.position.x, camara.position.y, camara.position.z, direccion.x, direccion.y, direccion.z, datosLider.frente.x, datosLider.frente.z, camara.near];
+            },
+            mirar(desde, hacia) {
+                director.colocar({ x: desde[0], y: desde[1], z: desde[2] }, { x: hacia[0], y: hacia[1], z: hacia[2] });
+            },
             establecerVelocidad(valor) {
                 velocidad = valor;
             },
@@ -849,6 +892,8 @@ function montarEscena(renderer: THREE.WebGLRenderer, contenedor: HTMLElement, op
 
     sincronizarBucle();
     opciones.onEstado(estado());
+    // Compila de antemano los shaders de lo visible: el primer corte a otra toma no se traba esperando al driver.
+    void renderer.compileAsync(escena, camara);
 
     return {
         encolarTurno(turno) {
