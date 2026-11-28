@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { Badge, BrandLockup, Button, Card, IconButton } from "../../design-system";
+import type { CSSProperties, ReactNode } from "react";
+import { Badge, BrandLockup, Button, Card, IconButton, SegmentedControl } from "../../design-system";
 import { formatDate } from "../../lib/format";
 import type { Turno } from "./engine/types";
-import { crearMonitor3D } from "./silo3DEscena";
 import type { Controlador3D, EstadoMonitor3D, PasoDescarga, VistaCamara } from "./silo3DEscena";
 
 type Props = {
@@ -14,53 +13,210 @@ type Props = {
 };
 
 const PASOS: { etapa: PasoDescarga; etiqueta: string }[] = [
-    { etapa: "arrive", etiqueta: "Llegada al acceso" },
-    { etapa: "scan", etiqueta: "Escaneo del QR" },
-    { etapa: "wait", etiqueta: "Barrera abierta" },
-    { etapa: "gate", etiqueta: "Ingreso a la nave" },
-    { etapa: "unload", etiqueta: "Descarga a 45°" }
+    { etapa: "ruta", etiqueta: "Llega por la ruta" },
+    { etapa: "ingreso", etiqueta: "Muestra el QR en la garita" },
+    { etapa: "calado", etiqueta: "Calado de la carga" },
+    { etapa: "balanza", etiqueta: "Balanza: peso bruto" },
+    { etapa: "volcadora", etiqueta: "Descarga en la volcadora" },
+    { etapa: "tara", etiqueta: "Balanza: tara" },
+    { etapa: "salida", etiqueta: "Sale con el ticket" }
 ];
 
 const INDICE_PASO: Record<PasoDescarga, number> = {
-    arrive: 0,
-    scan: 1,
-    wait: 1,
-    gate: 2,
-    enter: 3,
-    unload: 4,
-    leave: 5
+    ruta: 0,
+    ingreso: 1,
+    calado: 2,
+    balanza: 3,
+    volcadora: 4,
+    tara: 5,
+    salida: 6
 };
 
-const VISTAS: { clave: VistaCamara; etiqueta: string }[] = [
-    { clave: "g", etiqueta: "General" },
-    { clave: "a", etiqueta: "Acceso QR" },
-    { clave: "i", etiqueta: "Ingreso" }
+const VISTAS: { value: VistaCamara; label: string }[] = [
+    { value: "general", label: "General" },
+    { value: "ingreso", label: "Garita" },
+    { value: "volcadora", label: "Descarga" },
+    { value: "silos", label: "Silos" }
 ];
+
+const TELEFONO = "(max-width: 767px)";
+const VELOCIDAD_VISIBLE = new Intl.NumberFormat("es-AR");
 
 const estadoInicial: EstadoMonitor3D = {
     paso: null,
+    progreso: 0,
+    lectura: null,
     turno: null,
     nivel: 0,
     descargados: 0,
-    mensaje: "Esperando camión…"
+    mensaje: "Esperando camión…",
+    camaraGuiada: true,
+    escenaLista: false
+};
+
+function useEsTelefono(): boolean {
+    const [telefono, setTelefono] = useState(() => window.matchMedia(TELEFONO).matches);
+    useEffect(() => {
+        const medio = window.matchMedia(TELEFONO);
+        const actualizar = () => setTelefono(medio.matches);
+        medio.addEventListener("change", actualizar);
+        return () => medio.removeEventListener("change", actualizar);
+    }, []);
+    return telefono;
+}
+
+// El mismo cartel que la historia de la landing: relleno plano y filete interior, como un cartel de ruta.
+const cartel: CSSProperties = {
+    background: "var(--asfalto-0)",
+    borderRadius: "var(--radius-lg)",
+    boxShadow: "var(--shadow-sm)",
+    color: "var(--text-body)",
+    padding: 5
+};
+
+const marco: CSSProperties = {
+    border: "2.5px solid currentColor",
+    borderRadius: "calc(var(--radius-lg) - 3px)",
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--space-3)",
+    padding: "var(--space-3) var(--space-4) var(--space-4)"
+};
+
+const barra: CSSProperties = {
+    alignItems: "center",
+    background: "var(--asfalto-0)",
+    border: "1px solid var(--border-default)",
+    borderRadius: "var(--radius-lg)",
+    boxShadow: "var(--shadow-sm)",
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "var(--space-2)",
+    padding: "var(--space-2)"
 };
 
 function fila(texto: string, valor: string): ReactNode {
     return (
         <div
+            key={texto}
             style={{
                 display: "flex",
                 justifyContent: "space-between",
                 gap: "var(--space-3)",
                 color: "var(--text-muted)",
-                fontFamily: "var(--font-body)",
                 fontSize: "var(--text-xs)",
                 lineHeight: "var(--leading-snug)"
             }}
         >
-            <span>{texto}</span>
-            <strong style={{ color: "var(--text-body)", fontFamily: "var(--font-mono)" }}>{valor}</strong>
+            <dt>{texto}</dt>
+            <dd style={{ color: "var(--text-body)", fontFamily: "var(--font-mono)", fontWeight: "var(--weight-bold)", margin: 0 }}>
+                {valor}
+            </dd>
         </div>
+    );
+}
+
+function PasoDelRecorrido({ etiqueta, estado }: { etiqueta: string; estado: "hecho" | "actual" | "falta" }) {
+    const relleno = estado === "hecho" ? "var(--ruta-600)" : estado === "actual" ? "var(--senal-400)" : "transparent";
+    const borde = estado === "hecho" ? "var(--ruta-600)" : estado === "actual" ? "var(--asfalto-900)" : "var(--border-strong)";
+    return (
+        <li
+            aria-current={estado === "actual" ? "step" : undefined}
+            style={{
+                color: estado === "falta" ? "var(--text-muted)" : "var(--text-body)",
+                fontSize: "var(--text-xs)",
+                fontWeight: estado === "actual" ? "var(--weight-bold)" : "var(--weight-regular)",
+                paddingBottom: "var(--space-1)",
+                paddingLeft: "var(--space-5)",
+                position: "relative"
+            }}
+        >
+            <span
+                aria-hidden="true"
+                style={{
+                    background: relleno,
+                    border: `2px solid ${borde}`,
+                    borderRadius: "var(--radius-pill)",
+                    height: 10,
+                    left: 2,
+                    position: "absolute",
+                    top: 4,
+                    width: 10
+                }}
+            />
+            {etiqueta}
+        </li>
+    );
+}
+
+function TarjetaDeEstado({ estado, nombreSilo }: { estado: EstadoMonitor3D; nombreSilo: string }) {
+    const pasoActual = estado.paso ? INDICE_PASO[estado.paso] : -1;
+    const turno = estado.turno;
+    return (
+        <section style={cartel} aria-label="Camión en planta">
+            <div style={marco}>
+                <BrandLockup height={20} />
+                <div>
+                    <h3
+                        style={{
+                            font: "var(--weight-bold) var(--text-lg) / var(--leading-tight) var(--font-display)",
+                            margin: 0
+                        }}
+                    >
+                        Recorrido del camión
+                    </h3>
+                    <span style={{ color: "var(--text-muted)", fontSize: "var(--text-xs)" }}>{nombreSilo}</span>
+                </div>
+                <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                    {PASOS.map((paso, indice) => (
+                        <PasoDelRecorrido
+                            key={paso.etapa}
+                            etiqueta={paso.etiqueta}
+                            estado={indice < pasoActual ? "hecho" : indice === pasoActual ? "actual" : "falta"}
+                        />
+                    ))}
+                </ol>
+                {estado.lectura ? (
+                    <p
+                        style={{
+                            alignItems: "baseline",
+                            background: "var(--asfalto-900)",
+                            borderRadius: "var(--radius-sm)",
+                            color: "var(--asfalto-0)",
+                            display: "flex",
+                            justifyContent: "space-between",
+                            margin: 0,
+                            padding: "var(--space-2) var(--space-3)"
+                        }}
+                    >
+                        <span style={{ color: "var(--asfalto-300)", fontSize: "var(--text-xs)" }}>{estado.lectura.etiqueta}</span>
+                        <b style={{ color: "var(--ruta-300)", font: "var(--weight-bold) var(--text-md) / 1 var(--font-mono)" }}>
+                            {estado.lectura.valor}
+                        </b>
+                    </p>
+                ) : null}
+                <dl style={{ borderTop: "1px solid var(--border-subtle)", margin: 0, paddingTop: "var(--space-2)" }}>
+                    {fila("Patente", turno?.patente ?? "—")}
+                    {fila("Chofer", turno?.chofer ?? "—")}
+                    {fila("Grano", turno?.grano ?? "—")}
+                    {fila("Turno", turno ? `${turno.slotInicio} a ${turno.slotFin}` : "—")}
+                    {fila("CTG", turno?.cpe ?? "—")}
+                    {fila("Descargados hoy", String(estado.descargados))}
+                    {fila("Nivel del silo", `${estado.nivel}%`)}
+                </dl>
+                <div
+                    role="meter"
+                    aria-label="Nivel del silo"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={estado.nivel}
+                    style={{ background: "var(--surface-sunken)", borderRadius: "var(--radius-pill)", height: 8, overflow: "hidden" }}
+                >
+                    <div style={{ background: "var(--ruta-600)", height: "100%", transition: "width 240ms linear", width: `${estado.nivel}%` }} />
+                </div>
+                <p style={{ color: "var(--text-muted)", fontSize: "var(--text-xs)", margin: 0 }}>{estado.mensaje}</p>
+            </div>
+        </section>
     );
 }
 
@@ -69,261 +225,157 @@ export function Silo3DMonitor({ fecha, turnos, nivelInicial, nombreSilo }: Props
     const controladorRef = useRef<Controlador3D | null>(null);
     const procesadosRef = useRef(new Set<string>());
     const idsTurnosRef = useRef("");
-    const turnosInicialesRef = useRef(turnos);
+    const turnosRef = useRef(turnos);
     const nivelInicialRef = useRef(nivelInicial);
     const [estado, setEstado] = useState(estadoInicial);
     const [velocidad, setVelocidad] = useState(1);
-    const [vista, setVista] = useState<VistaCamara>("g");
-    const [siguiendo, setSiguiendo] = useState(false);
+    const [vista, setVista] = useState<VistaCamara>("general");
+    const telefono = useEsTelefono();
+    // Arrastrar la cámara o elegir una vista corta el seguimiento: la escena es la que sabe si sigue al camión.
+    const siguiendo = estado.camaraGuiada;
+
+    function sincronizarTurnos(controlador: Controlador3D, lista: Turno[]): void {
+        const ids = lista.map((turno) => turno.turnoId).join("|");
+        if (ids !== idsTurnosRef.current) {
+            idsTurnosRef.current = ids;
+            controlador.establecerTurnos(lista);
+        }
+        const pendientes = lista.filter(
+            (turno) => turno.estado === "INGRESADO" && !procesadosRef.current.has(turno.turnoId)
+        );
+        pendientes.forEach((turno) => {
+            procesadosRef.current.add(turno.turnoId);
+            controlador.encolarTurno(turno);
+        });
+    }
 
     useEffect(() => {
         const contenedor = contenedorRef.current;
         if (!contenedor) return;
-        const controlador = crearMonitor3D(contenedor, {
-            nivelInicial: nivelInicialRef.current,
-            turnos: turnosInicialesRef.current,
-            onEstado: setEstado
+        let cancelado = false;
+        let controlador: Controlador3D | null = null;
+        const mostrarSinVista = () =>
+            setEstado({ ...estadoInicial, mensaje: "Este navegador no pudo abrir la vista 3D." });
+        // three va en un chunk aparte: la pantalla del silo carga sin esperar la escena.
+        void import("./silo3DEscena").then(({ crearMonitor3D }) => {
+            if (cancelado) return;
+            controlador = crearMonitor3D(contenedor, {
+                nivelInicial: nivelInicialRef.current,
+                turnos: turnosRef.current,
+                nombreAccesible: "Planta de acopio en 3D: los camiones con turno pasan por la garita, el calado, la balanza y la descarga.",
+                onEstado: setEstado
+            });
+            if (!controlador) {
+                mostrarSinVista();
+                return;
+            }
+            controladorRef.current = controlador;
+            sincronizarTurnos(controlador, turnosRef.current);
+        }, () => {
+            if (!cancelado) mostrarSinVista();
         });
-        controladorRef.current = controlador;
         return () => {
-            controlador.destruir();
+            cancelado = true;
+            controlador?.destruir();
             controladorRef.current = null;
         };
     }, []);
 
     useEffect(() => {
-        const ids = turnos.map((turno) => turno.turnoId).join("|");
-        if (ids !== idsTurnosRef.current) {
-            idsTurnosRef.current = ids;
-            controladorRef.current?.establecerTurnos(turnos);
-        }
-        const pendientes = turnos.filter(
-            (turno) => turno.estado === "INGRESADO" && !procesadosRef.current.has(turno.turnoId)
-        );
-        pendientes.forEach((turno) => {
-            procesadosRef.current.add(turno.turnoId);
-            controladorRef.current?.encolarTurno(turno);
-        });
+        turnosRef.current = turnos;
+        if (controladorRef.current) sincronizarTurnos(controladorRef.current, turnos);
     }, [turnos]);
 
-    const seleccionarVista = (clave: VistaCamara) => {
-        controladorRef.current?.establecerVista(clave);
-        setVista(clave);
-        setSiguiendo(false);
+    const seleccionarVista = (clave: string) => {
+        const elegida = VISTAS.find((opcion) => opcion.value === clave)?.value ?? "general";
+        controladorRef.current?.irAEstacion(elegida);
+        setVista(elegida);
     };
 
     const alternarSeguimiento = () => {
-        const activo = controladorRef.current?.alternarSeguimiento() ?? false;
-        setSiguiendo(activo);
+        if (siguiendo) controladorRef.current?.irAEstacion(vista);
+        else controladorRef.current?.reanudarRecorrido();
     };
 
     const cambiarVelocidad = () => {
-        const siguiente = controladorRef.current?.cambiarVelocidad() ?? 1;
-        setVelocidad(siguiente);
+        setVelocidad(controladorRef.current?.cambiarVelocidad() ?? 1);
     };
 
-    const pasoActual = estado.paso ? INDICE_PASO[estado.paso] : -1;
+    const controles = (
+        <div style={telefono ? { ...barra, border: 0, boxShadow: "none", padding: 0 } : barra} role="group" aria-label="Cámara">
+            <SegmentedControl
+                options={VISTAS}
+                value={siguiendo ? undefined : vista}
+                onChange={seleccionarVista}
+                size="sm"
+                aria-label="Vista de la cámara"
+                style={{ width: "auto", flex: telefono ? "1 1 100%" : "0 0 auto" }}
+            />
+            <Button
+                size="sm"
+                variant={siguiendo ? "primary" : "secondary"}
+                iconStart="truck"
+                aria-pressed={siguiendo}
+                onClick={alternarSeguimiento}
+            >
+                {siguiendo ? "Siguiendo camión" : "Seguir camión"}
+            </Button>
+            <Button size="sm" variant="secondary" iconStart="clock" onClick={cambiarVelocidad}>
+                Velocidad {VELOCIDAD_VISIBLE.format(velocidad)}×
+            </Button>
+            <IconButton icon="plus" label="Acercar cámara" size="lg" onClick={() => controladorRef.current?.acercar()} />
+            <IconButton icon="minus" label="Alejar cámara" size="lg" onClick={() => controladorRef.current?.alejar()} />
+        </div>
+    );
 
     return (
         <Card
             padded={false}
-            title="Vista 3D de Planta y Descarga en Silo"
-            subtitle={`${formatDate(`${fecha}T12:00:00`)} · cada pase validado en portería inicia el recorrido del camión.`}
+            title="Planta en 3D"
+            subtitle={`${formatDate(`${fecha}T12:00:00`)}. Cada pase validado en la garita arranca el recorrido de un camión.`}
             actions={
                 <Badge tone={estado.turno ? "success" : "neutral"} dot>
-                    {estado.turno ? `En planta · ${estado.turno.patente}` : "Sin camión activo"}
+                    {estado.turno ? `En planta: ${estado.turno.patente}` : "Sin camión en planta"}
                 </Badge>
             }
         >
             <div
                 style={{
                     background: "var(--surface-sunken)",
-                    height: "clamp(360px, 56vh, 560px)",
+                    height: telefono ? "clamp(280px, 48vh, 380px)" : "clamp(420px, 64vh, 620px)",
                     overflow: "hidden",
                     position: "relative",
                     width: "100%"
                 }}
             >
                 <div ref={contenedorRef} style={{ inset: 0, position: "absolute" }} />
-
-                <div
-                    style={{
-                        background: "var(--surface-card)",
-                        border: "1px solid var(--border-default)",
-                        borderRadius: "var(--radius-lg)",
-                        boxShadow: "var(--shadow-lg)",
-                        color: "var(--text-body)",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "var(--space-3)",
-                        left: "var(--space-3)",
-                        maxHeight: "calc(100% - var(--space-12))",
-                        overflow: "auto",
-                        padding: "var(--space-4)",
-                        position: "absolute",
-                        top: "var(--space-3)",
-                        width: "min(268px, calc(100% - var(--space-8)))",
-                        zIndex: 1
-                    }}
-                >
-                    <BrandLockup height={20} />
-                    <div>
-                        <h3
-                            style={{
-                                fontFamily: "var(--font-display)",
-                                fontSize: "var(--text-md)",
-                                fontWeight: "var(--weight-bold)",
-                                lineHeight: "var(--leading-tight)",
-                                margin: 0
-                            }}
-                        >
-                            Acceso y recepción
-                        </h3>
-                        <span style={{ color: "var(--text-muted)", fontSize: "var(--text-xs)" }}>
-                            Control con QR · {nombreSilo}
-                        </span>
-                    </div>
-
-                    <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-                        {PASOS.map((paso, indice) => {
-                            const completo = indice < pasoActual;
-                            const actual = indice === pasoActual;
-                            return (
-                                <li
-                                    key={paso.etapa}
-                                    style={{
-                                        color: completo || actual ? "var(--text-body)" : "var(--text-muted)",
-                                        fontFamily: "var(--font-body)",
-                                        fontSize: "var(--text-xs)",
-                                        fontWeight: actual ? "var(--weight-bold)" : "var(--weight-regular)",
-                                        paddingBottom: "var(--space-1)",
-                                        paddingLeft: "var(--space-5)",
-                                        position: "relative"
-                                    }}
-                                >
-                                    <span
-                                        style={{
-                                            background: completo
-                                                ? "var(--ruta-600)"
-                                                : actual
-                                                  ? "var(--senal-400)"
-                                                  : "transparent",
-                                            border: `2px solid ${
-                                                completo
-                                                    ? "var(--ruta-600)"
-                                                    : actual
-                                                      ? "var(--senal-500)"
-                                                      : "var(--border-default)"
-                                            }`,
-                                            borderRadius: "var(--radius-pill)",
-                                            height: 10,
-                                            left: 2,
-                                            position: "absolute",
-                                            top: 4,
-                                            width: 10
-                                        }}
-                                    />
-                                    {paso.etiqueta}
-                                </li>
-                            );
-                        })}
-                    </ol>
-
-                    <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: "var(--space-2)" }}>
-                        {fila("Patente", estado.turno?.patente ?? "—")}
-                        {fila("Chofer", estado.turno?.chofer ?? "—")}
-                        {fila("Producto", estado.turno?.grano ?? "—")}
-                        {fila(
-                            "Ventana",
-                            estado.turno ? `${estado.turno.slotInicio} - ${estado.turno.slotFin}` : "—"
-                        )}
-                        {fila("N° CTG", estado.turno?.cpe ?? "—")}
-                        {fila("Descargados", String(estado.descargados))}
+                {telefono ? null : (
+                    <>
                         <div
                             style={{
-                                background: "var(--surface-sunken)",
-                                borderRadius: "var(--radius-pill)",
-                                height: 10,
-                                marginTop: "var(--space-2)",
-                                overflow: "hidden"
+                                left: "var(--space-3)",
+                                maxHeight: "calc(100% - var(--space-3) - 76px)",
+                                overflow: "auto",
+                                position: "absolute",
+                                top: "var(--space-3)",
+                                width: "min(280px, calc(100% - var(--space-6)))",
+                                zIndex: 1
                             }}
                         >
-                            <div
-                                style={{
-                                    background: "var(--senal-400)",
-                                    height: "100%",
-                                    transition: "width 240ms linear",
-                                    width: `${estado.nivel}%`
-                                }}
-                            />
+                            <TarjetaDeEstado estado={estado} nombreSilo={nombreSilo} />
                         </div>
-                        {fila("Nivel del silo", `${estado.nivel}%`)}
-                    </div>
-
-                    <p
-                        style={{
-                            color: "var(--text-muted)",
-                            fontFamily: "var(--font-body)",
-                            fontSize: "var(--text-xs)",
-                            fontStyle: "italic",
-                            margin: 0
-                        }}
-                    >
-                        {estado.mensaje}
-                    </p>
-                </div>
-
-                <div
-                    style={{
-                        bottom: "var(--space-3)",
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "var(--space-2)",
-                        justifyContent: "center",
-                        left: "50%",
-                        position: "absolute",
-                        transform: "translateX(-50%)",
-                        width: "calc(100% - var(--space-8))",
-                        zIndex: 1
-                    }}
-                >
-                    {VISTAS.map((opcion) => (
-                        <Button
-                            key={opcion.clave}
-                            size="sm"
-                            variant={vista === opcion.clave && !siguiendo ? "primary" : "secondary"}
-                            onClick={() => seleccionarVista(opcion.clave)}
-                        >
-                            {opcion.etiqueta}
-                        </Button>
-                    ))}
-                    <Button
-                        size="sm"
-                        variant={siguiendo ? "accent" : "secondary"}
-                        iconStart="truck"
-                        onClick={alternarSeguimiento}
-                    >
-                        {siguiendo ? "Siguiendo camión" : "Seguir camión"}
-                    </Button>
-                    <Button size="sm" variant="secondary" iconStart="clock" onClick={cambiarVelocidad}>
-                        Velocidad ×{velocidad}
-                    </Button>
-                    <IconButton
-                        icon="plus"
-                        label="Acercar cámara"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => controladorRef.current?.acercar()}
-                    />
-                    <IconButton
-                        icon="minus"
-                        label="Alejar cámara"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => controladorRef.current?.alejar()}
-                    />
-                </div>
+                        <div style={{ bottom: "var(--space-3)", left: "var(--space-3)", position: "absolute", right: "var(--space-3)", zIndex: 1 }}>
+                            {controles}
+                        </div>
+                    </>
+                )}
             </div>
+            {telefono ? (
+                <div style={{ display: "grid", gap: "var(--space-3)", padding: "var(--space-3)" }}>
+                    {controles}
+                    <TarjetaDeEstado estado={estado} nombreSilo={nombreSilo} />
+                </div>
+            ) : null}
         </Card>
     );
 }

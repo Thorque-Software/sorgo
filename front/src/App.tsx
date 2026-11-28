@@ -21,6 +21,7 @@ import { OfflineGate } from "./features/pwa/OfflineGate";
 import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
 import { GranoPage, SiloPage, TurneroShell } from "./features/turnero";
 import { OcrPage } from "./features/documentos/OcrPage";
+import { LandingPage } from "./features/landing/LandingPage";
 
 function App() {
     return (
@@ -32,6 +33,7 @@ function App() {
                             aviso: cubre cualquier ruta sin repetir la comprobación. */}
                         <OfflineGate>
                             <Routes>
+                                <Route path="/" element={<LandingPage />} />
                                 <Route path="/sistema" element={<DesignSystemPage />} />
 
                                 {/* Pantallas de sesión: sólo sin sesión abierta. */}
@@ -43,7 +45,7 @@ function App() {
                                 {/* Cada rol tiene su propia vista: el camionero en el celular,
                                     el transporte y el silo en escritorio. */}
                                 <Route element={<RequireAuth />}>
-                                    <Route index element={<HomeByRole />} />
+                                    <Route path="inicio" element={<HomeByRole />} />
 
                                     <Route element={<RequireRole roles={["camionero"]} />}>
                                         <Route element={<CamioneroLayout />}>

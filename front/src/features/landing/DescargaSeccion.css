@@ -1,0 +1,536 @@
+/* El escenario va a todo el ancho de la página; el HUD vuelve a los bordes del texto con --gutter-page. */
+.descarga__escenario {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: min(88vh, 920px);
+    height: min(88dvh, 920px);
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--surface-sunken);
+}
+
+.descarga__escenario:fullscreen {
+    height: 100%;
+    min-height: 0;
+}
+
+/* Sin Fullscreen API (Safari en iPhone): el escenario cubre la ventana y el documento no scrollea debajo. */
+/* Doble clase: la sección de la landing le pone margen arriba al escenario y en modo fijo lo correría. */
+.descarga__escenario.descarga__escenario[data-fija] {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.descarga__poster,
+.descarga__lienzo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.descarga__poster {
+    display: block;
+    transition:
+        opacity var(--dur-slow) var(--ease-out),
+        visibility 0s linear var(--dur-slow);
+}
+
+.descarga__poster[data-oculto] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.descarga__arranque {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+/* La grilla reparte las esquinas: el cartel, los contadores y la barra nunca se pisan. */
+.descarga__hud {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "cartel . contadores"
+        "cartel . ."
+        "barra barra barra";
+    gap: var(--space-3) var(--space-4);
+    padding:
+        calc(var(--space-4) + var(--safe-top))
+        calc(var(--gutter-page) + var(--safe-right))
+        calc(var(--space-4) + var(--safe-bottom))
+        calc(var(--gutter-page) + var(--safe-left));
+    pointer-events: none;
+}
+
+.descarga__hud > * {
+    pointer-events: auto;
+}
+
+.descarga__hud-cartel {
+    grid-area: cartel;
+    align-self: end;
+    max-height: 100%;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.descarga__hud-contadores {
+    grid-area: contadores;
+}
+
+.descarga__hud-barra {
+    grid-area: barra;
+}
+
+/* Cartel de la historia: el mismo panel de RouteSign, blanco en Hoy y verde con Sorgo. */
+.descarga-cartel {
+    padding: 5px;
+    border-radius: var(--radius-lg);
+    background: var(--asfalto-0);
+    color: var(--asfalto-900);
+    box-shadow: var(--shadow-sm);
+    --cartel-tenue: var(--asfalto-600);
+    --cartel-cifra: var(--asfalto-900);
+}
+
+.descarga-cartel[data-acto="hoy"] {
+    --cartel-cifra: var(--error-600);
+}
+
+.descarga-cartel[data-acto="sorgo"],
+.descarga-cartel[data-acto="resultado"] {
+    background: var(--ruta-700);
+    color: var(--asfalto-0);
+    --cartel-tenue: var(--ruta-100);
+    --cartel-cifra: var(--asfalto-0);
+}
+
+.descarga-cartel__marco {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    border: 2.5px solid currentColor;
+    border-radius: calc(var(--radius-lg) - 3px);
+}
+
+.descarga-cartel__paso {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.descarga-cartel__titulo {
+    margin: 0;
+    font: var(--weight-bold) var(--text-3xl) / var(--leading-tight) var(--font-display);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+}
+
+.descarga-cartel__texto {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    text-wrap: pretty;
+}
+
+.descarga-figura {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+}
+
+.descarga-figura b {
+    color: var(--cartel-cifra);
+    font: var(--weight-black) var(--text-4xl) / 0.95 var(--font-display);
+    overflow-wrap: anywhere;
+}
+
+.descarga-figura span {
+    font: var(--weight-semibold) var(--text-md) / var(--leading-snug) var(--font-display);
+}
+
+.descarga-figura small {
+    color: var(--cartel-tenue);
+    font-size: var(--text-sm);
+}
+
+.descarga-cartel__pie {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    color: var(--cartel-tenue);
+    font: var(--weight-semibold) var(--text-sm) / 1 var(--font-display);
+}
+
+.descarga-cartel__estacion {
+    display: grid;
+    gap: var(--space-1);
+    padding-top: var(--space-3);
+    border-top: 1px solid currentColor;
+    font-size: var(--text-sm);
+}
+
+.descarga-cartel__estacion p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+}
+
+.descarga-cartel__estacion b {
+    font: var(--weight-bold) var(--text-md) / var(--leading-snug) var(--font-display);
+}
+
+.descarga-cartel__lectura {
+    font: var(--weight-bold) var(--text-md) / 1 var(--font-mono);
+}
+
+/* Contadores: el mismo visor negro de la balanza de la escena. */
+.descarga-contadores {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--asfalto-900);
+    color: var(--asfalto-0);
+    box-shadow: var(--shadow-sm);
+    --contador-cifra: color-mix(in oklab, var(--error-600), var(--asfalto-0) 38%);
+}
+
+.descarga-contadores[data-tono="sorgo"] {
+    --contador-cifra: var(--ruta-300);
+}
+
+.descarga-contadores div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-5);
+}
+
+.descarga-contadores dt {
+    color: var(--asfalto-300);
+    font: var(--weight-semibold) var(--text-xs) / var(--leading-snug) var(--font-body);
+}
+
+.descarga-contadores dd {
+    margin: 0;
+    color: var(--contador-cifra);
+    font: var(--weight-bold) var(--text-xl) / 1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.descarga-contadores__ahorro {
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--asfalto-700);
+}
+
+.descarga-contadores .descarga-contadores__ahorro dd {
+    color: var(--ruta-200);
+}
+
+/* Barra del reproductor: botones, los capítulos como una línea de película y los ajustes. */
+.descarga-barra {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background: var(--asfalto-0);
+    box-shadow: var(--shadow-sm);
+}
+
+.descarga-barra__grupo {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.descarga-capitulos {
+    display: flex;
+    flex: 1;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.descarga-acto {
+    display: grid;
+    flex-basis: 0;
+    gap: 2px;
+    min-width: 0;
+}
+
+.descarga-acto__nombre {
+    color: var(--text-muted);
+    font: var(--weight-semibold) var(--text-sm) / 1 var(--font-display);
+}
+
+.descarga-acto[data-actual] .descarga-acto__nombre {
+    color: var(--text-body);
+}
+
+.descarga-acto__pasos {
+    display: flex;
+    gap: 3px;
+}
+
+.descarga-capitulo {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    cursor: pointer;
+}
+
+.descarga-capitulo__pista {
+    display: block;
+    width: 100%;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--asfalto-200);
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.descarga-capitulo__relleno {
+    display: block;
+    height: 100%;
+    background: var(--asfalto-900);
+    transform-origin: left center;
+    transition: transform 200ms linear;
+}
+
+.descarga-acto[data-acto="sorgo"] .descarga-capitulo__relleno {
+    background: var(--ruta-600);
+}
+
+.descarga-capitulo[aria-current] .descarga-capitulo__pista {
+    transform: scaleY(1.5);
+}
+
+@media (hover: hover) {
+    .descarga-capitulo:hover .descarga-capitulo__pista {
+        transform: scaleY(1.5);
+        background: var(--asfalto-300);
+    }
+}
+
+@media (pointer: coarse) {
+    .descarga-capitulo {
+        height: var(--size-touch);
+    }
+}
+
+/* Fuentes: toman el lugar del cartel mientras están abiertas, así no tapan los contadores. */
+.descarga-panel-fuentes {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background: var(--asfalto-0);
+    box-shadow: var(--shadow-sm);
+}
+
+.descarga-panel-fuentes h3 {
+    margin: 0;
+    font: var(--weight-bold) var(--text-xl) / var(--leading-tight) var(--font-display);
+}
+
+.descarga-fuentes {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.descarga-fuentes li {
+    display: grid;
+    gap: var(--space-1);
+}
+
+.descarga-fuentes p {
+    margin: 0;
+}
+
+.descarga-fuentes__que {
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+}
+
+.descarga-fuentes__origen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+}
+
+.descarga-fuentes a {
+    color: var(--text-link);
+    text-underline-offset: 3px;
+}
+
+.descarga-fuentes__nota {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+}
+
+/* Celular y navegadores sin WebGL: la historia como texto, con los mismos carteles. */
+.descarga-estatica {
+    display: grid;
+    gap: var(--space-8);
+    width: 100%;
+    max-width: var(--width-content);
+    margin-inline: auto;
+    padding-inline: var(--gutter-page);
+}
+
+.descarga-estatica__acto {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.descarga-estatica__acto > h3 {
+    margin: 0;
+    font: var(--weight-black) var(--text-3xl) / var(--leading-tight) var(--font-display);
+}
+
+.descarga-estatica__acto[data-acto="hoy"] > h3 {
+    color: var(--error-600);
+}
+
+.descarga-estatica__acto[data-acto="sorgo"] > h3 {
+    color: var(--ruta-700);
+}
+
+.descarga-estatica__acto ol {
+    display: grid;
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.descarga-estatica__paso {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-default);
+    --cartel-tenue: var(--text-muted);
+    --cartel-cifra: var(--text-body);
+}
+
+.descarga-estatica__paso[data-acto="hoy"] {
+    --cartel-cifra: var(--error-600);
+}
+
+.descarga-estatica__paso[data-acto="sorgo"] {
+    --cartel-cifra: var(--ruta-700);
+}
+
+.descarga-estatica__paso h4 {
+    margin: 0;
+    font: var(--weight-bold) var(--text-xl) / var(--leading-tight) var(--font-display);
+    text-wrap: balance;
+}
+
+.descarga-estatica__paso > p {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+}
+
+.descarga-estatica__paso .descarga-figura b {
+    font-size: var(--text-3xl);
+}
+
+.descarga-estatica__fuentes {
+    padding: var(--space-4);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background: var(--asfalto-0);
+}
+
+.descarga-estatica__fuentes summary {
+    min-height: var(--size-touch);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font: var(--weight-bold) var(--text-md) / 1 var(--font-display);
+}
+
+.descarga-estatica__fuentes[open] summary {
+    margin-bottom: var(--space-3);
+}
+
+.descarga-estatica__fuentes .descarga-fuentes__nota {
+    margin-top: var(--space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .descarga__poster,
+    .descarga-capitulo__pista,
+    .descarga-capitulo__relleno {
+        transition: none;
+    }
+}
+
+.poster-cielo { fill: var(--servicio-50); }
+.poster-campo { fill: var(--ruta-100); }
+.poster-surco { fill: var(--senal-200); }
+.poster-surco--alt { fill: var(--ruta-200); }
+.poster-ruta { fill: var(--asfalto-700); }
+.poster-banquina,
+.poster-linea { fill: var(--asfalto-0); }
+.poster-silo { fill: var(--asfalto-200); }
+.poster-silo--b { fill: var(--asfalto-300); }
+.poster-techo { fill: var(--ruta-700); }
+.poster-faja { fill: var(--ruta-700); }
+.poster-cinta { stroke: var(--asfalto-600); stroke-width: 12; }
+.poster-nave { fill: var(--asfalto-100); }
+.poster-nave-techo { fill: var(--ruta-800); }
+.poster-nave-boca { fill: var(--asfalto-800); }
+.poster-balanza { fill: var(--asfalto-400); }
+.poster-calador { fill: var(--senal-500); }
+.poster-sonda { fill: var(--asfalto-500); }
+.poster-caja { fill: var(--asfalto-0); stroke: var(--asfalto-500); stroke-width: 2; }
+.poster-carga { fill: var(--senal-400); }
+.poster-cabina { fill: var(--servicio-600); }
+.poster-vidrio { fill: var(--servicio-100); }
+.poster-chasis { fill: var(--asfalto-800); }
+.poster-rueda { fill: var(--asfalto-900); }
+.poster-poste { fill: var(--asfalto-800); }
+.poster-cartel { fill: var(--ruta-700); }
+.poster-barrera { fill: var(--error-600); }

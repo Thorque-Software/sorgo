@@ -26,7 +26,7 @@ export function RegisterPage() {
         // El alta entra directo al inicio: la sesión ya queda iniciada (ver
         // AuthContext#register), así que no se le pide la contraseña de nuevo.
         showToast("success", "Tu cuenta quedó creada.");
-        navigate("/", { replace: true });
+        navigate("/inicio", { replace: true });
     });
 
     const handleSubmit = (event: FormEvent) => {
@@ -44,7 +44,7 @@ export function RegisterPage() {
     };
 
     return (
-        <AuthShell title="Registrate en un paso" subtitle="Con tu cuenta ves tus viajes y cargás tus papeles.">
+        <AuthShell title="Creá tu cuenta" subtitle="Con tu cuenta ves tus viajes y cargás tus papeles.">
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                 {error ? <Alert tone="error" title="No pudimos crear tu cuenta">{error}</Alert> : null}
 
@@ -53,7 +53,7 @@ export function RegisterPage() {
                     required
                     htmlFor="register-username"
                     error={errors.username}
-                    hint="Es el nombre con el que entrás a Sorgo."
+                    hint="Se ve en tu cuenta. Para ingresar vas a usar el email."
                 >
                     <Input
                         id="register-username"
