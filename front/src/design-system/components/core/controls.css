@@ -29,7 +29,7 @@
 }
 [data-slot="ds-button"][data-variant="primary"]{--btn-bg:var(--ruta-600);--btn-fg:var(--asfalto-0);--btn-bd:var(--ruta-600);--btn-hover:var(--ruta-700);--btn-active:var(--ruta-800)}
 [data-slot="ds-button"][data-variant="accent"]{--btn-bg:var(--senal-400);--btn-fg:var(--asfalto-900);--btn-bd:var(--senal-400);--btn-hover:var(--senal-500);--btn-active:var(--senal-600)}
-[data-slot="ds-button"][data-variant="secondary"]{--btn-bg:var(--asfalto-0);--btn-fg:var(--text-body);--btn-bd:var(--border-default);--btn-hover:var(--asfalto-100);--btn-active:var(--asfalto-200);box-shadow:var(--shadow-xs)}
+[data-slot="ds-button"][data-variant="secondary"]{--btn-bg:var(--asfalto-0);--btn-fg:var(--text-body);--btn-bd:var(--border-strong);--btn-hover:var(--asfalto-100);--btn-active:var(--asfalto-200);box-shadow:var(--shadow-xs)}
 [data-slot="ds-button"][data-variant="ghost"]{--btn-bg:transparent;--btn-fg:var(--text-brand);--btn-bd:transparent;--btn-hover:var(--ruta-50);--btn-active:var(--ruta-100)}
 [data-slot="ds-button"][data-variant="danger"]{--btn-bg:var(--error-600);--btn-fg:var(--asfalto-0);--btn-bd:var(--error-600);--btn-hover:var(--error-700);--btn-active:var(--error-900)}
 @media (hover:hover){
@@ -38,7 +38,7 @@
 [data-slot="ds-button"]:active:not(:disabled){background:var(--btn-active)}
 [data-slot="ds-button"]:disabled{
   color:var(--text-muted);background:var(--asfalto-100);border-color:var(--border-subtle);
-  box-shadow:none;cursor:not-allowed;opacity:.65;
+  box-shadow:none;cursor:not-allowed;
 }
 [data-slot="ds-button"][data-loading]{cursor:progress}
 
@@ -47,21 +47,22 @@
   position:relative;
   color:var(--text-muted);background:transparent;border:1px solid transparent;cursor:pointer;
 }
-[data-slot="ds-icon-button"][data-variant="outline"]{border-color:var(--border-default)}
+[data-slot="ds-icon-button"][data-variant="outline"]{border-color:var(--border-strong)}
 [data-slot="ds-icon-button"][data-active]{color:var(--text-brand);background:var(--ruta-50)}
 [data-slot="ds-icon-button"][data-variant="solid"]{color:var(--asfalto-0);background:var(--ruta-600)}
 @media (hover:hover){
   [data-slot="ds-icon-button"]:hover:not(:disabled):not([data-active]){background:var(--surface-hover)}
   [data-slot="ds-icon-button"][data-variant="solid"]:hover:not(:disabled){background:var(--ruta-700)}
 }
-[data-slot="ds-icon-button"]:disabled{cursor:not-allowed;opacity:.5}
+[data-slot="ds-icon-button"]:disabled{cursor:not-allowed;color:var(--asfalto-500)}
 
 /* ---- Input / Textarea ---- */
 [data-slot="ds-input"]{
-  background:var(--asfalto-0);border:1px solid var(--border-default);box-shadow:var(--shadow-inset);
+  background:var(--asfalto-0);border:1px solid var(--border-strong);box-shadow:var(--shadow-inset);
   transition:var(--transition-control);
 }
-[data-slot="ds-input"]:focus-within{border-color:var(--ruta-500);box-shadow:var(--ring-focus)}
+/* El mismo contorno que :focus-visible en base.css: el halo amarillo solo no llega a 3:1 sobre blanco, y con error el borde ya es rojo. */
+[data-slot="ds-input"]:focus-within{border-color:var(--ruta-500);outline:2px solid var(--focus-ring);outline-offset:2px;box-shadow:var(--ring-focus)}
 [data-slot="ds-input"][data-invalid]{border-color:var(--border-error)}
 [data-slot="ds-input"][data-invalid]:focus-within{box-shadow:var(--ring-error)}
 [data-slot="ds-input"][data-disabled]{background:var(--asfalto-100)}

@@ -69,7 +69,7 @@ export function DesignSystemPage() {
                             <div key={name} style={{ display: "grid", gridTemplateColumns: "repeat(11, minmax(0, 1fr))", gap: 4, alignItems: "stretch" }}>
                                 <span style={{ gridColumn: "1 / -1", font: "var(--weight-bold) var(--text-sm) var(--font-display)" }}>{name}</span>
                                 {steps.map((step) => (
-                                    <span key={step} title={`--${name}-${step}`} style={{ height: 44, borderRadius: "var(--radius-sm)", background: `var(--${name}-${step})`, border: "1px solid var(--border-subtle)", display: "flex", alignItems: "flex-end", padding: 4, fontSize: "var(--text-2xs)", color: Number(step) >= (name === "senal" ? 800 : 500) ? "var(--asfalto-0)" : "var(--asfalto-900)" }}>{step}</span>
+                                    <span key={step} title={`--${name}-${step}`} style={{ height: 44, borderRadius: "var(--radius-sm)", background: `var(--${name}-${step})`, border: "1px solid var(--border-subtle)", display: "flex", alignItems: "flex-end", padding: 4, fontSize: "var(--text-2xs)", color: Number(step) >= (name === "senal" ? 700 : 500) ? "var(--asfalto-0)" : "var(--asfalto-900)" }}>{step}</span>
                                 ))}
                             </div>
                         ))}

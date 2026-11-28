@@ -55,3 +55,11 @@
     font-size: var(--text-sm);
     text-decoration: none;
 }
+
+/* Sin esta regla gana el a:hover del reset: verde oscuro sobre la barra verde. */
+@media (hover: hover) {
+    .app-layout__install-link:hover {
+        color: var(--asfalto-0);
+        text-decoration: underline;
+    }
+}

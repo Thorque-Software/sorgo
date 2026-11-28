@@ -25,7 +25,7 @@
 
 [data-slot="session-user-caption"] {
   font-size: var(--text-xs);
-  color: color-mix(in srgb, var(--ruta-50) 70%, transparent);
+  color: var(--ruta-100);
 }
 
 [data-slot="session-user-logout"] {
