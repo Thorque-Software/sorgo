@@ -1,0 +1,91 @@
+meta {
+  name: Validate
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{host}}/documents/{{documentId}}/validate
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "fechaViaje": "2026-11-28",
+    "driver": {
+      "nombre": "JUAN CARLOS",
+      "apellido": "PÉREZ",
+      "dni": "30123456",
+      "cuit": "20301234563",
+      "licenciaNumero": "30123456"
+    },
+    "vehicle": {
+      "dominio": "AB123CD",
+      "dominioAcoplado": "AC456DE",
+      "tipo": "articulado",
+      "chasis": "9BSR4500000000000"
+    },
+    "trip": {
+      "plantaCodigo": "20573",
+      "numeroTurno": "NM32009999",
+      "campania": "2526",
+      "especie": "SOJA",
+      "pesoBrutoKg": 45000,
+      "pesoTaraKg": 15000,
+      "pesoNetoKg": 30000
+    },
+    "carrier": {
+      "nombre": "TRANSPORTE LOS PRIMOS S.A.",
+      "cuit": "30712345678"
+    }
+  }
+}
+
+docs {
+  # Validar y cruzar documentos
+
+  `POST /documents/:id/validate` cruza los documentos extraídos entre sí y
+  contra el contexto del viaje.
+
+  El contexto es opcional; cuanta más información mandes, más cruces se
+  pueden hacer. `fechaViaje` define contra qué fecha se controlan los
+  vencimientos; si falta, se usa la fecha de Argentina.
+
+  Respuesta:
+
+  ```json
+  {
+    "success": true,
+    "data": {
+      "semaforo": "amarillo",
+      "apto": true,
+      "puedeEmitirQr": false,
+      "fechaReferencia": "2026-11-28",
+      "checks": [
+        {
+          "code": "PATENTE_NO_COINCIDE",
+          "severity": "error",
+          "message": "El dominio de cpe no coincide con el viaje.",
+          "documento": "cpe",
+          "field": "dominio_acoplado",
+          "esperado": "AC456DE",
+          "obtenido": "AC456DF",
+          "responsable": "transportista"
+        }
+      ]
+    }
+  }
+  ```
+
+  Reglas del semáforo:
+
+  - `verde`: sin errores ni warnings; `apto` y `puedeEmitirQr` en `true`.
+  - `amarillo`: hay warnings (baja confianza, campo ilegible, formato dudoso);
+    `apto` en `true`, QR bloqueado.
+  - `rojo`: falta un documento, está vencido o hay una inconsistencia de
+    fondo; no se emite turno.
+  - `en_revision`: la carga todavía no terminó de procesarse.
+
+  El resultado se guarda en la carga y después aparece en `Documents/Get`.
+}

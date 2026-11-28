@@ -4,7 +4,9 @@ import {
     desc,
     eq,
     isNull,
-    lt
+    lt,
+    ne,
+    sql
 } from "drizzle-orm";
 import { Database } from "../../db/client";
 import {
@@ -158,6 +160,41 @@ export function createDocumentsRepository({ db }: DocumentsRepositoryDeps) {
                 .values(docs.map((doc) => ({ ...doc, batchId })));
         });
 
+    const existsCpeByNumber = async (
+        batchId: number,
+        numeroCpe: string | null
+    ) => {
+        if (!numeroCpe) return false;
+        const [row] = await db
+            .select({ id: documentsTable.id })
+            .from(documentsTable)
+            .where(
+                and(
+                    eq(documentsTable.tipo, "cpe"),
+                    ne(documentsTable.batchId, batchId),
+                    sql`${documentsTable.datos}->>'numero_cpe' = ${numeroCpe}`
+                )
+            )
+            .limit(1);
+        return Boolean(row);
+    };
+
+    const existsCpeByCtg = async (batchId: number, ctg: string | null) => {
+        if (!ctg) return false;
+        const [row] = await db
+            .select({ id: documentsTable.id })
+            .from(documentsTable)
+            .where(
+                and(
+                    eq(documentsTable.tipo, "cpe"),
+                    ne(documentsTable.batchId, batchId),
+                    sql`${documentsTable.datos}->>'ctg' = ${ctg}`
+                )
+            )
+            .limit(1);
+        return Boolean(row);
+    };
+
     const failStale = (
         status: DocumentBatchStatus,
         olderThan: Date,
@@ -188,6 +225,8 @@ export function createDocumentsRepository({ db }: DocumentsRepositoryDeps) {
         failBatch,
         listDocuments,
         replaceDocuments,
+        existsCpeByNumber,
+        existsCpeByCtg,
         failStale
     };
 }

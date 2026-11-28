@@ -3,6 +3,7 @@ import request from "supertest";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { sql } from "drizzle-orm";
 import { db } from "../src/db/client";
 import { createApp } from "../src/app";
 import { createOcrReaderMock } from "../src/lib/ocr";
@@ -16,6 +17,36 @@ const samplesDir = join(
     "../../docs/ejemplos-documentos/muestras-ficticias"
 );
 
+const validationContext = {
+    fechaViaje: "2026-11-28",
+    driver: {
+        nombre: "JUAN CARLOS",
+        apellido: "PÉREZ",
+        dni: "30123456",
+        cuit: "20301234563",
+        licenciaNumero: "30123456"
+    },
+    vehicle: {
+        dominio: "AB123CD",
+        dominioAcoplado: "AC456DE",
+        tipo: "articulado",
+        chasis: "9BSR4500000000000"
+    },
+    trip: {
+        plantaCodigo: "20573",
+        numeroTurno: "NM32009999",
+        campania: "2526",
+        especie: "SOJA",
+        pesoBrutoKg: 45000,
+        pesoTaraKg: 15000,
+        pesoNetoKg: 30000
+    },
+    carrier: {
+        nombre: "TRANSPORTE LOS PRIMOS S.A.",
+        cuit: "30712345678"
+    }
+};
+
 let token: string;
 let baseDir: string;
 let entityId: number;
@@ -25,6 +56,7 @@ let app: ReturnType<typeof createApp>;
 beforeAll(async () => {
     baseDir = await mkdtemp(join(tmpdir(), "sorgo-docs-"));
     entityId = Math.floor(Math.random() * 1_000_000_000);
+    await db.execute(sql`TRUNCATE document_batches RESTART IDENTITY CASCADE`);
     documents = createDocumentsModule({
         db,
         reader: createOcrReaderMock(),
@@ -54,6 +86,20 @@ afterAll(async () => {
 
 const auth = () => ({ Authorization: `Bearer ${token}` });
 
+async function waitForDone(id: string) {
+    let detail: Record<string, unknown> | undefined;
+
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+        const res = await request(app).get(`/documents/${id}`).set(auth());
+        expect(res.status).toBe(200);
+        detail = res.body.data;
+        if (detail?.status === "done" || detail?.status === "failed") break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+
+    return detail;
+}
+
 describe("documentos", () => {
     let id: string;
 
@@ -72,20 +118,7 @@ describe("documentos", () => {
     });
 
     it("consulta el resultado normalizado", async () => {
-        let detail: Record<string, unknown> | undefined;
-
-        for (let attempt = 0; attempt < 50; attempt += 1) {
-            const res = await request(app)
-                .get(`/documents/${id}`)
-                .set(auth());
-
-            expect(res.status).toBe(200);
-            detail = res.body.data;
-            if (detail?.status === "done" || detail?.status === "failed") break;
-
-            await new Promise((resolve) => setTimeout(resolve, 50));
-        }
-
+        const detail = await waitForDone(id);
         expect(detail?.status).toBe("done");
         expect(detail?.noDetectados).toEqual([
             "licencia",
@@ -129,5 +162,48 @@ describe("documentos", () => {
 
         expect(file.status).toBe(200);
         expect(file.headers["content-type"]).toContain("image/png");
+    });
+
+    it("valida el legajo completo y persiste el semáforo", async () => {
+        let upload = request(app)
+            .post("/documents")
+            .set(auth())
+            .field("entityType", "driver")
+            .field("entityId", String(entityId))
+            .field("referencia", "Legajo completo");
+
+        for (const file of [
+            "dni.png",
+            "licencia.png",
+            "seguro.png",
+            "cedula.png",
+            "vtv.png",
+            "cpe.png",
+            "cupo.png"
+        ]) {
+            upload = upload.attach("files", join(samplesDir, file));
+        }
+
+        const created = await upload;
+        expect(created.status).toBe(202);
+
+        const detail = await waitForDone(created.body.data.id);
+        expect(detail?.status).toBe("done");
+
+        const validation = await request(app)
+            .post(`/documents/${created.body.data.id}/validate`)
+            .set(auth())
+            .send(validationContext);
+
+        expect(validation.status).toBe(200);
+        expect(validation.body.data.semaforo).toBe("verde");
+        expect(validation.body.data.puedeEmitirQr).toBe(true);
+
+        const after = await request(app)
+            .get(`/documents/${created.body.data.id}`)
+            .set(auth());
+
+        expect(after.body.data.semaforo).toBe("verde");
+        expect(after.body.data.validation.semaforo).toBe("verde");
     });
 });

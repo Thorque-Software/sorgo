@@ -56,7 +56,7 @@ colección. Un PR sin la request correspondiente se considera incompleto.
 | Carpeta | Requests |
 |---|---|
 | `Auth/` | Register, Login, Get me, Update |
-| `Documents/` | Upload, List, Get, Get file |
+| `Documents/` | Upload, List, Get, Validate, Get file |
 
 ## Documentos
 
@@ -66,8 +66,10 @@ El flujo es asincrónico:
    `documentId` en la variable de colección.
 2. `Documents/Get` consulta el estado; cuando pasa a `done` trae los documentos
    normalizados.
-3. `Documents/Get file` devuelve el archivo original autenticado.
-4. `Documents/List` lista las cargas por entidad y estado.
+3. `Documents/Validate` cruza los documentos entre sí y contra el viaje, y
+   devuelve `verde / amarillo / rojo`.
+4. `Documents/Get file` devuelve el archivo original autenticado.
+5. `Documents/List` lista las cargas por entidad y estado.
 
 Límites: hasta 10 archivos, 10 MB por archivo, JPG/PNG/WEBP/PDF. PDF todavía
 no se convierte a imagen en el MVP; la carga queda `failed` con un mensaje

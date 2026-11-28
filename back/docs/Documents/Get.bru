@@ -33,6 +33,8 @@ docs {
   - `noDetectados`: tipos que no aparecieron en la carga.
   - `files`: nombre, MIME y tamaño de cada archivo, con su `index` para
     `Documents/Get file`.
+  - `validation`: último resultado de `Documents/Validate` (semáforo y checks),
+    o `null` si todavía no se validó.
 
   Si la carga todavía está en `queue` o `processing`, repetir el request en
   unos segundos.

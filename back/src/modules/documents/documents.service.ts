@@ -18,6 +18,8 @@ import {
     type DocumentBatchStatus,
     type DocumentEntityType
 } from "./documents.schema";
+import type { DocumentValidationContext } from "./documents.types";
+import { pendingValidation, validateDocuments } from "./documents.validation";
 import type { DocumentListQuery } from "./documents.validator";
 
 export type DocumentsLogger = {
@@ -52,6 +54,9 @@ function toSummary(batch: DocumentBatchRow) {
         tipoDocumentos: [...new Set(documentos.map((doc) => doc.tipo))],
         vencidos: documentos.filter((doc) => doc.vencido === true).length,
         noDetectados: batch.ocrResult?.no_detectados ?? [],
+        semaforo: batch.validation?.semaforo ?? null,
+        apto: batch.validation?.apto ?? null,
+        puedeEmitirQr: batch.validation?.puedeEmitirQr ?? null,
         error: batch.error,
         createdAt: batch.createdAt,
         processedAt: batch.processedAt
@@ -118,6 +123,7 @@ export function createDocumentsService({
         const documentos = await repository.listDocuments(batch.id);
         return {
             ...toSummary(batch),
+            validation: batch.validation,
             documentos,
             files: batch.files.map((file, index) => ({
                 index,
@@ -126,6 +132,44 @@ export function createDocumentsService({
                 size: file.size
             }))
         };
+    };
+
+    const validate = async (
+        publicId: string,
+        context: DocumentValidationContext
+    ) => {
+        const batch = await repository.findByPublicId(publicId);
+        if (!batch) throw new NotFound("Carga de documentos no encontrada");
+
+        const referenceDate = context.fechaViaje?.trim() || todayInArgentina();
+        if (batch.status !== documentBatchStatuses.done || !batch.ocrResult) {
+            return pendingValidation(referenceDate);
+        }
+
+        const cpe = batch.ocrResult.documentos.find(
+            (doc) => doc.tipo === "cpe"
+        );
+        const cpeData = cpe?.tipo === "cpe" ? cpe.datos : null;
+        const duplicateByNumber = await repository.existsCpeByNumber(
+            batch.id,
+            cpeData?.numero_cpe ?? null
+        );
+        const duplicateByCtg =
+            !duplicateByNumber &&
+            (await repository.existsCpeByCtg(
+                batch.id,
+                cpeData?.ctg ?? null
+            ));
+
+        const validation = validateDocuments({
+            result: batch.ocrResult,
+            context,
+            referenceDate,
+            cpeDuplicada: duplicateByNumber || duplicateByCtg
+        });
+
+        await repository.updateBatch(batch.id, { validation });
+        return validation;
     };
 
     const getFile = async (publicId: string, index: number) => {
@@ -186,6 +230,7 @@ export function createDocumentsService({
                 status: documentBatchStatuses.done,
                 rawResult: read.data,
                 ocrResult: result,
+                validation: null,
                 usage: read.usage,
                 error: null,
                 processedAt: new Date()
@@ -210,6 +255,7 @@ export function createDocumentsService({
         list,
         getOne,
         getFile,
+        validate,
         processQueued
     };
 }

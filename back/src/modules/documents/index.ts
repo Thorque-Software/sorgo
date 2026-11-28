@@ -13,6 +13,14 @@ import {
 export type { DocumentsService } from "./documents.service";
 export type { DocumentsRepository } from "./documents.repository";
 export type { DocumentsQueue } from "./documents.queue";
+export type {
+    CheckSeverity,
+    DocumentValidationContext,
+    DocumentValidationResult,
+    Semaforo,
+    ValidationCheck
+} from "./documents.types";
+export { pendingValidation, validateDocuments } from "./documents.validation";
 
 export type DocumentsModuleDeps = {
     db: Database;

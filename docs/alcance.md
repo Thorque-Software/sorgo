@@ -531,6 +531,7 @@ el template.
 | POST | `/documents` | Camionero / transportista | Subir DNI, licencia, cédula, seguro, VTV o CPE | P0 |
 | GET | `/documents` | Autenticado | Ver legajo y estado | P0 |
 | GET | `/documents/:id` | Autenticado | Detalle, documentos extraídos y estado | P0 |
+| POST | `/documents/:id/validate` | Autenticado | Cruzar documentos y devolver semáforo | P0 |
 | GET | `/documents/:id/files/:index` | Autenticado | Ver el archivo original cargado | P0 |
 | POST | `/cpe/validate` | Camionero / transportista | Validar CPE y cupo contra el viaje | P0 |
 | GET | `/drivers/me/turns` | Camionero | Ver turnos | P0 |

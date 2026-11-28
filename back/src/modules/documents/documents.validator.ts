@@ -30,6 +30,56 @@ const optionalText = z.preprocess(
     z.string().trim().max(255).nullable()
 );
 
+const contextText = z.preprocess(
+    (value) => (value === "" || value == null ? undefined : value),
+    z.string().trim().max(255).optional()
+);
+
+const contextNumber = z.preprocess(
+    (value) => (value === "" || value == null ? undefined : value),
+    z.coerce.number().nonnegative().optional()
+);
+
+const validationContext = z.object({
+    fechaViaje: contextText,
+    driver: z
+        .object({
+            nombre: contextText,
+            apellido: contextText,
+            dni: contextText,
+            cuit: contextText,
+            licenciaNumero: contextText,
+            licenciaClase: contextText
+        })
+        .optional(),
+    vehicle: z
+        .object({
+            dominio: contextText,
+            dominioAcoplado: contextText,
+            tipo: z.enum(["rigido", "articulado"]).optional(),
+            chasis: contextText,
+            requiereCedulaAcoplado: z.boolean().optional()
+        })
+        .optional(),
+    trip: z
+        .object({
+            plantaCodigo: contextText,
+            numeroTurno: contextText,
+            campania: contextText,
+            especie: contextText,
+            pesoBrutoKg: contextNumber,
+            pesoTaraKg: contextNumber,
+            pesoNetoKg: contextNumber
+        })
+        .optional(),
+    carrier: z
+        .object({
+            nombre: contextText,
+            cuit: contextText
+        })
+        .optional()
+});
+
 export const documentsValidator = {
     upload: z.object({
         entityType: entityType.default(documentEntityTypes.legajo),
@@ -47,8 +97,10 @@ export const documentsValidator = {
     file: z.object({
         id: z.string().trim().min(1),
         index: z.coerce.number().int().nonnegative()
-    })
+    }),
+    validation: validationContext
 };
 
 export type DocumentUploadBody = z.infer<typeof documentsValidator.upload>;
 export type DocumentListQuery = z.infer<typeof documentsValidator.list>;
+export type DocumentValidationInput = z.infer<typeof validationContext>;

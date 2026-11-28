@@ -43,11 +43,18 @@ export function createDocumentsController({
         list(res, result.items, result);
     };
 
+    const validate: RequestHandler = async (req, res) => {
+        const { id } = documentsValidator.publicId.parse(req.params);
+        const context = documentsValidator.validation.parse(req.body ?? {});
+        ok(res, await service.validate(id, context));
+    };
+
     return {
         upload,
         getOne,
         getFile,
-        list: listAll
+        list: listAll,
+        validate
     };
 }
 

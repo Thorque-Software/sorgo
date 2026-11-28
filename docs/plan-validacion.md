@@ -13,16 +13,21 @@ El análisis funcional está en [validacion-documental.md](validacion-documental
 y el detalle del motor de Wade en [reuso-wade.md](reuso-wade.md). Este documento
 es el plan de ejecución.
 
-> **Estado (28/11 12:43):** Fases 1 y 2 implementadas. El motor OCR está en
-> `back/src/lib/ocr/` y la API de documentos en `back/src/modules/documents/`.
+> **Estado (28/11 13:15):** Fases 1, 2 y 3 implementadas. El motor OCR está en
+> `back/src/lib/ocr/`, la API de documentos en `back/src/modules/documents/`
+> y las reglas/semáforo en `documents.validation.ts`.
 > La key cargada es de OpenAI, así que el modo real usa `gpt-5.4-mini`;
 > DeepSeek sigue soportado si se configura `DEEPSEEK_API_KEY`.
 >
 > **Prueba real:** 7/7 documentos detectados, campos críticos correctos,
 > 6,3 s y ~12k tokens con `gpt-5.4-mini` sobre las muestras ficticias.
 >
-> **Prueba de API:** upload multipart, cola, normalización, consulta y descarga
-> del archivo original cubiertos por tests de integración con PostgreSQL.
+> **Prueba de API:** upload multipart, cola, normalización, consulta, descarga
+> y validación con semáforo cubiertos por tests de integración con PostgreSQL.
+>
+> **Pendiente de Fase 3:** revisión manual (`POST /documents/:id/review`) y
+> legajo agregado por camionero (`GET /drivers/:id/legajo`), que dependen del
+> módulo de drivers de Ivon.
 
 ## 1. Resultado esperado
 
@@ -202,9 +207,18 @@ Efecto en el turno:
 | `CPE_TURNO_NO_COINCIDE` | `N° Turno` ≠ turno del viaje | error |
 | `CPE_PLANTA_NO_COINCIDE` | Planta/destino distinto | error |
 | `CPE_CHOFER_NO_COINCIDE` | Nombre/CUIT del chofer distinto | error |
+| `CPE_TRANSPORTISTA_NO_COINCIDE` | CUIT del transportista distinto | error |
 | `CPE_PATENTE_NO_COINCIDE` | Chasis/acoplado distinto | error |
-| `CPE_PESO_FUERA_RANGO` | Peso bruto/neto incoherente | warning |
+| `CPE_PESO_INCOHERENTE` | Peso bruto/neto incoherente | warning |
+| `CPE_CAMPANIA_NO_COINCIDE` | Campaña distinta a la del viaje | error |
+| `CPE_ESPECIE_NO_COINCIDE` | Especie distinta a la del viaje | warning |
 | `CPE_DUPLICADA` | CTG/N° CPE ya usado | error |
+| `CHASIS_NO_COINCIDE` | Chasis de cédula/seguro/VTV distinto | error / warning |
+| `TITULAR_NO_COINCIDE` | Titular de cédula distinto del transportista | warning |
+| `FORMATO_INVALIDO` | DNI, dominio, CTG o número de CPE con formato raro | warning |
+| `CUIT_DIGITO_VERIFICADOR` | El CUIT tiene 11 dígitos pero no cierra el verificador | info |
+| `CUPO_FECHA_NO_COINCIDE` | El cupo no es para la fecha del viaje | warning |
+| `OCR_PENDIENTE` | La carga todavía se está procesando | warning |
 | `REVISION_MANUAL` | El operador debe mirar el caso | warning |
 
 ## 4. Fases
@@ -280,14 +294,14 @@ sin tumbar el proceso. Probado con tests de integración.
 
 **Objetivo:** que la salida sea una decisión, no un JSON.
 
-- [ ] `normalizeContext`: viaje, vehículo, camionero y documentos.
-- [ ] Reglas de vigencia contra la fecha del viaje.
-- [ ] Reglas de identidad: DNI ↔ licencia ↔ CPE.
-- [ ] Reglas de vehículo: cédula ↔ seguro ↔ VTV ↔ CPE ↔ turno.
-- [ ] Reglas de CPE: estado, vencimiento, planta, especie, campaña, pesos.
-- [ ] Regla de licencia: E1 para articulado; C1/C2/C3 para rígido.
-- [ ] Duplicados por CTG/N° CPE.
-- [ ] `semaforo` y `apto` calculados sólo con los checks.
+- [x] Contexto validado con Zod: viaje, vehículo, camionero, transportista.
+- [x] Reglas de vigencia contra la fecha del viaje.
+- [x] Reglas de identidad: DNI ↔ licencia ↔ CPE.
+- [x] Reglas de vehículo: cédula ↔ seguro ↔ VTV ↔ CPE ↔ turno.
+- [x] Reglas de CPE: estado, vencimiento, planta, especie, campaña, pesos.
+- [x] Regla de licencia: E1 para articulado; C1/C2/C3 para rígido.
+- [x] Duplicados por CTG/N° CPE.
+- [x] `semaforo`, `apto` y `puedeEmitirQr` calculados con los checks.
 - [ ] `POST /documents/:id/review` para aprobar/rechazar a mano.
 - [ ] `GET /drivers/:id/legajo` (o el equivalente que defina Ivon).
 
@@ -377,7 +391,8 @@ El estado del legajo (`sin_documentos`, `en_revision`, `habilitado`,
 |---|---|---|
 | `POST` | `/documents` | Multipart campo `files`; acepta `entityType`, `entityId` y `referencia`. Responde `202`. |
 | `GET` | `/documents` | Lista con `status`, `entityType`, `entityId`, `page`, `pageSize`. |
-| `GET` | `/documents/:id` | Estado, documentos normalizados y metadata de archivos. |
+| `GET` | `/documents/:id` | Estado, documentos normalizados, validación y metadata de archivos. |
+| `POST` | `/documents/:id/validate` | Cruza documentos y contexto; guarda y devuelve el semáforo. |
 | `GET` | `/documents/:id/files/:index` | Descarga autenticada del archivo original. |
 
 ```bash

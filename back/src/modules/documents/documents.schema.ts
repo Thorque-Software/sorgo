@@ -14,6 +14,7 @@ import {
 import type { Extraccion, OcrResult, TokenUsage } from "../../lib/ocr";
 import type { StoredFile } from "../../lib/storage/types";
 import { usersTable } from "../user/user.schema";
+import type { DocumentValidationResult } from "./documents.types";
 
 export const documentBatchStatuses = {
     queue: "queue",
@@ -93,6 +94,7 @@ export const documentBatchesTable = pgTable(
         files: jsonb("files").$type<StoredFile[]>().notNull().default([]),
         rawResult: jsonb("raw_result").$type<Extraccion>(),
         ocrResult: jsonb("ocr_result").$type<OcrResult>(),
+        validation: jsonb("validation").$type<DocumentValidationResult>(),
         usage: jsonb("usage").$type<TokenUsage>(),
         error: text("error"),
         processedAt: timestamp("processed_at", {
