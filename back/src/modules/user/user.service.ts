@@ -1,8 +1,11 @@
-import bcrypt from "bcrypt";
+import { hashPassword, verifyPassword } from "../../lib/auth/password";
 import { Unauthorized } from "bradb";
 import { UserRepository } from "./user.repository";
 import { UserUpdate, User, CreateUserInput } from "./user.validator";
 import { ValidationError } from "../../lib/http/errors";
+
+// Hash de relleno con el mismo costo que `register`: un email inexistente tarda lo mismo que una contraseña mal puesta.
+const DUMMY_HASH = hashPassword("sorgo-dummy-password");
 
 export type UserServiceDeps = {
     repository: UserRepository;
@@ -13,8 +16,11 @@ export function createUserService({ repository }: UserServiceDeps) {
         if (await repository.existsByUsername(body.username)) {
             throw new ValidationError("Ya existe un usuario con este username");
         }
+        if (await repository.existsByEmail(body.email)) {
+            throw new ValidationError("Ya existe una cuenta con este email");
+        }
 
-        const password = await bcrypt.hash(body.password, 10);
+        const password = await hashPassword(body.password);
 
         return repository.insert({ ...body, password });
     };
@@ -30,14 +36,13 @@ export function createUserService({ repository }: UserServiceDeps) {
         return { user: await repository.update({ id }, data), changed: true };
     };
 
-    const authenticate = async (username: string, password: string): Promise<User> => {
-        const user = await repository.findByUsername(username);
-        const hash = await repository.getPasswordHash(user.id);
-        const match = await bcrypt.compare(password, hash);
+    const authenticate = async (email: string, password: string): Promise<User> => {
+        const credentials = await repository.findCredentials(email);
+        const match = await verifyPassword(password, credentials?.passwordHash ?? (await DUMMY_HASH));
 
-        if (!match) throw new Unauthorized("Contraseña incorrecta");
+        if (!credentials || !match) throw new Unauthorized("Email o contraseña incorrectos");
 
-        return user;
+        return credentials.user;
     };
 
     return {

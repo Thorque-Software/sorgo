@@ -1,0 +1,197 @@
+/* Desde 768 px es la barra lateral fija; debajo pasa a barra de pestañas al pie,
+   al alcance del pulgar: el camionero usa el teléfono con una mano. */
+:root {
+  --height-tabbar: 64px;
+}
+
+[data-slot="sidebar-nav"] {
+  --sidebar-nav-rule: color-mix(in srgb, var(--asfalto-0) 16%, transparent);
+  --sidebar-nav-hover: color-mix(in srgb, var(--asfalto-0) 10%, transparent);
+  /* El contorno de foco tinta del reset no se ve sobre el verde oscuro. */
+  --focus-ring: var(--asfalto-0);
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: var(--width-sidebar);
+  height: 100vh;
+  height: 100dvh;
+  background: var(--ruta-700);
+  color: var(--ruta-100);
+}
+
+[data-slot="sidebar-nav-header"] {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: var(--height-topbar);
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--sidebar-nav-rule);
+}
+
+[data-slot="sidebar-nav-list"] {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-4) var(--space-3);
+  overflow-y: auto;
+  list-style: none;
+}
+
+[data-slot="sidebar-nav-section"] {
+  padding: var(--space-4) var(--space-2) var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ruta-100);
+}
+
+[data-slot="sidebar-nav-item"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ruta-50);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--transition-control);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  [data-slot="sidebar-nav-item"]:hover {
+    background: var(--sidebar-nav-hover);
+    color: var(--asfalto-0);
+  }
+}
+
+[data-slot="sidebar-nav-item"][data-active] {
+  background: var(--senal-400);
+  color: var(--asfalto-900);
+  font-weight: var(--weight-semibold);
+}
+
+[data-slot="sidebar-nav-icon"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+[data-slot="sidebar-nav-label"] {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-slot="sidebar-nav-badge"] {
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--asfalto-200);
+  color: var(--asfalto-900);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+[data-slot="sidebar-nav-footer"] {
+  flex: 0 0 auto;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--sidebar-nav-rule);
+}
+
+@media (max-width: 767px) {
+  [data-slot="sidebar-nav"] {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    flex-direction: row;
+    width: auto;
+    height: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--ruta-800);
+  }
+
+  /* La marca ya está en el ícono de la app y la sesión vive en el menú de
+     cuenta del Topbar: al pie sólo entran los destinos. */
+  [data-slot="sidebar-nav-header"],
+  [data-slot="sidebar-nav-section"],
+  [data-slot="sidebar-nav-footer"] {
+    display: none;
+  }
+
+  [data-slot="sidebar-nav-list"] {
+    flex-direction: row;
+    gap: var(--space-1);
+    height: var(--height-tabbar);
+    padding: var(--space-1) var(--space-2);
+    overflow: hidden;
+  }
+
+  [data-slot="sidebar-nav-list"] > li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  [data-slot="sidebar-nav-item"],
+  [data-slot="sidebar-nav-item"][data-active] {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 100%;
+    padding: 0 var(--space-1);
+    background: transparent;
+    color: var(--ruta-50);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  [data-slot="sidebar-nav-item"][data-active] {
+    color: var(--asfalto-0);
+  }
+
+  [data-slot="sidebar-nav-icon"] {
+    width: 56px;
+    height: 30px;
+    border-radius: var(--radius-pill);
+    transition: background-color var(--dur-fast) var(--ease-standard);
+  }
+
+  [data-slot="sidebar-nav-item"][data-active] [data-slot="sidebar-nav-icon"] {
+    background: var(--senal-400);
+    color: var(--asfalto-900);
+  }
+
+  [data-slot="sidebar-nav-item"]:active [data-slot="sidebar-nav-icon"] {
+    background: var(--sidebar-nav-hover);
+  }
+
+  [data-slot="sidebar-nav-label"] {
+    flex: 0 0 auto;
+    max-width: 100%;
+    overflow: hidden;
+    line-height: var(--leading-tight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot="sidebar-nav-badge"] {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 10px);
+    padding: 0 4px;
+    background: var(--senal-400);
+  }
+}

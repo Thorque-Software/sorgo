@@ -1,7 +1,7 @@
 import { api } from "./client";
 
 export type LoginInput = {
-    username: string;
+    email: string;
     password: string;
 };
 
@@ -12,6 +12,7 @@ export type LoginResponse = {
     success: true;
     message: string;
     token: string;
+    username: string;
 };
 
 export const login = (input: LoginInput): Promise<LoginResponse> => api.post("/user/login", input);

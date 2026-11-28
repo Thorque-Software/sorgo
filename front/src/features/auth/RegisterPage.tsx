@@ -23,7 +23,7 @@ export function RegisterPage() {
 
     const { pending, error, submit } = useAuthSubmit(async (input: { username: string; email: string; password: string }) => {
         await register(input);
-        // El alta entra directo al feed: la sesión ya queda iniciada (ver
+        // El alta entra directo al inicio: la sesión ya queda iniciada (ver
         // AuthContext#register), así que no se le pide la contraseña de nuevo.
         showToast("success", "Tu cuenta quedó creada.");
         navigate("/", { replace: true });
@@ -44,8 +44,8 @@ export function RegisterPage() {
     };
 
     return (
-        <AuthShell title="Registrate en un paso" subtitle="Con tu usuario, tu email y una contraseña ya podés publicar y reaccionar.">
-            <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+        <AuthShell title="Registrate en un paso" subtitle="Con tu cuenta ves tus viajes y cargás tus papeles.">
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                 {error ? <Alert tone="error" title="No pudimos crear tu cuenta">{error}</Alert> : null}
 
                 <Field
@@ -53,14 +53,13 @@ export function RegisterPage() {
                     required
                     htmlFor="register-username"
                     error={errors.username}
-                    hint="Es tu identidad pública: así te ven en cada posteo."
+                    hint="Es el nombre con el que entrás a Sorgo."
                 >
                     <Input
                         id="register-username"
                         name="username"
                         iconStart="user-round"
                         autoComplete="username"
-                        autoFocus
                         placeholder="tu_usuario"
                         value={username}
                         invalid={Boolean(errors.username)}
@@ -108,8 +107,8 @@ export function RegisterPage() {
                     Crear cuenta
                 </Button>
 
-                <p style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)", textAlign: "center" }}>
-                    ¿Ya tenés cuenta? <Link to="/login">Ingresá</Link>
+                <p className="text-center text-sm text-text-muted">
+                    ¿Ya tenés cuenta? <Link to="/login" className="inline-flex min-h-11 items-center">Ingresá</Link>
                 </p>
             </form>
         </AuthShell>

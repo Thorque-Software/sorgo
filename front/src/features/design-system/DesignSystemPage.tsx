@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Alert, Badge, BrandLockup, Button, Card, Field, Icon, Input, KmPosts, RoadNotice, RouteSign } from "../../design-system";
+import { Alert, Badge, BrandLockup, Button, Field, Icon, Input, KmPosts, RoadNotice, RouteSign } from "../../design-system";
 
 const ramps: Array<[string, string[]]> = [
     ["ruta", ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900"]],
@@ -41,14 +41,14 @@ function TripHome() {
                 <RouteSign destination="Acopio La Ribera" distance="146 km" value="14:12" valueLabel="llegada · turno 14:30" detail="Timbúes · Playa 3 · 18 min de margen" />
                 <KmPosts total={146} posts={[0, 50, 100, 146]} current={56} />
                 <RoadNotice title="15 km de tierra mojada: +32 min">Un GPS común diría 1 h 52. Llovieron 18 mm ayer en el tramo final.</RoadNotice>
-                <Card padded={false}>
+                <div>
                     {docs.slice(2, 5).map(([name, tone, label]) => (
                         <div key={name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-3) var(--space-4)", borderBottom: "1px solid var(--border-subtle)" }}>
                             <span style={{ fontWeight: "var(--weight-semibold)" }}>{name}</span>
                             <Badge tone={tone} dot>{label}</Badge>
                         </div>
                     ))}
-                </Card>
+                </div>
                 <Button size="lg" fullWidth iconStart="qr-code">Mostrar QR de ingreso</Button>
             </div>
         </div>
@@ -57,7 +57,7 @@ function TripHome() {
 
 export function DesignSystemPage() {
     return (
-        <div style={{ minHeight: "100vh", background: "var(--surface-page)" }}>
+        <div style={{ minHeight: "100dvh", background: "var(--surface-page)" }}>
             <header style={{ background: "var(--surface-brand)", color: "var(--text-inverse)", padding: "var(--space-5) var(--gutter-page)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "var(--space-4)" }}>
                 <BrandLockup height={28} inverse />
                 <span style={{ font: "var(--weight-semibold) var(--text-md) var(--font-display)" }}>Sistema de diseño · Ruta Nacional</span>
@@ -66,10 +66,10 @@ export function DesignSystemPage() {
                 <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-10)" }}>
                     <Section title="Color">
                         {ramps.map(([name, steps]) => (
-                            <div key={name} style={{ display: "grid", gridTemplateColumns: "88px repeat(11, minmax(0, 1fr))", gap: 4, alignItems: "stretch" }}>
-                                <span style={{ font: "var(--weight-bold) var(--text-sm) var(--font-display)", alignSelf: "center" }}>{name}</span>
+                            <div key={name} style={{ display: "grid", gridTemplateColumns: "repeat(11, minmax(0, 1fr))", gap: 4, alignItems: "stretch" }}>
+                                <span style={{ gridColumn: "1 / -1", font: "var(--weight-bold) var(--text-sm) var(--font-display)" }}>{name}</span>
                                 {steps.map((step) => (
-                                    <span key={step} title={`--${name}-${step}`} style={{ height: 44, borderRadius: "var(--radius-sm)", background: `var(--${name}-${step})`, border: "1px solid var(--border-subtle)", display: "flex", alignItems: "flex-end", padding: 4, fontSize: "var(--text-2xs)", color: Number(step) >= 500 ? "var(--asfalto-0)" : "var(--asfalto-900)" }}>{step}</span>
+                                    <span key={step} title={`--${name}-${step}`} style={{ height: 44, borderRadius: "var(--radius-sm)", background: `var(--${name}-${step})`, border: "1px solid var(--border-subtle)", display: "flex", alignItems: "flex-end", padding: 4, fontSize: "var(--text-2xs)", color: Number(step) >= (name === "senal" ? 700 : 500) ? "var(--asfalto-0)" : "var(--asfalto-900)" }}>{step}</span>
                                 ))}
                             </div>
                         ))}
@@ -109,7 +109,7 @@ export function DesignSystemPage() {
                         <Alert tone="success" title="Papeles del camión en regla" />
                     </Section>
                     <Section title="Formulario">
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "var(--space-4)" }}>
                             <Field label="CUIT" hint="Sin guiones" htmlFor="cuit"><Input id="cuit" defaultValue="20284561237" inputMode="numeric" /></Field>
                             <Field label="CTG" error="Tiene que tener 11 dígitos" htmlFor="ctg"><Input id="ctg" defaultValue="1012054887" invalid inputMode="numeric" /></Field>
                         </div>

@@ -6,20 +6,20 @@ import { useAuth } from "../../auth/AuthContext";
 import { AuthShell } from "./AuthShell";
 import { redirectTarget } from "./redirectTarget";
 import { useAuthSubmit } from "./useAuthSubmit";
-import { validateLoginUsername, validateRequiredPassword } from "./validation";
+import { validateLoginEmail, validateRequiredPassword } from "./validation";
 
-type Errors = { username?: string; password?: string };
+type Errors = { email?: string; password?: string };
 
 export function LoginPage() {
     const { login } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
 
-    const [username, setUsername] = useState("");
+    const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [errors, setErrors] = useState<Errors>({});
 
-    const { pending, error, submit } = useAuthSubmit(async (input: { username: string; password: string }) => {
+    const { pending, error, submit } = useAuthSubmit(async (input: { email: string; password: string }) => {
         await login(input);
         navigate(redirectTarget(location.state), { replace: true });
     });
@@ -27,31 +27,31 @@ export function LoginPage() {
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
         const next: Errors = {
-            username: validateLoginUsername(username),
+            email: validateLoginEmail(email),
             password: validateRequiredPassword(password)
         };
         setErrors(next);
-        if (next.username || next.password) return;
+        if (next.email || next.password) return;
 
-        void submit({ username: username.trim(), password });
+        void submit({ email: email.trim(), password });
     };
 
     return (
-        <AuthShell title="Entrá a tu cuenta" subtitle="Usá el usuario y la contraseña con los que te registraste.">
-            <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+        <AuthShell title="Entrá a tu cuenta" subtitle="Usá el email y la contraseña con los que te registraste.">
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                 {error ? <Alert tone="error" title="No pudimos iniciar tu sesión">{error}</Alert> : null}
 
-                <Field label="Usuario" required htmlFor="login-username" error={errors.username}>
+                <Field label="Email" required htmlFor="login-email" error={errors.email}>
                     <Input
-                        id="login-username"
-                        name="username"
-                        iconStart="user-round"
-                        autoComplete="username"
-                        autoFocus
-                        placeholder="tu_usuario"
-                        value={username}
-                        invalid={Boolean(errors.username)}
-                        onChange={(e) => setUsername(e.target.value)}
+                        id="login-email"
+                        name="email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        placeholder="vos@ejemplo.com"
+                        value={email}
+                        invalid={Boolean(errors.email)}
+                        onChange={(e) => setEmail(e.target.value)}
                     />
                 </Field>
 
@@ -70,8 +70,8 @@ export function LoginPage() {
                     Ingresar
                 </Button>
 
-                <p style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)", textAlign: "center" }}>
-                    ¿Todavía no tenés cuenta? <Link to="/registro">Creá una</Link>
+                <p className="text-center text-sm text-text-muted">
+                    ¿Todavía no tenés cuenta? <Link to="/registro" className="inline-flex min-h-11 items-center">Creá una</Link>
                 </p>
             </form>
         </AuthShell>
