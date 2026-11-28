@@ -11,6 +11,7 @@ RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lock
 
 COPY tsconfig.json ./
 COPY src/ src/
+COPY seeders/ seeders/
 RUN bun run build
 
 # ---------------------------------------------------------------------------
