@@ -64,6 +64,11 @@ describe("turnero del silo", () => {
         const res = await request(app).post("/silos/mio/ingresos").set(conSilo()).send({ codigo: turno.qrToken });
         expectUpdated(res);
         expect(res.body.data.turno.estado).toBe("INGRESADO");
+        // La portería recibe la comparación con lo estimado y el hueco definitivo.
+        expect(res.body.data.comparacion.minutos).toBeTypeOf("number");
+        expect(res.body.data.reubicado).toBeTypeOf("boolean");
+        expect(res.body.data.llegada.hora).toMatch(/^\d{2}:\d{2}$/);
+        expect(res.body.data).toHaveProperty("viaje");
 
         expectErrorResponse(await request(app).post("/silos/mio/ingresos").set(conSilo()).send({ codigo: turno.qrToken }), 409);
     });

@@ -1,4 +1,5 @@
 import { createContext } from "react";
+import type { IngresoValidado } from "../../../api/turnero";
 import type { ConfiguracionDia, EstadoTurnero, ViajeHabilitado } from "../engine/types";
 
 export type FeedbackTurnero = { tono: "success" | "error"; mensaje: string } | null;
@@ -9,7 +10,8 @@ export type TurneroContexto = {
     ultimoTurnoId: string | null;
     asignar: (viaje: ViajeHabilitado) => void;
     reprogramar: (turnoId: string, minutos?: number) => void;
-    validar: (identificador: string) => Promise<boolean>;
+    // Devuelve el detalle del ingreso (viaje, hueco, llegada) o null si falló.
+    validar: (identificador: string) => Promise<IngresoValidado | null>;
     configurarDia: (fecha: string, cambios: Partial<ConfiguracionDia>) => void;
 };
 

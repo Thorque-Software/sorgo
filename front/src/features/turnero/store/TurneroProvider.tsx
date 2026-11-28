@@ -13,7 +13,9 @@ import { useRecurso } from "../../../lib/useRecurso";
 import type { FeedbackTurnero, TurneroContexto } from "./TurneroContext";
 import { TurneroContext } from "./TurneroContext";
 
-type Respuesta = { message?: string; data: EstadoTurnero | { estado: EstadoTurnero; turno: Turno } };
+type DatoDeAccion = EstadoTurnero | { estado: EstadoTurnero; turno: Turno };
+
+const tieneTurno = (dato: DatoDeAccion): dato is { estado: EstadoTurnero; turno: Turno } => "turno" in dato;
 
 // El estado del turnero vive en el back: todas las porterías y los
 // camioneros ven los mismos turnos. Cada acción devuelve el estado nuevo y
@@ -24,19 +26,25 @@ export function TurneroProvider({ children }: { children: ReactNode }) {
     const [feedback, setFeedback] = useState<FeedbackTurnero>(null);
     const [ultimoTurnoId, setUltimoTurnoId] = useState<string | null>(null);
 
-    const ejecutar = useCallback(
-        (pedido: Promise<Respuesta>): Promise<boolean> =>
+    // Devuelve el dato de la respuesta (el ingreso trae el detalle del viaje)
+    // o null si el pedido falló; el mensaje va al feedback de la pantalla.
+    const aplicar = useCallback(
+        <T extends DatoDeAccion,>(pedido: Promise<{ message?: string; data: T }>): Promise<T | null> =>
             pedido
                 .then(({ message, data }) => {
-                    const conTurno = "turno" in data;
-                    setActualizado(conTurno ? data.estado : data);
-                    if (conTurno) setUltimoTurnoId(data.turno.turnoId);
+                    const dato: DatoDeAccion = data;
+                    if (tieneTurno(dato)) {
+                        setActualizado(dato.estado);
+                        setUltimoTurnoId(dato.turno.turnoId);
+                    } else {
+                        setActualizado(dato);
+                    }
                     setFeedback({ tono: "success", mensaje: message ?? "Listo." });
-                    return true;
+                    return data;
                 })
                 .catch((error: unknown) => {
                     setFeedback({ tono: "error", mensaje: error instanceof Error ? error.message : "No se pudo completar" });
-                    return false;
+                    return null;
                 }),
         []
     );
@@ -49,12 +57,18 @@ export function TurneroProvider({ children }: { children: ReactNode }) {
                 estado,
                 feedback,
                 ultimoTurnoId,
-                asignar: ({ siloId: _silo, ...viaje }) => ejecutar(asignarTurnoManual(viaje)),
-                reprogramar: (turnoId, minutos = 60) => ejecutar(reprogramarTurno(turnoId, minutos)),
-                validar: (identificador) => ejecutar(validarIngresoTurno(identificador)),
-                configurarDia: (fecha, cambios) => ejecutar(configurarDiaTurnero(fecha, cambios))
+                asignar: ({ siloId: _silo, ...viaje }) => {
+                    void aplicar(asignarTurnoManual(viaje));
+                },
+                reprogramar: (turnoId, minutos = 60) => {
+                    void aplicar(reprogramarTurno(turnoId, minutos));
+                },
+                validar: (identificador) => aplicar(validarIngresoTurno(identificador)),
+                configurarDia: (fecha, cambios) => {
+                    void aplicar(configurarDiaTurnero(fecha, cambios));
+                }
             },
-        [estado, feedback, ultimoTurnoId, ejecutar]
+        [estado, feedback, ultimoTurnoId, aplicar]
     );
 
     if (carga.tipo === "cargando") return <Skeleton height={320} radius="var(--radius-md)" />;

@@ -3,38 +3,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Alert, Button, Card, EmptyState, Skeleton, Topbar } from "../../design-system";
 import type { ChoferDetalle } from "../../api/choferes";
 import { getChofer } from "../../api/choferes";
+import { Dato } from "../../components/Dato";
 import { useRecurso } from "../../lib/useRecurso";
 import { PageBody } from "../../layout/PageBody";
 import { EstadoDelCamionero } from "./EstadoDelCamionero";
 import { LegajoDelCamionero } from "./legajo/LegajoDelCamionero";
 import { ViajesDelCamionero } from "./ViajesDelCamionero";
-
-function Dato({ etiqueta, valor, mono }: { etiqueta: string; valor: string; mono?: boolean }) {
-    return (
-        <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-            <dt
-                style={{
-                    fontSize: "var(--text-xs)",
-                    letterSpacing: "var(--tracking-caps)",
-                    textTransform: "uppercase",
-                    color: "var(--text-muted)"
-                }}
-            >
-                {etiqueta}
-            </dt>
-            <dd
-                style={{
-                    margin: 0,
-                    fontFamily: mono ? "var(--font-mono)" : undefined,
-                    color: "var(--text-body)",
-                    overflowWrap: "anywhere"
-                }}
-            >
-                {valor}
-            </dd>
-        </div>
-    );
-}
 
 function Datos({ chofer }: { chofer: ChoferDetalle }) {
     const datos = [

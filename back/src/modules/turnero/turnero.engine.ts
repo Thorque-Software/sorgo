@@ -8,6 +8,7 @@ import type {
     GrillaSlot,
     ResumenTurnero,
     ResultadoTurnero,
+    Reubicacion,
     Turno,
     ViajeHabilitado
 } from "./turnero.types";
@@ -46,6 +47,15 @@ function aFecha(fecha: string): Date {
 function deFecha(fecha: Date): string {
     return fecha.toISOString().slice(0, 10);
 }
+
+// Minutos absolutos de una fecha/hora local, sólo para restar dos momentos.
+const minutosDe = (fecha: { fecha: string; hora: string }) =>
+    aFecha(fecha.fecha).getTime() / 60000 + (aMinutos(fecha.hora) ?? 0);
+
+const buscarTurno = (estado: EstadoTurnero, identificador: string) => {
+    const limpio = identificador.trim();
+    return estado.turnos.find((item) => item.turnoId === limpio || item.qrToken === limpio);
+};
 
 function fechaValida(fecha: string): boolean {
     if (!FECHA_PATTERN.test(fecha)) return false;
@@ -279,9 +289,7 @@ export function reprogramarPorClima(
         return fallar("DATOS_VIAJE_INVALIDOS", "La demora por lluvia debe ser mayor a cero minutos.");
     }
 
-    const turno = estado.turnos.find(
-        (item) => item.turnoId === identificadorTurno || item.qrToken === identificadorTurno
-    );
+    const turno = buscarTurno(estado, identificadorTurno);
     if (!turno) {
         return fallar("TURNO_NO_ENCONTRADO", "No existe un turno con ese identificador.");
     }
@@ -340,9 +348,75 @@ export function reprogramarPorClima(
     };
 }
 
+// El camión ya está en la puerta: se le busca el primer hueco libre desde la
+// llegada real (no desde el ETA de la CPE) y se informa cómo llegó respecto
+// de lo estimado. Si no hay hueco, entra con el turno que ya tenía.
+export function reubicarAlLlegar(
+    estado: EstadoTurnero,
+    codigo: string,
+    llegada: { fecha: string; hora: string },
+    opciones?: GeneradoresTurno
+): ResultadoTurnero<Reubicacion> {
+    const turno = buscarTurno(estado, codigo);
+    if (!turno) {
+        return fallar("TURNO_NO_ENCONTRADO", "No existe un turno con ese código QR.");
+    }
+
+    const anterior = { fecha: turno.fecha, slotInicio: turno.slotInicio, slotFin: turno.slotFin, darsena: turno.darsena };
+    const estimada = { fecha: sumarDias(turno.fechaSalidaCPE, turno.diaLlegada), hora: turno.horaLlegadaEstimada };
+
+    const sinTurno: EstadoTurnero = { ...estado, turnos: estado.turnos.filter((item) => item.turnoId !== turno.turnoId) };
+    const ubicacion = ubicarPrimerHueco(sinTurno, {
+        cpe: turno.cpe,
+        chofer: turno.chofer,
+        patente: turno.patente,
+        grano: turno.grano,
+        siloId: turno.siloId,
+        fechaCPE: llegada.fecha,
+        horaSalidaCPE: llegada.hora,
+        etaMinutos: 0
+    });
+
+    const hueco = ubicacion.ok
+        ? { fecha: ubicacion.valor.fecha, slotInicio: ubicacion.valor.inicio, slotFin: ubicacion.valor.fin, darsena: ubicacion.valor.darsena }
+        : anterior;
+    const reubicado =
+        hueco.fecha !== anterior.fecha || hueco.slotInicio !== anterior.slotInicio || hueco.darsena !== anterior.darsena;
+
+    const generadores = crearGeneradores(opciones);
+    const actualizado: Turno = {
+        ...turno,
+        ...hueco,
+        historial: reubicado
+            ? [
+                  ...turno.historial,
+                  {
+                      motivo: "Reubicado al ingresar en portería",
+                      slotAnterior: `${anterior.fecha} ${anterior.slotInicio} - ${anterior.slotFin}`,
+                      slotNuevo: `${hueco.fecha} ${hueco.slotInicio} - ${hueco.slotFin}`,
+                      etaAnterior: turno.etaMinutos,
+                      etaNuevo: turno.etaMinutos,
+                      registradoEn: generadores.registradoEn()
+                  }
+              ]
+            : turno.historial
+    };
+
+    return {
+        ok: true,
+        valor: {
+            estado: { ...sinTurno, turnos: [...sinTurno.turnos, actualizado] },
+            turno: actualizado,
+            anterior,
+            comparacion: { estimada, minutos: minutosDe(llegada) - minutosDe(estimada) },
+            reubicado,
+            aviso: ubicacion.ok ? null : ubicacion.mensaje
+        }
+    };
+}
+
 export function confirmarIngreso(estado: EstadoTurnero, codigo: string): ResultadoTurnero<Asignacion> {
-    const limpio = codigo.trim();
-    const turno = estado.turnos.find((item) => item.qrToken === limpio || item.turnoId === limpio);
+    const turno = buscarTurno(estado, codigo);
     if (!turno) {
         return fallar("TURNO_NO_ENCONTRADO", "No existe un turno con ese código QR.");
     }

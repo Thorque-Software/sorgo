@@ -87,6 +87,17 @@ export type GeneradoresTurno = {
 
 export type Asignacion = { estado: EstadoTurnero; turno: Turno };
 
+export type Reubicacion = {
+    estado: EstadoTurnero;
+    turno: Turno;
+    anterior: { fecha: string; slotInicio: string; slotFin: string; darsena: number };
+    // `minutos` positivo = llegó después de lo estimado.
+    comparacion: { estimada: { fecha: string; hora: string }; minutos: number };
+    reubicado: boolean;
+    // Por qué no se pudo mover (sin cupo, día cerrado); igual entra.
+    aviso: string | null;
+};
+
 export type GrillaSlot = {
     fecha: string;
     inicio: string;

@@ -1,5 +1,5 @@
 import { api } from "./client";
-import type { ConfiguracionDia, EstadoTurnero, Turno, ViajeHabilitado } from "../features/turnero/engine/types";
+import type { ConfiguracionDia, EstadoTurnero, Grano, Turno, ViajeHabilitado } from "../features/turnero/engine/types";
 
 // Contrato de `/silos/mio` (back/src/modules/turnero): la portería del silo
 // de la cuenta logueada. El back es el que asigna y guarda; acá sólo se pide.
@@ -37,4 +37,29 @@ export const asignarTurnoManual = (viaje: Omit<ViajeHabilitado, "siloId">): Prom
 export const reprogramarTurno = (turnoId: string, minutos: number): Promise<Respuesta<ConTurno>> =>
     api.post(`/silos/mio/turnos/${encodeURIComponent(turnoId)}/reprogramar`, { minutos });
 
-export const validarIngresoTurno = (codigo: string): Promise<Respuesta<ConTurno>> => api.post("/silos/mio/ingresos", { codigo });
+// Lo que el camión trae cargado, para confirmar el ingreso en portería. Null
+// cuando el turno se cargó a mano y no viene de un viaje.
+export type DatosDelPase = {
+    viaje: number;
+    ctg: string | null;
+    grano: Grano;
+    origen: string;
+    destino: string;
+    orden: number;
+    kgADescargar: number | null;
+    chofer: { nombre: string; apellido: string; dni: string };
+    vehiculo: { patenteTractor: string; patenteAcoplado: string };
+};
+
+export type IngresoValidado = ConTurno & {
+    anterior: { fecha: string; slotInicio: string; slotFin: string; darsena: number };
+    // `minutos` positivo = llegó después de lo estimado.
+    comparacion: { estimada: { fecha: string; hora: string }; minutos: number };
+    reubicado: boolean;
+    aviso: string | null;
+    llegada: { fecha: string; hora: string };
+    viaje: DatosDelPase | null;
+};
+
+export const validarIngresoTurno = (codigo: string): Promise<Respuesta<IngresoValidado>> =>
+    api.post("/silos/mio/ingresos", { codigo });

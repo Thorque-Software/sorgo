@@ -5,7 +5,8 @@ import {
     crearEstadoTurnero,
     grillaDelDia,
     guardarConfiguracionDia,
-    reprogramarPorClima
+    reprogramarPorClima,
+    reubicarAlLlegar
 } from "../src/modules/turnero/turnero.engine";
 import type { ConfiguracionDia, ConfiguracionSilo, GeneradoresTurno, ViajeHabilitado } from "../src/modules/turnero/turnero.types";
 
@@ -204,5 +205,56 @@ describe("turneroEngine", () => {
         const reducirCupo = guardarConfiguracionDia(asignado.valor.estado, "2026-11-28", { cupoMaximo: 1 });
         expect(reducirCupo.ok).toBe(true);
         if (reducirCupo.ok) expect(reducirCupo.valor.configuracion.dias["2026-11-28"].cupoMaximo).toBe(1);
+    });
+
+    it("reubica al llegar: primer hueco desde la llegada real y diferencia con lo estimado", () => {
+        const ids = generadores();
+        const asignado = asignarTurno(crearEstadoTurnero(configuracion()), viaje({ horaSalidaCPE: "07:15", etaMinutos: 105 }), ids);
+        expect(asignado.ok).toBe(true);
+        if (!asignado.ok) return;
+        expect(asignado.valor.turno.slotInicio).toBe("09:00");
+
+        const llegada = reubicarAlLlegar(
+            asignado.valor.estado,
+            asignado.valor.turno.qrToken,
+            { fecha: "2026-11-28", hora: "08:00" },
+            ids
+        );
+        expect(llegada.ok).toBe(true);
+        if (!llegada.ok) return;
+
+        expect(llegada.valor.turno.slotInicio).toBe("08:00");
+        expect(llegada.valor.anterior.slotInicio).toBe("09:00");
+        expect(llegada.valor.reubicado).toBe(true);
+        expect(llegada.valor.aviso).toBeNull();
+        expect(llegada.valor.comparacion.minutos).toBe(-60);
+        expect(llegada.valor.turno.estado).toBe("ASIGNADO");
+        expect(llegada.valor.turno.historial).toHaveLength(1);
+    });
+
+    it("si no hay hueco desde la llegada, entra con el turno que tenía y avisa", () => {
+        const dias = { "2026-11-28": { ...DIA_BASE } };
+        const ids = generadores();
+        const asignado = asignarTurno(
+            crearEstadoTurnero(configuracion({ dias }), []),
+            viaje({ horaSalidaCPE: "07:15", etaMinutos: 105 }),
+            ids
+        );
+        expect(asignado.ok).toBe(true);
+        if (!asignado.ok) return;
+
+        const llegada = reubicarAlLlegar(
+            asignado.valor.estado,
+            asignado.valor.turno.qrToken,
+            { fecha: "2026-11-28", hora: "12:00" },
+            ids
+        );
+        expect(llegada.ok).toBe(true);
+        if (!llegada.ok) return;
+
+        expect(llegada.valor.turno.slotInicio).toBe("09:00");
+        expect(llegada.valor.reubicado).toBe(false);
+        expect(llegada.valor.aviso).toContain("No hay cupos libres");
+        expect(llegada.valor.comparacion.minutos).toBe(180);
     });
 });

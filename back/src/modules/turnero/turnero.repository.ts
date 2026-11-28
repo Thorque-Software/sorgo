@@ -115,6 +115,37 @@ export function createTurneroRepository({ db }: TurneroRepositoryDeps) {
             .set({ estado: "llegado", llegadaReal: ahora })
             .where(and(eq(viajeDestinosTable.id, viajeDestino), inArray(viajeDestinosTable.estado, ["pendiente", "en_camino"])));
 
+    // Los datos del camión para la confirmación de la portería. Null cuando el
+    // turno no vino de un viaje (los que el silo carga a mano).
+    const datosDeViaje = async (viajeDestino: number | null, tx?: Tx) => {
+        if (viajeDestino === null) return null;
+
+        const conexion = tx ?? db;
+        const [fila] = await conexion
+            .select({
+                viaje: viajesTable.id,
+                ctg: viajesTable.ctg,
+                grano: viajesTable.grano,
+                origen: viajesTable.origenNombre,
+                destino: viajeDestinosTable.nombre,
+                orden: viajeDestinosTable.orden,
+                kgADescargar: viajeDestinosTable.kgADescargar,
+                chofer: { nombre: choferesTable.nombre, apellido: choferesTable.apellido, dni: choferesTable.dni },
+                vehiculo: {
+                    patenteTractor: vehiculosTable.patenteTractor,
+                    patenteAcoplado: vehiculosTable.patenteAcoplado
+                }
+            })
+            .from(viajeDestinosTable)
+            .innerJoin(viajesTable, eq(viajeDestinosTable.viaje, viajesTable.id))
+            .innerJoin(choferesTable, eq(viajesTable.chofer, choferesTable.id))
+            .innerJoin(vehiculosTable, eq(viajesTable.vehiculo, vehiculosTable.id))
+            .where(eq(viajeDestinosTable.id, viajeDestino))
+            .limit(1);
+
+        return fila;
+    };
+
     const turnosDeParadas = async (viajeDestinos: number[]) => {
         if (viajeDestinos.length === 0) return [];
         const filas = await db
@@ -170,6 +201,7 @@ export function createTurneroRepository({ db }: TurneroRepositoryDeps) {
         guardarDia,
         findViajeDestinoDeTurno,
         marcarLlegadaDeParada,
+        datosDeViaje,
         turnosDeParadas
     };
 }

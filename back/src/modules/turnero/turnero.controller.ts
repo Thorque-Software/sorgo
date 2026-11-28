@@ -48,8 +48,13 @@ export function createTurneroController({ service }: TurneroControllerDeps) {
     const validarIngreso: RequestHandler = async (req, res) => {
         const { codigo } = ingresoValidator.parse(req.body);
         const resultado = await service.validarIngreso(res.locals.user.id, codigo);
-        const { turno } = resultado;
-        updated(res, resultado, `Pase de ${turno.patente} validado. Ingreso confirmado en dársena ${turno.darsena}.`);
+        const { turno, reubicado, llegada } = resultado;
+        const cuando = turno.fecha === llegada.fecha ? turno.slotInicio : `${turno.fecha} ${turno.slotInicio}`;
+        const mensaje = reubicado
+            ? `Pase de ${turno.patente} validado. Primer hueco libre: ${cuando}, dársena ${turno.darsena}.`
+            : `Pase de ${turno.patente} validado. Ingreso confirmado en dársena ${turno.darsena}.`;
+
+        updated(res, resultado, mensaje);
     };
 
     return { estado, stock, configurarDia, asignarManual, reprogramar, validarIngreso };

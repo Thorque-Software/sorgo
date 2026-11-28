@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { NotFound } from "bradb";
 import { Database, Tx } from "../../db/client";
 import { ApiError } from "../../lib/http/errors";
-import { asignarTurno, confirmarIngreso, guardarConfiguracionDia, reprogramarPorClima } from "./turnero.engine";
+import { enHoraArgentina } from "../../lib/fechas";
+import { asignarTurno, confirmarIngreso, guardarConfiguracionDia, reprogramarPorClima, reubicarAlLlegar } from "./turnero.engine";
 import type {
     CodigoErrorTurnero,
     ConfiguracionDia,
@@ -109,12 +110,27 @@ export function createTurneroService({ db, repository }: TurneroServiceDeps) {
 
     const validarIngreso = async (cuenta: number, codigo: string) => {
         const silo = await siloDeCuenta(cuenta);
+        const llegada = enHoraArgentina(new Date());
+
         return operarSobreSilo(silo.id, async (estado, tx) => {
-            const { estado: nuevo, turno } = exigir(confirmarIngreso(estado, codigo));
+            const reubicacion = exigir(reubicarAlLlegar(estado, codigo, llegada));
+            const { estado: nuevo, turno } = exigir(confirmarIngreso(reubicacion.estado, codigo));
             await repository.actualizarTurno(turno, tx);
+
             const parada = await repository.findViajeDestinoDeTurno(turno.turnoId, tx);
             if (parada) await repository.marcarLlegadaDeParada(parada, new Date(), tx);
-            return { estado: nuevo, turno };
+            const viaje = await repository.datosDeViaje(parada, tx);
+
+            return {
+                estado: nuevo,
+                turno,
+                anterior: reubicacion.anterior,
+                comparacion: reubicacion.comparacion,
+                reubicado: reubicacion.reubicado,
+                aviso: reubicacion.aviso,
+                llegada,
+                viaje
+            };
         });
     };
 
