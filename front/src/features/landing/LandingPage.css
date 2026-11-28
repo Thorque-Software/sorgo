@@ -1,0 +1,1014 @@
+/* Landing: un viaje de 146 km por la cartelería de Vialidad. Mobile first, cortes en 768 y 1024 px. */
+
+.landing {
+    min-height: 100vh;
+    background: var(--surface-page);
+    color: var(--text-body);
+}
+
+.landing-container {
+    width: 100%;
+    max-width: var(--width-content);
+    margin: 0 auto;
+    padding-inline: var(--gutter-page);
+}
+
+.landing main > section {
+    scroll-margin-top: var(--height-topbar);
+}
+
+/* Cartel verde de Vialidad a todo el ancho: fondo plano y la regla interior blanca de los paneles de ruta. */
+.landing-cartel {
+    position: relative;
+    background: var(--surface-brand);
+    color: var(--text-inverse);
+    isolation: isolate;
+}
+
+.landing-cartel > .landing-container {
+    padding-inline: calc(var(--gutter-page) + var(--space-3));
+}
+
+.landing-cartel::before {
+    content: "";
+    position: absolute;
+    inset: var(--space-2);
+    border: 2.5px solid currentColor;
+    border-radius: var(--radius-lg);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Header */
+
+.landing-header {
+    position: relative;
+    z-index: 20;
+    background: var(--surface-brand);
+    color: var(--text-inverse);
+    border-bottom: 1px solid var(--ruta-800);
+    padding-top: var(--safe-top);
+}
+
+.landing-header__inner {
+    min-height: var(--height-topbar);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+}
+
+.landing-header__marca {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-touch);
+    border-radius: var(--radius-sm);
+}
+
+.landing-header__nav {
+    display: none;
+}
+
+.landing-header__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-touch);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--text-inverse);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+    .landing-header__nav a:hover {
+        color: var(--text-inverse);
+        background: var(--surface-inverse-hover);
+    }
+}
+
+/* Hero */
+
+.landing-hero {
+    padding-block: var(--space-12) var(--space-16);
+    overflow: hidden;
+}
+
+.landing-hero__grid {
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+}
+
+.landing-hero h1 {
+    max-width: 13ch;
+    font-size: clamp(44px, 4.6vw + 16px, 80px);
+    font-weight: var(--weight-black);
+    line-height: 0.92;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+}
+
+.landing-hero__bajada {
+    max-width: 52ch;
+    margin-top: var(--space-6);
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--ruta-50);
+    text-wrap: pretty;
+}
+
+.landing-hero__accesos {
+    max-width: 560px;
+    margin: var(--space-10) 0 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--border-inverse);
+}
+
+.landing-hero__accesos a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 56px;
+    border-top: 1px solid var(--border-inverse);
+    color: var(--text-inverse);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+}
+
+.landing-hero__accesos a > span:last-child {
+    transition: transform var(--dur-normal) var(--ease-out);
+}
+
+@media (hover: hover) {
+    .landing-hero__accesos a:hover {
+        color: var(--text-inverse);
+    }
+
+    .landing-hero__accesos a:hover > span:last-child {
+        transform: translateX(6px);
+    }
+}
+
+.landing-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+}
+
+.landing-hero__nota {
+    max-width: 52ch;
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--ruta-100);
+}
+
+.landing-hero__app {
+    display: flex;
+    justify-content: center;
+}
+
+/* El teléfono que muestra la app real con los componentes del sistema. */
+.landing-telefono {
+    width: 100%;
+    max-width: 380px;
+    padding: var(--space-3);
+    background: var(--asfalto-900);
+    border-radius: calc(var(--radius-xl) * 2.4);
+    box-shadow: var(--shadow-overlay);
+}
+
+.landing-telefono__pantalla {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--surface-page);
+    border-radius: calc(var(--radius-xl) * 1.8);
+    color: var(--text-body);
+}
+
+.landing-telefono__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-2);
+}
+
+.landing-telefono__docs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+}
+
+.landing-telefono__docs li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+}
+
+.landing-telefono__docs li + li {
+    border-top: 1px solid var(--border-subtle);
+}
+
+/* Entrada única al cargar: el cartel y el teléfono suben un poco, como un panel que aparece en la ruta. */
+@media (prefers-reduced-motion: no-preference) {
+    .landing-entra {
+        animation: landing-entra 640ms var(--ease-out) both;
+    }
+
+    .landing-entra[data-orden="1"] { animation-delay: 70ms; }
+    .landing-entra[data-orden="2"] { animation-delay: 140ms; }
+    .landing-entra[data-orden="3"] { animation-delay: 210ms; }
+}
+
+@keyframes landing-entra {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+}
+
+/* Secciones */
+
+.landing-seccion {
+    padding-block: var(--space-16);
+}
+
+.landing-encabezado {
+    max-width: var(--width-prose);
+}
+
+.landing-encabezado h2 {
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-black);
+    line-height: 1;
+    text-wrap: balance;
+}
+
+.landing-encabezado p {
+    margin-top: var(--space-4);
+    font-size: var(--text-md);
+    color: var(--text-muted);
+    text-wrap: pretty;
+}
+
+.landing-dos-columnas {
+    display: grid;
+    gap: var(--space-10);
+    align-items: start;
+}
+
+.landing-pasos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: paso;
+}
+
+.landing-pasos li {
+    position: relative;
+    padding-left: 52px;
+    counter-increment: paso;
+}
+
+/* El número es un mojón chico: la secuencia sí importa, es el orden en que lo hace el chofer. */
+.landing-pasos li::before {
+    content: counter(paso);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34px;
+    padding: 4px 0;
+    text-align: center;
+    border: 2px solid var(--asfalto-900);
+    border-radius: 4px 4px 0 0;
+    background: var(--asfalto-0);
+    font: var(--weight-bold) var(--text-sm) / 1.2 var(--font-display);
+}
+
+.landing-pasos h3 {
+    font-size: var(--text-lg);
+}
+
+.landing-pasos p {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+}
+
+.landing-pasos h3 + p {
+    margin-top: var(--space-1);
+}
+
+.landing-pasos li > p:only-child {
+    margin-top: 4px;
+    color: var(--text-body);
+}
+
+/* Problema: asfalto con la línea amarilla del carril */
+
+.landing-problema {
+    background: var(--asfalto-900);
+    color: var(--text-inverse);
+    overflow: hidden;
+}
+
+.landing-problema .landing-encabezado p {
+    color: var(--asfalto-300);
+}
+
+.landing-carril {
+    display: block;
+    width: calc(100% + 320px);
+    max-width: none;
+    height: 8px;
+    margin-block: var(--space-10);
+    stroke: var(--senal-400);
+    stroke-width: 8;
+    stroke-dasharray: 40 32;
+}
+
+.landing-problema__lista {
+    display: grid;
+    gap: var(--space-10);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landing-problema__lista h3 {
+    margin-top: var(--space-4);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-black);
+}
+
+.landing-problema__lista p {
+    margin-top: var(--space-3);
+    color: var(--asfalto-200);
+    text-wrap: pretty;
+}
+
+.landing-problema__lista .landing-problema__fuentes {
+    font-size: var(--text-sm);
+    color: var(--asfalto-300);
+}
+
+.landing-problema a {
+    color: var(--asfalto-0);
+}
+
+@media (hover: hover) {
+    .landing-problema a:hover {
+        color: var(--senal-300);
+    }
+}
+
+/* ETA real */
+
+.landing-eta__comparacion {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-10);
+}
+
+.landing-eta__gps {
+    position: relative;
+    padding: var(--space-6);
+    background: var(--surface-sunken);
+    color: var(--text-muted);
+    border-radius: var(--radius-lg);
+}
+
+.landing-eta__gps-cabeza {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.landing-eta__gps h3 {
+    font-size: var(--text-lg);
+    color: var(--text-body);
+}
+
+.landing-eta__gps-valor {
+    margin-block: var(--space-4) var(--space-2);
+    font: var(--weight-black) var(--text-5xl) / 0.9 var(--font-display);
+    color: var(--asfalto-600);
+}
+
+.landing-eta__sorgo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.landing-tramo {
+    padding-top: var(--space-2);
+}
+
+.landing-tramo__via {
+    display: flex;
+    height: 20px;
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+}
+
+.landing-tramo__asfalto {
+    position: relative;
+    flex: 131 1 0;
+    background: var(--asfalto-900);
+}
+
+/* Línea blanca del eje de la ruta, sólo sobre el asfalto. */
+.landing-tramo__asfalto::after {
+    content: "";
+    position: absolute;
+    left: var(--space-2);
+    right: var(--space-2);
+    top: 9px;
+    border-top: 2px dashed var(--asfalto-0);
+}
+
+.landing-tramo__tierra {
+    flex: 15 1 0;
+    min-width: 28px;
+    background: var(--senal-400);
+    transform-origin: left center;
+}
+
+.landing-tramo__etiquetas {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+    font: var(--weight-semibold) var(--text-sm) var(--font-display);
+    color: var(--text-muted);
+}
+
+.landing-eta__ejemplo {
+    justify-self: start;
+}
+
+.landing-eta__fuentes {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--space-12) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Placa azul de servicio: las fuentes de datos son información de servicio, no ruta. */
+.landing-placa {
+    position: relative;
+    padding: var(--space-5) var(--space-6) var(--space-6);
+    background: var(--servicio-600);
+    color: var(--text-inverse);
+    border-radius: var(--radius-lg);
+}
+
+.landing-placa::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 2.5px solid currentColor;
+    border-radius: calc(var(--radius-lg) - 3px);
+    pointer-events: none;
+}
+
+.landing-placa h3 {
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-black);
+}
+
+.landing-placa p {
+    margin-top: var(--space-1);
+    color: var(--servicio-50);
+}
+
+.landing-eta__extras {
+    display: grid;
+    gap: var(--space-6);
+    margin: var(--space-10) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landing-eta__extras li {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-start;
+}
+
+.landing-eta__extras h3 {
+    font-size: var(--text-lg);
+}
+
+.landing-eta__extras p {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+}
+
+/* Papeles */
+
+.landing-papeles {
+    background: var(--surface-card);
+    border-block: 1px solid var(--border-subtle);
+}
+
+.landing-legajo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.landing-legajo__grupo h4 {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.landing-legajo__grupo ul {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landing-legajo__grupo li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding-block: var(--space-2);
+    border-top: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+}
+
+.landing-legajo__grupo li > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.landing-legajo__grupo small {
+    color: var(--text-muted);
+}
+
+/* Turnero */
+
+.landing-turnero {
+    background: var(--servicio-50);
+}
+
+.landing-turnero__cara {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    margin-top: var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.landing-turnero__demo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+}
+
+.landing-turnero__demo p {
+    max-width: 44ch;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.landing-turnero__tablero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.landing-turnos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.landing-turnos__lista {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landing-turnos__lista li {
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    font-size: var(--text-sm);
+}
+
+.landing-turnos__lista li + li {
+    border-top: 1px solid var(--border-subtle);
+}
+
+.landing-turnos__lista b {
+    font: var(--weight-bold) var(--text-md) var(--font-display);
+}
+
+.landing-turnos__qr {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+}
+
+.landing-turnos__qr svg {
+    flex: none;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+}
+
+/* Roles */
+
+.landing-roles {
+    background: var(--surface-card);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.landing-roles__lista {
+    display: grid;
+    margin: var(--space-10) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landing-roles__lista > li {
+    padding-block: var(--space-8);
+}
+
+.landing-roles__lista > li + li {
+    border-top: 1px solid var(--border-subtle);
+}
+
+.landing-roles__icono {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-pill);
+    background: var(--ruta-50);
+    color: var(--ruta-700);
+}
+
+.landing-roles__lista h3 {
+    margin-top: var(--space-4);
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-black);
+}
+
+.landing-roles__donde {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+}
+
+.landing-roles__lista ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landing-roles__lista ul li {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+}
+
+/* Descarga: la escena 3D ocupa todo el ancho, por eso queda fuera del contenedor. */
+
+.landing-descarga {
+    background: var(--surface-sunken);
+}
+
+.landing-descarga .landing-container + * {
+    margin-top: var(--space-10);
+}
+
+/* Precios */
+
+.landing-planes {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-10) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landing-plan {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.landing-plan > div {
+    flex: 1;
+}
+
+.landing-plan__camiones {
+    font: var(--weight-semibold) var(--text-lg) / var(--leading-snug) var(--font-display);
+    color: var(--text-muted);
+}
+
+.landing-plan__precio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+    margin-top: var(--space-5);
+    font-family: var(--font-display);
+}
+
+.landing-plan__precio b {
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-black);
+    line-height: 1;
+}
+
+.landing-plan__precio span {
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--text-muted);
+}
+
+.landing-plan__precio .landing-plan__desde {
+    flex-basis: 100%;
+    font-size: var(--text-sm);
+}
+
+/* Cierre */
+
+.landing-cierre {
+    padding-block: var(--space-20);
+}
+
+.landing-cierre__contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.landing-cierre h2 {
+    max-width: 16ch;
+    font-size: clamp(40px, 4.4vw + 16px, 76px);
+    font-weight: var(--weight-black);
+    line-height: 0.95;
+    text-wrap: balance;
+}
+
+.landing-cierre p {
+    max-width: 52ch;
+    margin-top: var(--space-5);
+    font-size: var(--text-md);
+    color: var(--ruta-50);
+}
+
+/* Footer: deja lugar abajo para la barra de mojones fija. */
+
+.landing-footer {
+    padding-block: var(--space-10) calc(var(--space-10) + 88px + var(--safe-bottom));
+    background: var(--ruta-900);
+    color: var(--text-inverse);
+}
+
+.landing-footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    font-size: var(--text-sm);
+}
+
+.landing-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+}
+
+.landing-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-touch);
+    color: var(--text-inverse);
+}
+
+@media (hover: hover) {
+    .landing-footer a:hover {
+        color: var(--senal-300);
+    }
+}
+
+/* Barra de viaje: los mojones del sistema siguen el recorrido de la página. */
+
+.landing-viaje {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    padding: var(--space-2) var(--gutter-page) calc(var(--space-2) + var(--safe-bottom));
+    background: var(--surface-card);
+    border-top: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-overlay);
+    transform: translateY(calc(100% + 24px));
+    transition: transform var(--dur-slow) var(--ease-out);
+    pointer-events: none;
+}
+
+.landing-viaje[data-visible="true"] {
+    transform: none;
+}
+
+.landing-viaje__mojones {
+    max-width: 560px;
+    margin-inline: auto;
+}
+
+/* Las animaciones atadas al scroll sólo corren donde el navegador las soporta y el usuario no pidió menos movimiento; si no, se ve el estado final. */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .landing-tramo__tierra {
+            animation: landing-tierra linear both;
+            animation-timeline: view();
+            animation-range: entry 30% cover 45%;
+        }
+
+        .landing-carril {
+            animation: landing-carril linear both;
+            animation-timeline: view();
+        }
+    }
+}
+
+@keyframes landing-tierra {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes landing-carril {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-320px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-viaje,
+    .landing-hero__accesos a > span:last-child,
+    .landing-header__nav a {
+        transition: none;
+    }
+}
+
+/* Tablet y escritorio */
+
+@media (min-width: 640px) {
+    .landing-acciones {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .landing-eta__fuentes,
+    .landing-planes {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .landing-turnos {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .landing-turnero__demo {
+        align-items: flex-start;
+    }
+
+    .landing-turnos__qr {
+        flex-direction: column;
+        max-width: 148px;
+        text-align: center;
+    }
+}
+
+@media (min-width: 768px) {
+    .landing-header {
+        position: sticky;
+        top: 0;
+    }
+
+    .landing-header__nav {
+        display: flex;
+        gap: var(--space-1);
+        margin-left: auto;
+    }
+
+    .landing-cartel::before {
+        inset: var(--space-3);
+    }
+
+    .landing-seccion {
+        padding-block: var(--space-24);
+    }
+
+    .landing-problema__lista,
+    .landing-roles__lista {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .landing-roles__lista > li {
+        padding: 0 var(--space-8);
+    }
+
+    .landing-roles__lista > li:first-child {
+        padding-left: 0;
+    }
+
+    .landing-roles__lista > li + li {
+        border-top: none;
+        border-left: 1px solid var(--border-subtle);
+    }
+
+    .landing-eta__extras {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .landing-footer__inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+}
+
+@media (min-width: 1024px) {
+    .landing-hero {
+        min-height: calc(100svh - var(--height-topbar));
+        display: flex;
+        align-items: center;
+        padding-block: var(--space-16);
+    }
+
+    .landing-hero__grid {
+        grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+        gap: var(--space-16);
+    }
+
+    .landing-hero__app {
+        justify-content: flex-end;
+    }
+
+    .landing-dos-columnas {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--space-16);
+    }
+
+    .landing-eta__comparacion {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: stretch;
+    }
+
+    .landing-tramo,
+    .landing-eta__ejemplo {
+        grid-column: 1 / -1;
+    }
+
+    .landing-cartel::before {
+        inset: var(--space-4);
+    }
+}
