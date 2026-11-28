@@ -151,36 +151,163 @@ Diferencias que dejó el ejemplo real:
 
 ## Ground truth para probar OCR
 
-Estos son los datos que debería devolver el OCR de las muestras. Se pueden
-usar para medir precisión campo por campo.
+Estos son los valores que debería devolver el motor para cada muestra. Sirven
+para medir precisión campo por campo, comparando el JSON de salida contra estas
+tablas **después de la normalización**:
 
-| Campo | Valor ficticio |
+- Fechas en ISO (`YYYY-MM-DD`), sin hora.
+- DNI, CUIT y números de teléfono sin puntos ni guiones.
+- Dominios sin espacios ni guiones (`AB123CD`).
+- Nombres y textos en mayúsculas, con espacios colapsados.
+- Pesos como número entero (`45.000 kg` → `45000`).
+- `null` cuando el dato no está impreso.
+
+> **Atención:** el mock de `back/src/lib/ocr/mock.ts` **no es** el ground truth
+> de estas imágenes. Sus fixtures sirven para probar el circuito y tienen
+> diferencias con lo impreso (por ejemplo, el seguro del mock vence
+> `2027-01-01` y el de la imagen `2026-12-31`). Para medir precisión real, usar
+> las tablas de abajo.
+
+### DNI
+
+| Campo | Valor esperado |
 |---|---|
-| Apellido | PÉREZ |
-| Nombre | JUAN CARLOS |
-| DNI | 30.123.456 |
-| Fecha de nacimiento | 12/03/1985 |
-| Licencia | 30123456 |
-| Clase | E1 |
-| Vencimiento licencia | 31/12/2027 |
-| Domicilio licencia | BV. OROÑO 1234 |
-| Localidad licencia | ROSARIO, SANTA FE |
-| N° cédula | AYP85863 |
-| Dominio chasis | AB123CD |
-| Dominio acoplado | AC456DE |
-| Titular | TRANSPORTE LOS PRIMOS S.A. |
-| CUIT transportista | 30-71234567-8 |
-| CUIT chofer | 20-30123456-3 |
-| Seguro | Póliza 123456789 / CERT-2026-001 |
-| VTV | VTV-987654 / vence 15/05/2027 |
-| CTG | 10987654321 |
-| N° CPE | 00000-00009999 |
-| N° Turno / cupo | NM32009999 |
-| Banda horaria | 16:00–16:30 |
-| Especie / campaña | SOJA / 2526 |
-| Peso bruto / tara / neto | 45.000 / 15.000 / 30.000 kg |
-| Origen | PÉREZ, SANTA FE |
-| Destino / planta | PÉREZ, SANTA FE · 20573 |
+| numero_dni | `30123456` |
+| apellido | `PÉREZ` |
+| nombre | `JUAN CARLOS` |
+| sexo | `M` |
+| nacionalidad | `ARGENTINA` |
+| ejemplar | `A` |
+| fecha_nacimiento | `1985-03-12` |
+| fecha_emision | `2022-06-01` |
+| fecha_vencimiento | `2032-06-01` |
+| tramite_numero | `00570060060` |
+| of_identificacion | `0070` |
+
+### Licencia Nacional de Conducir
+
+| Campo | Valor esperado |
+|---|---|
+| numero_licencia | `30123456` |
+| nombre | `JUAN CARLOS` |
+| apellido | `PÉREZ` |
+| direccion | `BV. OROÑO 1234` |
+| localidad | `ROSARIO, SANTA FE` |
+| clase | `E1` |
+| fecha_nacimiento | `1985-03-12` |
+| fecha_otorgamiento | `2024-01-01` |
+| fecha_vencimiento | `2027-12-31` |
+
+### Cédula del automotor
+
+| Campo | Valor esperado |
+|---|---|
+| numero_cedula | `AYP85863` |
+| dominio | `AB123CD` |
+| marca | `SCANIA` |
+| modelo | `R450 A6X2` |
+| tipo | `CAMIÓN` |
+| uso | `CARGA` |
+| chasis | `9BSR4X20001234567` |
+| motor | `DC13-123456` |
+| vencimiento | `null` |
+| sin_vencimiento | `true` |
+| condicion | `ORIGINAL` |
+| titular | `TRANSPORTE LOS PRIMOS S.A.` |
+| documento_titular | `30712345678` |
+
+### Seguro automotor
+
+| Campo | Valor esperado |
+|---|---|
+| dominio | `AB123CD` |
+| polizas | `["123456789", "CERT-2026-001"]` |
+| fecha_inicio | `2026-01-01` |
+| fecha_vencimiento | `2026-12-31` |
+| compania | `ASEGURADORA DEMO S.A.` |
+| asegurado | `TRANSPORTE LOS PRIMOS S.A.` |
+| marca | `SCANIA` |
+| modelo | `R450 A6X2` |
+| motor | `DC13-123456` |
+| chasis | `9BSR4X20001234567` |
+
+### VTV / RTO
+
+| Campo | Valor esperado |
+|---|---|
+| dominio | `AB123CD` |
+| chasis | `9BSR4X20001234567` |
+| numero_certificado | `VTV-987654` |
+| fecha_inspeccion | `2026-05-15` |
+| fecha_vencimiento | `2027-05-15` |
+| planta | `VTV DEMO ROSARIO` |
+| tipo_vehiculo | `CAMIÓN / ACOPLADO` |
+| resultado | `APROBADO` |
+
+### Carta de Porte Electrónica
+
+| Campo | Valor esperado |
+|---|---|
+| numero_cpe | `00000-00009999` |
+| ctg | `10987654321` |
+| fecha_emision | `2026-11-28` |
+| fecha_vencimiento | `2026-11-29` |
+| titular_carta_de_porte | `ACOPIO DEMO S.A.` |
+| remitente_comercial_productor | `PRODUCTOR DEMO` |
+| destinatario | `SILO GRAN ROSARIO S.A.` |
+| destino | `SILO GRAN ROSARIO · 20573` |
+| planta_codigo | `20573` |
+| planta_direccion | `RUTA N° 21, KM 277` |
+| localidad_destino | `PÉREZ` |
+| provincia_destino | `SANTA FE` |
+| empresa_transportista | `TRANSPORTE LOS PRIMOS S.A.` |
+| cuit_transportista | `30712345678` |
+| chofer | `PÉREZ, JUAN CARLOS` |
+| cuit_chofer | `20301234563` |
+| dominio_chasis | `AB123CD` |
+| dominio_acoplado | `AC456DE` |
+| grano_especie | `SOJA` |
+| tipo_grano | `SOJA` |
+| campania | `2526` |
+| peso_bruto_kg | `45000` |
+| peso_tara_kg | `15000` |
+| peso_neto_kg | `30000` |
+| procedencia_localidad | `PÉREZ` |
+| procedencia_provincia | `SANTA FE` |
+| renspa | `1234567890` |
+| fecha_partida | `2026-11-28` |
+| km_a_recorrer | `95` (sin normalizar) |
+| tarifa | `50.000` (sin normalizar) |
+| numero_turno | `NM32009999` |
+| fecha_arribo | `null` |
+| fecha_descarga | `null` |
+| contingencia | `null` (impreso `-`) |
+| desactivacion | `null` (impreso `-`) |
+| declaracion_fumigacion | `NO` |
+| estado | `ACTIVA` |
+
+### Cupo / turno
+
+| Campo | Valor esperado |
+|---|---|
+| codigo | `NM32009999` |
+| fecha | `2026-11-28` |
+| banda_horaria | `16:00 - 16:30` |
+| planta_codigo | `20573` |
+| localidad | `PÉREZ` |
+| provincia | `SANTA FE` |
+| cuit_transportista | `30712345678` |
+| empresa_transportista | `TRANSPORTE LOS PRIMOS S.A.` |
+| chofer | `PÉREZ, JUAN CARLOS` |
+| dni_chofer | `30123456` |
+| dominio_chasis | `AB123CD` |
+| dominio_acoplado | `AC456DE` |
+| producto | `SOJA` |
+| campania | `2526` |
+| numero_cpe | `00000-00009999` |
+| ctg | `10987654321` |
+| fecha_vencimiento_cpe | `2026-11-29` |
+| estado | `ASIGNADO` |
 
 ## Campos que ya espera Wade
 
@@ -217,6 +344,9 @@ Casos mínimos que conviene cubrir:
 5. **Documento parcialmente tapado** (probar confianza baja).
 6. **Datos que no coinciden** (por ejemplo, DNI de una persona y licencia de
    otra) para probar las reglas de cruce.
+
+El corpus con estas variantes ya generado, la matriz de casos y la planilla de
+resultados están en [`pruebas-ocr/`](pruebas-ocr/README.md).
 
 Métricas sugeridas:
 
