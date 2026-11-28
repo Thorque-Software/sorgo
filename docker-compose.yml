@@ -35,6 +35,5 @@ services:
     environment:
       - DB_HOST=postgresdb
     command: node dist/src/index.js
-    #command: npm run start:dev
     volumes:
      - ./back/src:/app/src

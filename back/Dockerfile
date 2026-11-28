@@ -3,31 +3,30 @@
 # ---------------------------------------------------------------------------
 # build: compila TypeScript. Necesita devDependencies (tsc, tsc-alias).
 # ---------------------------------------------------------------------------
-FROM node:22-bookworm-slim AS build
+FROM oven/bun:1.4.5-slim AS build
 WORKDIR /app
 
-COPY package*.json ./
-RUN --mount=type=cache,target=/root/.npm \
-    if [ -f package-lock.json ]; then npm ci; else npm install; fi
+COPY package.json bun.lock ./
+RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile
 
 COPY tsconfig.json ./
 COPY src/ src/
-RUN npm run build
+RUN bun run build
 
 # ---------------------------------------------------------------------------
 # deps: sólo dependencias de producción, sin devDependencies.
 # ---------------------------------------------------------------------------
-FROM node:22-bookworm-slim AS deps
+FROM oven/bun:1.4.5-slim AS deps
 WORKDIR /app
 
-COPY package*.json ./
-RUN --mount=type=cache,target=/root/.npm \
-    if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi
+COPY package.json bun.lock ./
+RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --production
 
 # ---------------------------------------------------------------------------
-# runtime: imagen final sin toolchain: dist + prod deps.
+# runtime: imagen final sin toolchain: dist + prod deps. Sigue en Node porque
+# el onebox corre `node dist/src/db/migrate.js` sobre esta imagen.
 # ---------------------------------------------------------------------------
-FROM node:22-bookworm-slim AS runtime
+FROM node:24-bookworm-slim AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=prod \
