@@ -16,9 +16,7 @@ const ORDEN_DE_LISTA = [
 ];
 
 export function createViajeRepository({ db }: ViajeRepositoryDeps) {
-    // Cada lectura de viajes pasa por acá: el filtro por cuenta garantiza que
-    // un camionero sólo vea los viajes asignados a él, aunque adivine un id.
-    const viajesDeCuenta = (cuenta: number, ...condiciones: SQL[]) =>
+    const filasDeViajes = (...condiciones: (SQL | undefined)[]) =>
         db
             .select({
                 viaje: viajesTable,
@@ -31,9 +29,23 @@ export function createViajeRepository({ db }: ViajeRepositoryDeps) {
             .from(viajesTable)
             .innerJoin(choferesTable, eq(viajesTable.chofer, choferesTable.id))
             .innerJoin(vehiculosTable, eq(viajesTable.vehiculo, vehiculosTable.id))
-            .where(and(eq(choferesTable.cuenta, cuenta), isNull(viajesTable.deletedAt), ...condiciones));
+            .where(and(...condiciones));
+
+    // Cada lectura de viajes pasa por acá: el filtro por cuenta garantiza que
+    // un camionero sólo vea los viajes asignados a él, aunque adivine un id.
+    const viajesDeCuenta = (cuenta: number, ...condiciones: SQL[]) =>
+        filasDeViajes(eq(choferesTable.cuenta, cuenta), isNull(viajesTable.deletedAt), ...condiciones);
 
     const findViajesDeCuenta = (cuenta: number) => viajesDeCuenta(cuenta).orderBy(...ORDEN_DE_LISTA);
+
+    // El panel del transporte ve los viajes de su empresa (todos o los de un
+    // camionero): el dueño es `viajes.user`, no la cuenta del chofer.
+    const findViajesDeTransporte = (user: number, chofer?: number) =>
+        filasDeViajes(
+            eq(viajesTable.user, user),
+            isNull(viajesTable.deletedAt),
+            chofer ? eq(viajesTable.chofer, chofer) : undefined
+        ).orderBy(...ORDEN_DE_LISTA);
 
     const findViajeDeCuenta = async (cuenta: number, id: number) => {
         const [fila] = await viajesDeCuenta(cuenta, eq(viajesTable.id, id)).limit(1);
@@ -68,6 +80,7 @@ export function createViajeRepository({ db }: ViajeRepositoryDeps) {
 
     return {
         findViajesDeCuenta,
+        findViajesDeTransporte,
         findViajeDeCuenta,
         hayOtroViajeEnCurso,
         findDestinos,

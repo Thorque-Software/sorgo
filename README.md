@@ -24,6 +24,9 @@ en el onebox. Los proyectos nuevos se crean desde acá con Thorque Hub
 | POST | `/documents/:id/validate` | sí |
 | POST | `/documents/:id/review` | sí |
 | GET | `/documents/:id/files/:index` | sí |
+| GET | `/choferes` | sí (transporte) |
+| GET | `/choferes/:id` | sí (transporte) |
+| POST | `/choferes` | sí (transporte) |
 
 ## Documentación de la API (Bruno)
 

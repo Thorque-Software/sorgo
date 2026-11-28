@@ -12,7 +12,8 @@ import { RequireRole } from "./features/auth/RequireRole";
 import { HomeByRole } from "./features/auth/HomeByRole";
 import { ViajePage } from "./features/viaje/ViajePage";
 import { ViajesPage } from "./features/viaje/ViajesPage";
-import { TransporteHome } from "./features/transporte/TransporteHome";
+import { CamionerosPage } from "./features/transporte/CamionerosPage";
+import { CamioneroDetallePage } from "./features/transporte/CamioneroDetallePage";
 import { InstallAppPage } from "./features/pwa/InstallAppPage";
 import { OfflineGate } from "./features/pwa/OfflineGate";
 import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
@@ -50,7 +51,8 @@ function App() {
 
                                     <Route element={<AppLayout />}>
                                         <Route element={<RequireRole roles={["transporte", "admin"]} />}>
-                                            <Route path="transporte" element={<TransporteHome />} />
+                                            <Route path="transporte" element={<CamionerosPage />} />
+                                            <Route path="transporte/:id" element={<CamioneroDetallePage />} />
                                         </Route>
                                         <Route element={<RequireRole roles={["silo"]} />}>
                                             <Route path="silo" element={<TurneroShell />}>

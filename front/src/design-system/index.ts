@@ -10,6 +10,7 @@ export { Skeleton } from "./components/core/Skeleton";
 
 export { EmptyState } from "./components/data/EmptyState";
 export { Table } from "./components/data/Table";
+export type { TableColumn } from "./components/data/Table";
 
 export { Alert } from "./components/feedback/Alert";
 export { Dialog } from "./components/feedback/Dialog";

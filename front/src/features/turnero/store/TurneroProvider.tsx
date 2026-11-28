@@ -24,18 +24,22 @@ export function TurneroProvider({ children }: { children: ReactNode }) {
     const [feedback, setFeedback] = useState<FeedbackTurnero>(null);
     const [ultimoTurnoId, setUltimoTurnoId] = useState<string | null>(null);
 
-    const ejecutar = useCallback((pedido: Promise<Respuesta>) => {
-        pedido
-            .then(({ message, data }) => {
-                const conTurno = "turno" in data;
-                setActualizado(conTurno ? data.estado : data);
-                if (conTurno) setUltimoTurnoId(data.turno.turnoId);
-                setFeedback({ tono: "success", mensaje: message ?? "Listo." });
-            })
-            .catch((error: unknown) =>
-                setFeedback({ tono: "error", mensaje: error instanceof Error ? error.message : "No se pudo completar" })
-            );
-    }, []);
+    const ejecutar = useCallback(
+        (pedido: Promise<Respuesta>): Promise<boolean> =>
+            pedido
+                .then(({ message, data }) => {
+                    const conTurno = "turno" in data;
+                    setActualizado(conTurno ? data.estado : data);
+                    if (conTurno) setUltimoTurnoId(data.turno.turnoId);
+                    setFeedback({ tono: "success", mensaje: message ?? "Listo." });
+                    return true;
+                })
+                .catch((error: unknown) => {
+                    setFeedback({ tono: "error", mensaje: error instanceof Error ? error.message : "No se pudo completar" });
+                    return false;
+                }),
+        []
+    );
 
     const estado = actualizado ?? (carga.tipo === "listo" ? carga.dato : null);
 

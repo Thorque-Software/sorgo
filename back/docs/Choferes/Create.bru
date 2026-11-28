@@ -1,0 +1,51 @@
+meta {
+  name: Create
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{host}}/choferes
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "nombre": "Marta",
+    "apellido": "Gómez",
+    "dni": "28111222",
+    "cuit": "27281112223",
+    "email": "marta.gomez@example.com",
+    "password": "camionera1"
+  }
+}
+
+script:post-response {
+  bru.setVar("choferId", res.body.data.id);
+}
+
+docs {
+  # Crear camionero
+
+  `POST /choferes` da de alta un camionero y, en la misma transacción, la
+  cuenta con la que va a entrar al sistema (rol `camionero`). Si el chofer no
+  se puede crear, la cuenta no queda suelta.
+
+  Body:
+
+  - `nombre`, `apellido`: hasta 60 caracteres.
+  - `dni`: 7 u 8 dígitos. No se repite dentro de la empresa.
+  - `cuit`: 11 dígitos.
+  - `email`: credencial de login. Único entre todas las cuentas.
+  - `password`: contraseña inicial, mínimo 8 caracteres.
+
+  El `username` no se pide: se arma con el prefijo del email y el final del DNI.
+
+  Errores:
+
+  - `409`: ya hay un camionero con ese DNI en la empresa.
+  - `400`: falta un campo, formato inválido o el email ya tiene cuenta.
+
+  El script guarda `choferId` en la colección para `Choferes/Get`.
+}

@@ -12,6 +12,7 @@ import { createSimulacionRoutes } from "../src/lib/simulacion/simulacion.routes"
 import { createLocalDocumentStorage } from "../src/lib/storage/local";
 import { createTransitoRoutes } from "../src/lib/transito/transito.routes";
 import { createDocumentsModule } from "../src/modules/documents";
+import { createChoferModule } from "../src/modules/chofer";
 import { createUserModule } from "../src/modules/user";
 import { createViajeModule } from "../src/modules/viaje";
 import { createTurneroModule } from "../src/modules/turnero";
@@ -74,11 +75,14 @@ beforeAll(async () => {
     });
     const ruteador = createOsrmRuteador();
     const turnero = createTurneroModule({ db });
+    const user = createUserModule({ db });
+    const viaje = createViajeModule({ db, ruteador, turnero: turnero.service });
     app = createApp({
-        user: createUserModule({ db }),
+        user,
         documents,
         turnero,
-        viaje: createViajeModule({ db, ruteador, turnero: turnero.service }),
+        viaje,
+        chofer: createChoferModule({ db, usuarios: user.service, viaje: viaje.service }),
         transito: createTransitoRoutes({ apiKey: undefined }),
         simulacion: createSimulacionRoutes({ ruteador })
     });

@@ -56,6 +56,7 @@ colección. Un PR sin la request correspondiente se considera incompleto.
 | Carpeta | Requests |
 |---|---|
 | `Auth/` | Register, Login, Get me, Update |
+| `Choferes/` | List, Get, Create |
 | `Documents/` | Upload, List, Get, Validate, Review, Get file |
 
 ## Documentos

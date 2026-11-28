@@ -144,12 +144,18 @@ export function createViajeService({ db, repository, ruteador, turnero }: ViajeS
         return { fila, destinos };
     };
 
-    const misViajes = async (cuenta: number): Promise<ViajeResumen[]> => {
-        const filas = await repository.findViajesDeCuenta(cuenta);
+    const resumir = async (filas: ViajeConVehiculo[]): Promise<ViajeResumen[]> => {
         const destinos = await repository.findDestinosDeViajes(filas.map((f) => f.viaje.id));
         const turnos = await turnosPorParada(destinos);
         return filas.map((fila) => armarResumen(fila, destinos.filter((d) => d.viaje === fila.viaje.id), turnos));
     };
+
+    const misViajes = async (cuenta: number): Promise<ViajeResumen[]> => resumir(await repository.findViajesDeCuenta(cuenta));
+
+    // Misma lista que ve el camionero, acotada a los viajes de la empresa:
+    // el panel del transporte entra por acá.
+    const viajesDeTransporte = async (user: number, chofer?: number): Promise<ViajeResumen[]> =>
+        resumir(await repository.findViajesDeTransporte(user, chofer));
 
     // Un viaje que todavía no salió se estima a su hora prevista; uno en
     // curso, desde ahora. Las paradas ya cerradas no se rutean.
@@ -216,7 +222,7 @@ export function createViajeService({ db, repository, ruteador, turnero }: ViajeS
         return { paso: clavePaso(paso), viajeFinalizado };
     };
 
-    return { misViajes, detalle, avanzar };
+    return { misViajes, detalle, avanzar, viajesDeTransporte };
 }
 
 export type ViajeService = ReturnType<typeof createViajeService>;

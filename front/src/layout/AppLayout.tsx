@@ -10,8 +10,8 @@ import "./AppLayout.css";
 // El transporte y el silo comparten este layout de escritorio, pero cada uno
 // navega sólo por sus propias secciones. Instalar vive en el pie, no compite con ellas.
 const NAV_POR_ROL: Record<UserRole, { value: string; label: string; icon: string }[]> = {
-    transporte: [{ value: "transporte", label: "Viajes", icon: "route" }],
-    admin: [{ value: "transporte", label: "Viajes", icon: "route" }],
+    transporte: [{ value: "transporte", label: "Camioneros", icon: "users" }],
+    admin: [{ value: "transporte", label: "Camioneros", icon: "users" }],
     silo: [{ value: "silo", label: "Turnos", icon: "building-2" }],
     camionero: []
 };

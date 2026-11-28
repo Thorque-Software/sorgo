@@ -1,0 +1,30 @@
+meta {
+  name: Get
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{host}}/choferes/{{choferId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+  # Ver un camionero
+
+  `GET /choferes/:id` devuelve el camionero con su estado operativo y **todos**
+  sus viajes, en el mismo orden que la lista del camionero: primero el que está
+  en curso, después los próximos (el más cercano arriba) y al final los
+  terminados.
+
+  `choferId` lo guarda `Choferes/Create`; si todavía no creaste uno, tomalo de
+  `Choferes/List`.
+
+  - `404`: el camionero no existe o es de otra empresa.
+  - `403`: la cuenta no es `transporte`/`admin`.
+
+  Cada viaje trae `estado`, `ctg`, `salidaPrevista`, `vehiculo`, `origen`,
+  `destinos` (con el turno del silo cuando corresponde), `paradasCompletadas` y
+  `terminadoEn`.
+}

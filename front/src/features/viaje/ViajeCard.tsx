@@ -1,16 +1,8 @@
 import { Link } from "react-router-dom";
-import { Badge, Card, Icon } from "../../design-system";
-import type { EstadoViaje, ViajeResumen } from "../../api/viajes";
+import { Card, Icon } from "../../design-system";
+import type { ViajeResumen } from "../../api/viajes";
 import { formatDiaYHora } from "../../lib/format";
-
-type TonoBadge = "neutral" | "brand" | "success" | "error";
-
-const ETIQUETA_DE_ESTADO: Record<EstadoViaje, { texto: string; tono: TonoBadge }> = {
-    en_curso: { texto: "En curso", tono: "brand" },
-    planificado: { texto: "Próximo", tono: "neutral" },
-    finalizado: { texto: "Terminado", tono: "success" },
-    cancelado: { texto: "Cancelado", tono: "error" }
-};
+import { EstadoViajeBadge } from "./EstadoViajeBadge";
 
 function cuandoEs(viaje: ViajeResumen): string {
     if (viaje.estado === "finalizado" && viaje.terminadoEn) return `Terminaste ${formatDiaYHora(viaje.terminadoEn)}`;
@@ -46,18 +38,13 @@ function Paradas({ viaje }: { viaje: ViajeResumen }) {
 // que ser grande.
 export function ViajeCard({ viaje }: { viaje: ViajeResumen }) {
     const ultimo = viaje.destinos[viaje.destinos.length - 1];
-    const etiqueta = ETIQUETA_DE_ESTADO[viaje.estado];
 
     return (
         <Link to={`/viaje/${viaje.id}`} style={{ display: "block", color: "inherit", textDecoration: "none", borderRadius: "var(--radius-md)" }}>
             <Card
                 title={`${viaje.origen.nombre.replace("Acopio ", "")} → ${ultimo?.nombre ?? "sin destino"}`}
                 subtitle={cuandoEs(viaje)}
-                actions={
-                    <Badge tone={etiqueta.tono} dot>
-                        {etiqueta.texto}
-                    </Badge>
-                }
+                actions={<EstadoViajeBadge estado={viaje.estado} />}
                 footer={
                     <span style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)" }}>
                         <span>

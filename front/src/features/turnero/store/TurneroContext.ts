@@ -9,7 +9,7 @@ export type TurneroContexto = {
     ultimoTurnoId: string | null;
     asignar: (viaje: ViajeHabilitado) => void;
     reprogramar: (turnoId: string, minutos?: number) => void;
-    validar: (identificador: string) => void;
+    validar: (identificador: string) => Promise<boolean>;
     configurarDia: (fecha: string, cambios: Partial<ConfiguracionDia>) => void;
 };
 

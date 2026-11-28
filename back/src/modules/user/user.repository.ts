@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { ServiceBuilder } from "bradb";
-import { Database } from "../../db/client";
+import { Database, Tx } from "../../db/client";
 import { usersTable } from "./user.schema";
 import { userFilterMap } from "./user.filter";
 import { userValidator, UserInsert, UserUpdate, User } from "./user.validator";
@@ -31,9 +31,10 @@ export function createUserRepository({ db }: UserRepositoryDeps) {
     const persistUpdate = builder.update();
 
     // El parse saca el `password` de las filas que devuelven insert/update,
-    // así el hash nunca sale de este archivo.
-    const insert = async (data: UserInsert): Promise<User> =>
-        userValidator.select.parse(await persistInsert(data));
+    // así el hash nunca sale de este archivo. `tx` permite crear la cuenta
+    // dentro de la transacción que crea su entidad (ej. un camionero).
+    const insert = async (data: UserInsert, tx?: Tx): Promise<User> =>
+        userValidator.select.parse(await persistInsert(data, tx));
 
     const update = async (pk: { id: number }, data: UserUpdate): Promise<User> =>
         userValidator.select.parse(await persistUpdate(pk, data));

@@ -1,7 +1,8 @@
 import { hashPassword, verifyPassword } from "../../lib/auth/password";
 import { Unauthorized } from "bradb";
+import { Tx } from "../../db/client";
 import { UserRepository } from "./user.repository";
-import { UserUpdate, User, CreateUserInput } from "./user.validator";
+import { UserUpdate, User, CreateUserInput, UserRole } from "./user.validator";
 import { ValidationError } from "../../lib/http/errors";
 
 // Hash de relleno con el mismo costo que `register`: un email inexistente tarda lo mismo que una contraseña mal puesta.
@@ -12,7 +13,10 @@ export type UserServiceDeps = {
 };
 
 export function createUserService({ repository }: UserServiceDeps) {
-    const register = async (body: CreateUserInput): Promise<User> => {
+    // El rol no lo elige quien se registra: el registro público siempre crea
+    // una empresa de transporte. Los roles internos (camionero) los pone el
+    // módulo que crea esa cuenta, dentro de su propia transacción.
+    const crearCuenta = async (body: CreateUserInput & { role: UserRole }, tx?: Tx): Promise<User> => {
         if (await repository.existsByUsername(body.username)) {
             throw new ValidationError("Ya existe un usuario con este username");
         }
@@ -22,8 +26,10 @@ export function createUserService({ repository }: UserServiceDeps) {
 
         const password = await hashPassword(body.password);
 
-        return repository.insert({ ...body, password });
+        return repository.insert({ ...body, password }, tx);
     };
+
+    const register = (body: CreateUserInput): Promise<User> => crearCuenta({ ...body, role: "transporte" });
 
     // `changed` en `false` cuando no hay nada que actualizar (bradb tira si
     // `data` viene vacío): el controller decide con eso qué mensaje
@@ -48,6 +54,7 @@ export function createUserService({ repository }: UserServiceDeps) {
     return {
         findOne: repository.findOne,
         register,
+        crearCuenta,
         update,
         authenticate
     };

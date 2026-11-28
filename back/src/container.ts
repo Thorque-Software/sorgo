@@ -5,6 +5,7 @@ import { createLocalDocumentStorage } from "./lib/storage/local";
 import { createDocumentsModule } from "./modules/documents";
 import { createUserModule } from "./modules/user";
 import { createViajeModule } from "./modules/viaje";
+import { createChoferModule } from "./modules/chofer";
 import { createTurneroModule } from "./modules/turnero";
 import { createTomTomRuteador } from "./lib/routing/tomtom";
 import { createOsrmRuteador } from "./lib/routing/osrm";
@@ -32,10 +33,11 @@ export function createContainer() {
     const ruteador = createRuteador();
     const turnero = createTurneroModule({ db });
     const viaje = createViajeModule({ db, ruteador, turnero: turnero.service });
+    const chofer = createChoferModule({ db, usuarios: user.service, viaje: viaje.service });
     const transito = createTransitoRoutes({ apiKey: env.TOMTOM_API_KEY });
     const simulacion = createSimulacionRoutes({ ruteador });
 
-    return { user, documents, turnero, viaje, transito, simulacion };
+    return { user, documents, turnero, viaje, chofer, transito, simulacion };
 }
 
 export type Container = ReturnType<typeof createContainer>;
