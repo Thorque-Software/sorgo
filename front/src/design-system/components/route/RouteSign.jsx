@@ -10,7 +10,7 @@ export function RouteSign({ destination, distance, value, valueLabel, detail, to
     <section {...rest} style={{background:t.bg,color:t.fg,borderRadius:'var(--radius-lg)',padding:5,...style}}>
       <div style={{border:'2.5px solid currentColor',borderRadius:'calc(var(--radius-lg) - 3px)',padding:'var(--space-4) var(--space-4) var(--space-5)'}}>
         <p style={{display:'flex',justifyContent:'space-between',gap:'var(--space-3)',font:'var(--weight-bold) var(--text-xl)/var(--leading-tight) var(--font-display)'}}>
-          <span>{destination}</span>{distance ? <span>{distance}</span> : null}
+          <span>{destination}</span>{distance ? <span style={{whiteSpace:'nowrap'}}>{distance}</span> : null}
         </p>
         {value ? (
           <p style={{display:'flex',alignItems:'baseline',flexWrap:'wrap',gap:'var(--space-1) var(--space-3)',marginTop:'var(--space-3)'}}>

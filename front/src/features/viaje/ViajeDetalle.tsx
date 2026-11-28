@@ -15,6 +15,16 @@ function kmAcumulados(destinos: DestinoViaje[]): number[] {
     });
 }
 
+// En 390 px dos mojones a menos de ~15 % del total se pisan (dos paradas a
+// 8 km en un viaje de 150): se deja el más lejano, que es el que importa.
+const SEPARACION_MINIMA = 0.15;
+
+function mojonesLegibles(kms: number[], total: number): number[] {
+    const minimo = total * SEPARACION_MINIMA;
+    const intermedios = kms.slice(0, -1).filter((km) => km >= minimo && total - km >= minimo);
+    return [0, ...intermedios, total];
+}
+
 function tramoMasDemorado(destinos: DestinoViaje[]): DestinoViaje {
     return destinos.reduce((peor, destino) => (destino.demoraTransitoSegundos > peor.demoraTransitoSegundos ? destino : peor));
 }
@@ -84,7 +94,9 @@ type ViajeDetalleProps = {
 
 export function ViajeDetalle({ viaje, onActualizar }: ViajeDetalleProps) {
     const [proximo] = viaje.destinos;
-    const mojones = useMemo(() => [0, ...kmAcumulados(viaje.destinos)], [viaje.destinos]);
+    const totalKm = Math.round(viaje.total.distanciaMetros / 1000);
+    const mojones = useMemo(() => mojonesLegibles(kmAcumulados(viaje.destinos), totalKm), [viaje.destinos, totalKm]);
+    const enCurso = viaje.estado === "en_curso";
     const paradasEnMapa = useMemo(() => viaje.destinos.map(({ lat, lon, nombre }) => ({ lat, lon, nombre })), [viaje.destinos]);
 
     return (
@@ -94,16 +106,16 @@ export function ViajeDetalle({ viaje, onActualizar }: ViajeDetalleProps) {
                 distance={formatKm(proximo.distanciaMetros)}
                 value={formatHora(proximo.llegada)}
                 valueLabel="llegás"
-                detail={`Salís ${formatHora(viaje.salidaPrevista)} desde ${viaje.origen.nombre}`}
+                detail={`${enCurso ? "Saliste" : "Salís"} ${formatHora(viaje.salidaPrevista)} desde ${viaje.origen.nombre}`}
             />
 
             <AvisoDeTransito viaje={viaje} />
 
             <KmPosts
-                total={Math.round(viaje.total.distanciaMetros / 1000)}
+                total={totalKm}
                 posts={mojones}
                 current={0}
-                currentLabel={viaje.estado === "en_curso" ? "En viaje" : "Salida"}
+                currentLabel={enCurso ? "En viaje" : "Salida"}
             />
 
             <RouteMap geometria={viaje.geometria} origen={viaje.origen} destinos={paradasEnMapa} />
