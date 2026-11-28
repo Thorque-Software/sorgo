@@ -6,6 +6,6 @@ import { pgTable, integer, varchar } from "drizzle-orm/pg-core";
 export const usersTable = pgTable("users", {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     username: varchar("username", { length: 25 }).notNull().unique(),
-    password: varchar("password", { length: 60 }).notNull(),
+    password: varchar("password", { length: 255 }).notNull(),
     email: varchar("email", { length: 255 }).notNull().unique()
 });
