@@ -52,8 +52,8 @@ function deFecha(fecha: Date): string {
 const minutosDe = (fecha: { fecha: string; hora: string }) =>
     aFecha(fecha.fecha).getTime() / 60000 + (aMinutos(fecha.hora) ?? 0);
 
-const buscarTurno = (estado: EstadoTurnero, identificador: string) => {
-    const limpio = identificador.trim();
+const buscarTurno = (estado: EstadoTurnero, codigo: string) => {
+    const limpio = codigo.trim();
     return estado.turnos.find((item) => item.turnoId === limpio || item.qrToken === limpio);
 };
 
@@ -384,22 +384,25 @@ export function reubicarAlLlegar(
         hueco.fecha !== anterior.fecha || hueco.slotInicio !== anterior.slotInicio || hueco.darsena !== anterior.darsena;
 
     const generadores = crearGeneradores(opciones);
+    let historial = turno.historial;
+    if (reubicado) {
+        historial = [
+            ...turno.historial,
+            {
+                motivo: "Reubicado al ingresar en portería",
+                slotAnterior: `${anterior.fecha} ${anterior.slotInicio} - ${anterior.slotFin}`,
+                slotNuevo: `${hueco.fecha} ${hueco.slotInicio} - ${hueco.slotFin}`,
+                etaAnterior: turno.etaMinutos,
+                etaNuevo: turno.etaMinutos,
+                registradoEn: generadores.registradoEn()
+            }
+        ];
+    }
+
     const actualizado: Turno = {
         ...turno,
         ...hueco,
-        historial: reubicado
-            ? [
-                  ...turno.historial,
-                  {
-                      motivo: "Reubicado al ingresar en portería",
-                      slotAnterior: `${anterior.fecha} ${anterior.slotInicio} - ${anterior.slotFin}`,
-                      slotNuevo: `${hueco.fecha} ${hueco.slotInicio} - ${hueco.slotFin}`,
-                      etaAnterior: turno.etaMinutos,
-                      etaNuevo: turno.etaMinutos,
-                      registradoEn: generadores.registradoEn()
-                  }
-              ]
-            : turno.historial
+        historial
     };
 
     return {

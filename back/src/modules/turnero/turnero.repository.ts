@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, or, sql } from "drizzle-orm";
 import { Database, Tx } from "../../db/client";
 import { silosTable, siloDiasTable } from "./silo.schema";
 import { turnosTable } from "./turno.schema";
@@ -146,6 +146,19 @@ export function createTurneroRepository({ db }: TurneroRepositoryDeps) {
         return fila;
     };
 
+    // El pase de otro silo no existe para esta portería; saber de quién es
+    // permite decirlo en vez de un "no encontrado" a secas.
+    const findTurnoEnOtroSilo = async (silo: number, codigo: string) => {
+        const limpio = codigo.trim();
+        const [fila] = await db
+            .select({ silo: silosTable.nombre })
+            .from(turnosTable)
+            .innerJoin(silosTable, eq(turnosTable.silo, silosTable.id))
+            .where(and(ne(turnosTable.silo, silo), or(eq(turnosTable.qrToken, limpio), eq(turnosTable.turnoId, limpio))))
+            .limit(1);
+        return fila;
+    };
+
     const turnosDeParadas = async (viajeDestinos: number[]) => {
         if (viajeDestinos.length === 0) return [];
         const filas = await db
@@ -202,6 +215,7 @@ export function createTurneroRepository({ db }: TurneroRepositoryDeps) {
         findViajeDestinoDeTurno,
         marcarLlegadaDeParada,
         datosDeViaje,
+        findTurnoEnOtroSilo,
         turnosDeParadas
     };
 }

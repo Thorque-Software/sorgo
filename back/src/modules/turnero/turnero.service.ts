@@ -113,8 +113,20 @@ export function createTurneroService({ db, repository }: TurneroServiceDeps) {
         const llegada = enHoraArgentina(new Date());
 
         return operarSobreSilo(silo.id, async (estado, tx) => {
-            const reubicacion = exigir(reubicarAlLlegar(estado, codigo, llegada));
-            const { estado: nuevo, turno } = exigir(confirmarIngreso(reubicacion.estado, codigo));
+            const reubicacion = reubicarAlLlegar(estado, codigo, llegada);
+            if (!reubicacion.ok && reubicacion.codigo === "TURNO_NO_ENCONTRADO") {
+                const otroSilo = await repository.findTurnoEnOtroSilo(silo.id, codigo);
+                if (otroSilo) {
+                    throw new ApiError(
+                        409,
+                        `Ese pase es de ${otroSilo.silo}. Se valida en la portería de ese silo.`,
+                        "TURNO_DE_OTRO_SILO"
+                    );
+                }
+            }
+
+            const reubicado = exigir(reubicacion);
+            const { estado: nuevo, turno } = exigir(confirmarIngreso(reubicado.estado, codigo));
             await repository.actualizarTurno(turno, tx);
 
             const parada = await repository.findViajeDestinoDeTurno(turno.turnoId, tx);
@@ -124,10 +136,10 @@ export function createTurneroService({ db, repository }: TurneroServiceDeps) {
             return {
                 estado: nuevo,
                 turno,
-                anterior: reubicacion.anterior,
-                comparacion: reubicacion.comparacion,
-                reubicado: reubicacion.reubicado,
-                aviso: reubicacion.aviso,
+                anterior: reubicado.anterior,
+                comparacion: reubicado.comparacion,
+                reubicado: reubicado.reubicado,
+                aviso: reubicado.aviso,
                 llegada,
                 viaje
             };

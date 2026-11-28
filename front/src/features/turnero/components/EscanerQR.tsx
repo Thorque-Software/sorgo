@@ -94,7 +94,7 @@ export function EscanerQR({ alLeer }: { alLeer: (codigo: string) => void }) {
                     </Button>
                 ) : (
                     <Button
-                        variant="secondary"
+                        variant="primary"
                         iconStart="qr-code"
                         onClick={iniciar}
                         loading={estado === "iniciando"}
