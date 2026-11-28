@@ -1,101 +1,69 @@
-import { useEffect, useMemo, useReducer } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { Alert, Button, Skeleton } from "../../../design-system";
 import {
-    asignarTurno,
-    confirmarIngreso,
-    guardarConfiguracionDia,
-    reprogramarPorClima
-} from "../engine/turneroEngine";
-import type { Asignacion, EstadoTurnero, ResultadoTurnero, Turno } from "../engine/types";
-import type { AccionTurnero, FeedbackTurnero, TurneroContexto } from "./TurneroContext";
+    asignarTurnoManual,
+    configurarDiaTurnero,
+    getEstadoTurnero,
+    reprogramarTurno,
+    validarIngresoTurno
+} from "../../../api/turnero";
+import type { EstadoTurnero, Turno } from "../engine/types";
+import { useRecurso } from "../../../lib/useRecurso";
+import type { FeedbackTurnero, TurneroContexto } from "./TurneroContext";
 import { TurneroContext } from "./TurneroContext";
-import { crearEstadoInicial, crearRepositorioEnMemoria } from "./inMemoryRepository";
-import type { TurneroRepositorio } from "./inMemoryRepository";
 
-type EstadoProvider = {
-    estado: EstadoTurnero;
-    feedback: FeedbackTurnero;
-    ultimoTurnoId: string | null;
-};
+type Respuesta = { message?: string; data: EstadoTurnero | { estado: EstadoTurnero; turno: Turno } };
 
-type ResultadoAccion = ResultadoTurnero<Asignacion> | ResultadoTurnero<EstadoTurnero>;
-
-function ejecutar(estado: EstadoTurnero, accion: AccionTurnero): ResultadoAccion {
-    switch (accion.tipo) {
-        case "asignar":
-            return asignarTurno(estado, accion.viaje);
-        case "reprogramar":
-            return reprogramarPorClima(estado, accion.turnoId, accion.minutos);
-        case "validar":
-            return confirmarIngreso(estado, accion.identificador);
-        case "configurarDia":
-            return guardarConfiguracionDia(estado, accion.fecha, accion.cambios);
-    }
-}
-
-function mensajeExito(accion: AccionTurnero, turno: Turno): string {
-    switch (accion.tipo) {
-        case "asignar":
-            return `Turno del ${turno.fecha} a las ${turno.slotInicio} asignado en dársena ${turno.darsena}.`;
-        case "reprogramar":
-            return `Reprogramado por lluvia: nuevo turno ${turno.fecha} ${turno.slotInicio}, dársena ${turno.darsena}. QR actualizado.`;
-        case "validar":
-            return `Pase de ${turno.patente} validado. Ingreso confirmado en dársena ${turno.darsena}.`;
-        case "configurarDia":
-            return `Configuración del ${accion.fecha} actualizada.`;
-    }
-}
-
-function reducer(estadoActual: EstadoProvider, accion: AccionTurnero): EstadoProvider {
-    const resultado = ejecutar(estadoActual.estado, accion);
-    if (!resultado.ok) {
-        return { ...estadoActual, feedback: { tono: "error", mensaje: resultado.mensaje } };
-    }
-
-    if ("configuracion" in resultado.valor) {
-        const fecha = accion.tipo === "configurarDia" ? accion.fecha : "";
-        return {
-            estado: resultado.valor,
-            feedback: { tono: "success", mensaje: `Configuración del ${fecha} actualizada.` },
-            ultimoTurnoId: estadoActual.ultimoTurnoId
-        };
-    }
-
-    return {
-        estado: resultado.valor.estado,
-        feedback: { tono: "success", mensaje: mensajeExito(accion, resultado.valor.turno) },
-        ultimoTurnoId: resultado.valor.turno.turnoId
-    };
-}
-
+// El estado del turnero vive en el back: todas las porterías y los
+// camioneros ven los mismos turnos. Cada acción devuelve el estado nuevo y
+// la pantalla lo reemplaza entero, sin recalcular nada acá.
 export function TurneroProvider({ children }: { children: ReactNode }) {
-    const repositorio = useMemo(() => crearRepositorioEnMemoria(crearEstadoInicial()), []);
-    const [estadoProvider, dispatch] = useReducer(
-        reducer,
-        repositorio,
-        (repositorioInicial: TurneroRepositorio): EstadoProvider => ({
-            estado: repositorioInicial.cargar(),
-            feedback: null,
-            ultimoTurnoId: null
-        })
+    const { estado: carga, recargar } = useRecurso(getEstadoTurnero);
+    const [actualizado, setActualizado] = useState<EstadoTurnero | null>(null);
+    const [feedback, setFeedback] = useState<FeedbackTurnero>(null);
+    const [ultimoTurnoId, setUltimoTurnoId] = useState<string | null>(null);
+
+    const ejecutar = useCallback((pedido: Promise<Respuesta>) => {
+        pedido
+            .then(({ message, data }) => {
+                const conTurno = "turno" in data;
+                setActualizado(conTurno ? data.estado : data);
+                if (conTurno) setUltimoTurnoId(data.turno.turnoId);
+                setFeedback({ tono: "success", mensaje: message ?? "Listo." });
+            })
+            .catch((error: unknown) =>
+                setFeedback({ tono: "error", mensaje: error instanceof Error ? error.message : "No se pudo completar" })
+            );
+    }, []);
+
+    const estado = actualizado ?? (carga.tipo === "listo" ? carga.dato : null);
+
+    const valor = useMemo<TurneroContexto | null>(
+        () =>
+            estado && {
+                estado,
+                feedback,
+                ultimoTurnoId,
+                asignar: ({ siloId: _silo, ...viaje }) => ejecutar(asignarTurnoManual(viaje)),
+                reprogramar: (turnoId, minutos = 60) => ejecutar(reprogramarTurno(turnoId, minutos)),
+                validar: (identificador) => ejecutar(validarIngresoTurno(identificador)),
+                configurarDia: (fecha, cambios) => ejecutar(configurarDiaTurnero(fecha, cambios))
+            },
+        [estado, feedback, ultimoTurnoId, ejecutar]
     );
 
-    useEffect(() => {
-        repositorio.guardar(estadoProvider.estado);
-    }, [estadoProvider.estado, repositorio]);
-
-    const valor = useMemo<TurneroContexto>(
-        () => ({
-            estado: estadoProvider.estado,
-            feedback: estadoProvider.feedback,
-            ultimoTurnoId: estadoProvider.ultimoTurnoId,
-            asignar: (viaje) => dispatch({ tipo: "asignar", viaje }),
-            reprogramar: (turnoId, minutos = 60) => dispatch({ tipo: "reprogramar", turnoId, minutos }),
-            validar: (identificador) => dispatch({ tipo: "validar", identificador }),
-            configurarDia: (fecha, cambios) => dispatch({ tipo: "configurarDia", fecha, cambios })
-        }),
-        [estadoProvider.estado, estadoProvider.feedback, estadoProvider.ultimoTurnoId]
-    );
+    if (carga.tipo === "cargando") return <Skeleton height={320} radius="var(--radius-md)" />;
+    if (!valor) {
+        return (
+            <>
+                <Alert tone="error" title="No pudimos cargar el turnero">
+                    {carga.tipo === "error" || carga.tipo === "no-encontrado" ? carga.mensaje : ""}
+                </Alert>
+                <Button onClick={recargar}>Probar de nuevo</Button>
+            </>
+        );
+    }
 
     return <TurneroContext.Provider value={valor}>{children}</TurneroContext.Provider>;
 }

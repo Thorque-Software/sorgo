@@ -1,7 +1,7 @@
 import { Alert, Button, EmptyState, Skeleton } from "../../design-system";
 import { getViajes } from "../../api/viajes";
 import type { ViajeResumen } from "../../api/viajes";
-import { useRecurso } from "./useRecurso";
+import { useRecurso } from "../../lib/useRecurso";
 import { ViajeCard } from "./ViajeCard";
 
 const SECCIONES: { titulo: string; incluye: (viaje: ViajeResumen) => boolean }[] = [

@@ -2,6 +2,8 @@ import { NotFound } from "bradb";
 import { Database, Tx } from "../../db/client";
 import { ApiError, ValidationError } from "../../lib/http/errors";
 import { Ruteador, RutaCalculada, Tramo } from "../../lib/routing/routing.types";
+import { enHoraArgentina, minutosEntre } from "../../lib/fechas";
+import type { TurneroService, Turno } from "../turnero";
 import { ViajeConVehiculo, ViajeDestino, ViajeRepository } from "./viaje.repository";
 import { Paso, clavePaso, recorridoPendiente, siguientePaso } from "./viaje.pasos";
 
@@ -9,7 +11,25 @@ export type ViajeServiceDeps = {
     db: Database;
     repository: ViajeRepository;
     ruteador: Ruteador;
+    turnero: Pick<TurneroService, "asegurarTurno" | "turnosDeParadas">;
 };
+
+type TurnoDeParada = { siloNombre: string; turno: Turno };
+
+function describirTurno(deParada: TurnoDeParada | undefined) {
+    if (!deParada) return null;
+    const { siloNombre, turno } = deParada;
+    return {
+        silo: siloNombre,
+        fecha: turno.fecha,
+        slotInicio: turno.slotInicio,
+        slotFin: turno.slotFin,
+        darsena: turno.darsena,
+        estado: turno.estado,
+        qrToken: turno.qrToken,
+        reprogramaciones: turno.reprogramaciones
+    };
+}
 
 const describirPaso = (paso: Paso | null) => (paso ? { clave: clavePaso(paso), ...paso } : null);
 
@@ -39,7 +59,9 @@ const armarDetalle = (
     fila: ViajeConVehiculo,
     destinos: ViajeDestino[],
     ruta: ReturnType<typeof describirRuta> | null,
-    estimaciones: Map<number, Tramo>
+    estimaciones: Map<number, Tramo>,
+    turnos: Map<number, TurnoDeParada>,
+    avisos: Map<number, string>
 ) => ({
     ...datosDelViaje(fila),
     siguientePaso: describirPaso(siguientePaso(fila.viaje.estado, destinos)),
@@ -53,15 +75,18 @@ const armarDetalle = (
         estado: destino.estado,
         llegadaReal: destino.llegadaReal,
         completadoEn: destino.completadoEn,
-        estimacion: estimaciones.get(destino.id) ?? null
+        estimacion: estimaciones.get(destino.id) ?? null,
+        tieneTurnero: destino.silo !== null,
+        turno: describirTurno(turnos.get(destino.id)),
+        avisoTurno: avisos.get(destino.id) ?? null
     }))
 });
 
 // La lista no rutea nada: con muchos viajes serían muchas consultas a
 // TomTom, y para elegir un viaje alcanza con lo que ya está guardado.
-const armarResumen = (fila: ViajeConVehiculo, destinos: ViajeDestino[]) => ({
+const armarResumen = (fila: ViajeConVehiculo, destinos: ViajeDestino[], turnos: Map<number, TurnoDeParada>) => ({
     ...datosDelViaje(fila),
-    destinos: destinos.map(({ id, orden, nombre, estado }) => ({ id, orden, nombre, estado })),
+    destinos: destinos.map(({ id, orden, nombre, estado }) => ({ id, orden, nombre, estado, turno: describirTurno(turnos.get(id)) })),
     paradasCompletadas: destinos.filter((d) => d.estado === "completado").length,
     terminadoEn: destinos[destinos.length - 1]?.completadoEn ?? null
 });
@@ -69,7 +94,46 @@ const armarResumen = (fila: ViajeConVehiculo, destinos: ViajeDestino[]) => ({
 export type ViajeDetalle = ReturnType<typeof armarDetalle>;
 export type ViajeResumen = ReturnType<typeof armarResumen>;
 
-export function createViajeService({ db, repository, ruteador }: ViajeServiceDeps) {
+export function createViajeService({ db, repository, ruteador, turnero }: ViajeServiceDeps) {
+    const turnosPorParada = async (destinos: { id: number }[]) => {
+        const filas = await turnero.turnosDeParadas(destinos.map((d) => d.id));
+        return new Map(filas.flatMap(({ viajeDestino, siloNombre, turno }) => (viajeDestino ? [[viajeDestino, { siloNombre, turno }]] : [])));
+    };
+
+    // El turno se pide recién con el viaje en curso, porque recién ahí hay una
+    // llegada real que calcular. Sin CTG no hay carta de porte y el silo no
+    // puede dar turno.
+    const asegurarTurnos = async (fila: ViajeConVehiculo, destinos: ViajeDestino[], estimaciones: Map<number, Tramo>) => {
+        const avisos = new Map<number, string>();
+        const { viaje, chofer, vehiculo } = fila;
+        if (viaje.estado !== "en_curso" || !viaje.ctg || !viaje.salidaReal) return avisos;
+
+        const salida = enHoraArgentina(viaje.salidaReal);
+        for (const destino of destinos) {
+            const estimacion = estimaciones.get(destino.id);
+            if (destino.silo === null || !estimacion || (destino.estado !== "pendiente" && destino.estado !== "en_camino")) continue;
+
+            const { aviso } = await turnero.asegurarTurno({
+                viajeDestino: destino.id,
+                silo: destino.silo,
+                llegada: enHoraArgentina(estimacion.llegada),
+                viaje: {
+                    cpe: viaje.ctg,
+                    chofer: `${chofer.nombre} ${chofer.apellido}`,
+                    patente: vehiculo.patenteTractor,
+                    grano: viaje.grano,
+                    // La validación de documentos todavía no está conectada: se da por buena.
+                    ocrHabilitado: true,
+                    fechaCPE: salida.fecha,
+                    horaSalidaCPE: salida.hora,
+                    etaMinutos: minutosEntre(viaje.salidaReal, estimacion.llegada)
+                }
+            });
+            if (aviso) avisos.set(destino.id, aviso);
+        }
+        return avisos;
+    };
+
     const buscarViaje = async (cuenta: number, id: number) => {
         const fila = await repository.findViajeDeCuenta(cuenta, id);
         if (!fila) throw new NotFound("No encontramos ese viaje entre los tuyos");
@@ -83,7 +147,8 @@ export function createViajeService({ db, repository, ruteador }: ViajeServiceDep
     const misViajes = async (cuenta: number): Promise<ViajeResumen[]> => {
         const filas = await repository.findViajesDeCuenta(cuenta);
         const destinos = await repository.findDestinosDeViajes(filas.map((f) => f.viaje.id));
-        return filas.map((fila) => armarResumen(fila, destinos.filter((d) => d.viaje === fila.viaje.id)));
+        const turnos = await turnosPorParada(destinos);
+        return filas.map((fila) => armarResumen(fila, destinos.filter((d) => d.viaje === fila.viaje.id), turnos));
     };
 
     // Un viaje que todavía no salió se estima a su hora prevista; uno en
@@ -105,7 +170,8 @@ export function createViajeService({ db, repository, ruteador }: ViajeServiceDep
     const detalle = async (cuenta: number, id: number): Promise<ViajeDetalle> => {
         const { fila, destinos } = await buscarViaje(cuenta, id);
         const { ruta, estimaciones } = await calcularLoQueFalta(fila, destinos);
-        return armarDetalle(fila, destinos, ruta, estimaciones);
+        const avisos = await asegurarTurnos(fila, destinos, estimaciones);
+        return armarDetalle(fila, destinos, ruta, estimaciones, await turnosPorParada(destinos), avisos);
     };
 
     const ejecutarPaso = async (paso: Paso, viajeId: number, destinos: ViajeDestino[], tx: Tx) => {

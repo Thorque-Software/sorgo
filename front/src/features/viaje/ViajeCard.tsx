@@ -29,7 +29,12 @@ function Paradas({ viaje }: { viaje: ViajeResumen }) {
                         style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", color: completada ? "var(--text-muted)" : "var(--text-body)" }}
                     >
                         <Icon name={completada ? "circle-check" : "map-pin"} size={16} color={completada ? "var(--text-success)" : "var(--text-brand)"} />
-                        <span>{destino.nombre}</span>
+                        <span style={{ flex: 1 }}>{destino.nombre}</span>
+                        {destino.turno && !completada ? (
+                            <span style={{ fontSize: "var(--text-sm)", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
+                                Turno {destino.turno.slotInicio} · D{destino.turno.darsena}
+                            </span>
+                        ) : null}
                     </li>
                 );
             })}

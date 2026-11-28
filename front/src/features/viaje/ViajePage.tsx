@@ -5,7 +5,7 @@ import { avanzarViaje, getViaje } from "../../api/viajes";
 import { urlTilesTransito } from "../../api/transito";
 import { useAuth } from "../../auth/AuthContext";
 import { useToast } from "../../notifications/ToastProvider";
-import { useRecurso } from "./useRecurso";
+import { useRecurso } from "../../lib/useRecurso";
 import { useAvanzarViaje } from "./useAvanzarViaje";
 import { ViajeDetalle } from "./ViajeDetalle";
 

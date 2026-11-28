@@ -3,7 +3,19 @@ import type { FormEvent } from "react";
 import { Alert, Badge, Button, Card, Field, Input, Select, Switch } from "../../../design-system";
 import { grillaFormulario } from "../estilos";
 import type { Grano, ViajeHabilitado } from "../engine/types";
-import { VIAJE_DEMO } from "../store/inMemoryRepository";
+import { fechaDeHoy } from "../store/hoy";
+
+// Datos de ejemplo para cargar a mano un camión que llega sin viaje en la app.
+const VIAJE_DEMO = {
+    chofer: "Juan Pérez",
+    patente: "AB 123 CD",
+    cpe: "10987654321",
+    grano: "Sorgo" as Grano,
+    fechaCPE: fechaDeHoy(),
+    horaSalidaCPE: "15:00",
+    etaMinutos: 90,
+    ocrHabilitado: true
+};
 import { useTurnero } from "../store/useTurnero";
 
 const GRANOS: Grano[] = ["Sorgo", "Soja", "Maiz", "Trigo"];
@@ -58,7 +70,7 @@ export function FormularioCPE() {
 
     return (
         <Card
-            title="Simular ingreso por CPE"
+            title="Cargar un camión a mano"
             subtitle="El motor ubica el camión en el primer bloque libre según CTG y ETA real."
             actions={
                 formulario.ocrHabilitado ? (

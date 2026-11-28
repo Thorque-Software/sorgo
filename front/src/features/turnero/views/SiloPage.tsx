@@ -59,13 +59,16 @@ export function SiloPage() {
                 </div>
             </Card>
             <CalendarioTurnos seleccionada={seleccionada} onSeleccionar={setSeleccionada} />
-            <ConfiguracionDia key={seleccionada} fecha={seleccionada} />
+            {/* Las `key` llevan prefijo: son hermanos y React exige que no se repitan. */}
+            <ConfiguracionDia key={`dia-${seleccionada}`} fecha={seleccionada} />
             <FormularioCPE />
             <GrillaTurnos fecha={seleccionada} />
             <TurnosDelDia fecha={seleccionada} />
-            <ValidadorQR />
+            {/* `key` lo vuelve a montar al tocar el QR de un turno en la grilla,
+                para que el campo arranque con ese pase cargado. */}
+            <ValidadorQR key={`validador-${token ?? ""}`} />
             <Silo3DMonitor
-                key={seleccionada}
+                key={`monitor-${seleccionada}`}
                 fecha={seleccionada}
                 turnos={turnos}
                 nivelInicial={nivelInicial}

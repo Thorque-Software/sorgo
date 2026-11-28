@@ -73,7 +73,7 @@ async function crearCamionero(db: Database, userService: UserService): Promise<U
     return { ...cuenta, role: "camionero" };
 }
 
-export async function seedLogistica(db: Database, userService: UserService, transporte: User) {
+export async function seedLogistica(db: Database, userService: UserService, transporte: User, silosPorNombre: Map<string, number>) {
     const camionero = await crearCamionero(db, userService);
 
     await db.insert(transportesTable).values({ user: transporte.id, razonSocial: "Transportes del Sur SRL", cuit: "30712345678" });
@@ -107,7 +107,13 @@ export async function seedLogistica(db: Database, userService: UserService, tran
             .returning();
 
         await db.insert(viajeDestinosTable).values(
-            plan.destinos.map((destino, i) => ({ ...destino, viaje: viaje.id, orden: i + 1, ...estadoDeDestino(plan, i + 1) }))
+            plan.destinos.map((destino, i) => ({
+                ...destino,
+                viaje: viaje.id,
+                orden: i + 1,
+                silo: silosPorNombre.get(destino.nombre) ?? null,
+                ...estadoDeDestino(plan, i + 1)
+            }))
         );
     }
 

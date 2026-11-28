@@ -17,6 +17,7 @@ export function createApp(container: Container): Express {
 
     app.use('/user', container.user.router);
     app.use('/viajes', auth, container.viaje.router);
+    app.use('/silos', auth, container.turnero.router);
     app.use('/transito', authFromQuery, container.transito);
     app.use('/simulacion', auth, container.simulacion);
 

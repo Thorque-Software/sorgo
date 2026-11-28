@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Alert, Button, KmPosts, RoadNotice, RouteSign } from "../../design-system";
 import type { DestinoViaje, PasoViaje, RutaPendiente, ViajeDetalle as Viaje } from "../../api/viajes";
-import { formatDuracion, formatHora, formatKm } from "../../lib/format";
+import { formatDuracion, formatFranjaTurno, formatHora, formatKm } from "../../lib/format";
+import { PaseDeIngreso } from "./PaseDeIngreso";
 import { RouteMap } from "./RouteMap";
 import type { ParadaEnMapa } from "./RouteMap";
 import { MapaGrande } from "./MapaGrande";
@@ -85,10 +86,9 @@ function CartelPrincipal({ viaje }: { viaje: Viaje }) {
         );
     }
 
-    const desde =
-        viaje.estado === "planificado"
-            ? `Salís ${formatHora(viaje.salidaPrevista)} desde ${viaje.origen.nombre}`
-            : `Desde ${viaje.ruta?.partida ?? viaje.origen.nombre}`;
+    // En una terminal lo que manda es el turno: si lo tiene, el cartel lo dice.
+    const desde = viaje.estado === "planificado" ? `Salís ${formatHora(viaje.salidaPrevista)} desde ${viaje.origen.nombre}` : `Desde ${viaje.ruta?.partida ?? viaje.origen.nombre}`;
+    const detalle = actual.turno ? `Turno ${formatFranjaTurno(actual.turno)} · Dársena ${actual.turno.darsena}` : desde;
 
     return (
         <RouteSign
@@ -96,7 +96,7 @@ function CartelPrincipal({ viaje }: { viaje: Viaje }) {
             distance={actual.estimacion ? formatKm(actual.estimacion.distanciaMetros) : undefined}
             value={actual.estimacion ? formatHora(actual.estimacion.llegada) : undefined}
             valueLabel="llegás"
-            detail={desde}
+            detail={detalle}
         />
     );
 }
@@ -132,6 +132,7 @@ type ViajeDetalleProps = {
 
 export function ViajeDetalle({ viaje, urlTransito, enviando, onAvanzar, onActualizar }: ViajeDetalleProps) {
     const [mapaGrande, setMapaGrande] = useState(false);
+    const paradaActual = viaje.destinos.find((d) => d.estado !== "completado");
     const geometria = useMemo(() => viaje.ruta?.geometria ?? [], [viaje.ruta]);
     const paradas = useMemo<ParadaEnMapa[]>(
         () => viaje.destinos.map(({ lat, lon, nombre, estado }) => ({ lat, lon, nombre, cerrada: estado === "completado" })),
@@ -147,6 +148,8 @@ export function ViajeDetalle({ viaje, urlTransito, enviando, onAvanzar, onActual
             {viaje.siguientePaso ? (
                 <BotonDePaso viaje={viaje} paso={viaje.siguientePaso} enviando={enviando} onAvanzar={onAvanzar} />
             ) : null}
+
+            {paradaActual ? <PaseDeIngreso destino={paradaActual} /> : null}
 
             {viaje.ruta ? <AvisoDeTransito ruta={viaje.ruta} destinos={viaje.destinos} /> : null}
 

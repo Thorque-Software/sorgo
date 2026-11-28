@@ -42,6 +42,13 @@ export function formatDiaYHora(iso: string, ahora: Date = new Date()): string {
     return `${dia} ${formatHora(iso)}`;
 }
 
+// Franja de un turno del silo ("hoy 17:00–17:30"). El turnero guarda fecha y
+// horas sueltas en hora local; se arman como instante local para reusar el
+// mismo formato de día que el resto de la app.
+export function formatFranjaTurno({ fecha, slotInicio, slotFin }: { fecha: string; slotInicio: string; slotFin: string }): string {
+    return `${formatDiaYHora(`${fecha}T${slotInicio}:00`)}–${slotFin}`;
+}
+
 // Distancias de ruta en km enteros: el decimal no le sirve a nadie en un viaje de 70 km.
 export function formatKm(metros: number): string {
     return `${Math.round(metros / 1000).toLocaleString("es-AR")} km`;

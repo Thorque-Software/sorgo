@@ -21,8 +21,21 @@ type DatosDelViaje = {
     origen: { nombre: string; lat: number; lon: number };
 };
 
+// El turno que el silo le dio a una parada (back/src/modules/turnero). Fecha
+// y horas en hora de Argentina, como las maneja el turnero.
+export type TurnoDeParada = {
+    silo: string;
+    fecha: string;
+    slotInicio: string;
+    slotFin: string;
+    darsena: number;
+    estado: "ASIGNADO" | "INGRESADO";
+    qrToken: string;
+    reprogramaciones: number;
+};
+
 export type ViajeResumen = DatosDelViaje & {
-    destinos: { id: number; orden: number; nombre: string; estado: EstadoParada }[];
+    destinos: { id: number; orden: number; nombre: string; estado: EstadoParada; turno: TurnoDeParada | null }[];
     paradasCompletadas: number;
     terminadoEn: string | null;
 };
@@ -38,6 +51,10 @@ export type DestinoViaje = {
     completadoEn: string | null;
     // Sólo las paradas que faltan tienen estimado: las cerradas muestran su hora real.
     estimacion: EstimacionTramo | null;
+    tieneTurnero: boolean;
+    turno: TurnoDeParada | null;
+    // Por qué no hay turno o no se pudo mover (sin cupo, día cerrado).
+    avisoTurno: string | null;
 };
 
 export type PasoViaje =

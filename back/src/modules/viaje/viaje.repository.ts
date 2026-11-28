@@ -22,6 +22,7 @@ export function createViajeRepository({ db }: ViajeRepositoryDeps) {
         db
             .select({
                 viaje: viajesTable,
+                chofer: { nombre: choferesTable.nombre, apellido: choferesTable.apellido },
                 vehiculo: {
                     patenteTractor: vehiculosTable.patenteTractor,
                     patenteAcoplado: vehiculosTable.patenteAcoplado

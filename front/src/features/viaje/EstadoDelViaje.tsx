@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Badge, Card } from "../../design-system";
 import type { DestinoViaje, EstadoParada, ViajeDetalle as Viaje } from "../../api/viajes";
-import { formatDuracion, formatHora, formatKm } from "../../lib/format";
+import { formatDuracion, formatFranjaTurno, formatHora, formatKm } from "../../lib/format";
 
 type TonoBadge = "neutral" | "brand" | "accent" | "success";
 
@@ -12,7 +12,7 @@ const ETIQUETAS: Record<EstadoParada, { texto: string; tono: TonoBadge }> = {
     completado: { texto: "Completada", tono: "success" }
 };
 
-function detalleDeParada(destino: DestinoViaje): string {
+function recorridoDeParada(destino: DestinoViaje): string {
     if (destino.estado === "completado" && destino.completadoEn) return `Terminaste a las ${formatHora(destino.completadoEn)}`;
     if (destino.estado === "llegado" && destino.llegadaReal) return `Llegaste a las ${formatHora(destino.llegadaReal)}`;
     if (!destino.estimacion) return "";
@@ -20,6 +20,13 @@ function detalleDeParada(destino: DestinoViaje): string {
     const { distanciaMetros, duracionSegundos, demoraTransitoSegundos } = destino.estimacion;
     const transito = demoraTransitoSegundos > 0 ? ` · +${formatDuracion(demoraTransitoSegundos)} de tránsito` : "";
     return `${formatKm(distanciaMetros)} · ${formatDuracion(duracionSegundos)}${transito}`;
+}
+
+function detalleDeParada(destino: DestinoViaje): string {
+    const recorrido = recorridoDeParada(destino);
+    if (!destino.turno || destino.estado === "completado") return recorrido;
+    const turno = `Turno ${formatFranjaTurno(destino.turno)} · D${destino.turno.darsena}`;
+    return recorrido ? `${recorrido} · ${turno}` : turno;
 }
 
 function horaDeParada(destino: DestinoViaje): { hora: string; etiqueta: string } | null {

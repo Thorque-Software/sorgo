@@ -6,8 +6,8 @@ import {
     grillaDelDia,
     guardarConfiguracionDia,
     reprogramarPorClima
-} from "./turneroEngine";
-import type { ConfiguracionDia, ConfiguracionSilo, GeneradoresTurno, ViajeHabilitado } from "./types";
+} from "../src/modules/turnero/turnero.engine";
+import type { ConfiguracionDia, ConfiguracionSilo, GeneradoresTurno, ViajeHabilitado } from "../src/modules/turnero/turnero.types";
 
 const DIA_BASE: ConfiguracionDia = {
     habilitado: true,

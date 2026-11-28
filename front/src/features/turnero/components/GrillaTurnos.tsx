@@ -13,7 +13,7 @@ export function GrillaTurnos({ fecha }: { fecha: string }) {
     const resumen = resumenDelDia(estado, fecha);
     const darsenas = estado.configuracion.dias[fecha]?.darsenas ?? [];
 
-    const verPase = (turnoId: string) => navigate(`/turnero/pase?turnoId=${turnoId}`);
+    const validarPase = (qrToken: string) => navigate(`/silo?token=${qrToken}`);
 
     const celdaDarsena = (turno: Turno | undefined) => {
         if (!turno) return <Badge tone="neutral" dot>Libre</Badge>;
@@ -39,9 +39,9 @@ export function GrillaTurnos({ fecha }: { fecha: string }) {
                     </Button>
                     <IconButton
                         icon="qr-code"
-                        label={`Ver pase QR de ${turno.patente}`}
+                        label={`Validar el pase de ${turno.patente}`}
                         size="sm"
-                        onClick={() => verPase(turno.turnoId)}
+                        onClick={() => validarPase(turno.qrToken)}
                     />
                 </div>
             </div>

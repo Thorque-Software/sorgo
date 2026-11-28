@@ -13,14 +13,11 @@ import { HomeByRole } from "./features/auth/HomeByRole";
 import { ViajePage } from "./features/viaje/ViajePage";
 import { ViajesPage } from "./features/viaje/ViajesPage";
 import { TransporteHome } from "./features/transporte/TransporteHome";
-import { SiloHome } from "./features/silo/SiloHome";
 import { ProfilePage } from "./features/profile/ProfilePage";
 import { InstallAppPage } from "./features/pwa/InstallAppPage";
 import { OfflineGate } from "./features/pwa/OfflineGate";
 import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
-import { TurneroShell } from "./features/turnero/components/TurneroShell";
-import { SiloPage } from "./features/turnero/views/SiloPage";
-import { CamioneroPage } from "./features/turnero/views/CamioneroPage";
+import { SiloPage, TurneroShell } from "./features/turnero";
 
 function App() {
     return (
@@ -33,11 +30,6 @@ function App() {
                         <OfflineGate>
                             <Routes>
                                 <Route path="/sistema" element={<DesignSystemPage />} />
-
-                                <Route path="/turnero" element={<TurneroShell />}>
-                                    <Route index element={<SiloPage />} />
-                                    <Route path="pase" element={<CamioneroPage />} />
-                                </Route>
 
                                 {/* Pantallas de sesión: sólo sin sesión abierta. */}
                                 <Route element={<PublicOnlyRoute />}>
@@ -62,7 +54,9 @@ function App() {
                                             <Route path="transporte" element={<TransporteHome />} />
                                         </Route>
                                         <Route element={<RequireRole roles={["silo"]} />}>
-                                            <Route path="silo" element={<SiloHome />} />
+                                            <Route path="silo" element={<TurneroShell />}>
+                                                <Route index element={<SiloPage />} />
+                                            </Route>
                                         </Route>
                                         <Route path="instalar" element={<InstallAppPage />} />
                                         <Route path="usuarios/:username" element={<ProfilePage />} />

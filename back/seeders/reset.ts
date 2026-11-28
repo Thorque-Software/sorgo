@@ -7,7 +7,10 @@ import {
     vehiculosTable,
     viajesTable,
     viajeDestinosTable,
-    documentosTable
+    documentosTable,
+    silosTable,
+    siloDiasTable,
+    turnosTable
 } from "../src/db/schema";
 
 const TABLAS_SEEDEADAS = [
@@ -17,7 +20,10 @@ const TABLAS_SEEDEADAS = [
     vehiculosTable,
     viajesTable,
     viajeDestinosTable,
-    documentosTable
+    documentosTable,
+    silosTable,
+    siloDiasTable,
+    turnosTable
 ];
 
 // `TRUNCATE ... CASCADE` en vez de borrar tabla por tabla en orden de FKs:

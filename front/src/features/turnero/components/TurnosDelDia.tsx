@@ -71,9 +71,9 @@ export function TurnosDelDia({ fecha }: { fecha: string }) {
                             cell: (turno: Turno) => (
                                 <IconButton
                                     icon="qr-code"
-                                    label={`Ver pase QR de ${turno.patente}`}
+                                    label={`Validar el pase de ${turno.patente}`}
                                     size="sm"
-                                    onClick={() => navigate(`/turnero/pase?turnoId=${turno.turnoId}`)}
+                                    onClick={() => navigate(`/silo?token=${turno.qrToken}`)}
                                 />
                             )
                         }

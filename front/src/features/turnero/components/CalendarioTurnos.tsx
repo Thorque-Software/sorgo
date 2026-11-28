@@ -12,7 +12,9 @@ import {
 } from "../calendario";
 import type { VistaCalendario } from "../calendario";
 import { resumenDelDia, sumarDias } from "../engine/turneroEngine";
-import { FECHA_INICIO } from "../store/inMemoryRepository";
+import { fechaDeHoy } from "../store/hoy";
+
+const HOY = fechaDeHoy();
 import { useTurnero } from "../store/useTurnero";
 
 const REJILLA: CSSProperties = {
@@ -61,7 +63,7 @@ type Props = {
 export function CalendarioTurnos({ seleccionada, onSeleccionar }: Props) {
     const { estado, configurarDia } = useTurnero();
     const [vista, setVista] = useState<VistaCalendario>("semana");
-    const [ancla, setAncla] = useState(seleccionada || FECHA_INICIO);
+    const [ancla, setAncla] = useState(seleccionada || HOY);
     const fechas = diasDeCalendario(ancla, vista);
     const encabezados = fechas.slice(0, 7);
     const diaSeleccionado = estado.configuracion.dias[seleccionada];
@@ -178,7 +180,7 @@ export function CalendarioTurnos({ seleccionada, onSeleccionar }: Props) {
                                     >
                                         {detalle}
                                     </span>
-                                    {fecha === FECHA_INICIO ? (
+                                    {fecha === HOY ? (
                                         <span style={{ color: "var(--text-muted)", fontSize: "var(--text-xs)" }}>
                                             hoy
                                         </span>
