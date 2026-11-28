@@ -44,16 +44,19 @@ afterAll(() => {
 describe("camioneros del transporte", () => {
     let token: string;
     let choferes: ChoferListado[];
+    // Juan Pérez es el camionero del seed con un viaje en curso y historial completo.
+    let juan: ChoferListado;
 
     beforeAll(async () => {
         token = await login("usuario_uno@example.com");
         const res = await request(app).get("/choferes").set({ Authorization: `Bearer ${token}` });
         choferes = res.body.data;
+        juan = choferes.find((c) => c.dni === "30123456")!;
     });
 
-    it("lista los camioneros de la empresa con su estado operativo", () => {
-        expect(choferes).toHaveLength(1);
-        expect(choferes[0]).toMatchObject({
+    it("lista sólo los camioneros de la empresa, por apellido, con su estado operativo", () => {
+        expect(choferes.map((c) => c.apellido)).toEqual(["Ferreyra", "Pérez"]);
+        expect(juan).toMatchObject({
             nombre: "Juan",
             apellido: "Pérez",
             estado: "en_viaje",
@@ -62,7 +65,7 @@ describe("camioneros del transporte", () => {
     });
 
     it("el detalle trae todos los viajes del camionero", async () => {
-        const res = await request(app).get(`/choferes/${choferes[0].id}`).set({ Authorization: `Bearer ${token}` });
+        const res = await request(app).get(`/choferes/${juan.id}`).set({ Authorization: `Bearer ${token}` });
         expectDataResponse(res, 200);
         expect(res.body.data.estado).toBe("en_viaje");
         expect(res.body.data.viajes.map((v: { estado: string }) => v.estado)).toEqual([
@@ -87,7 +90,7 @@ describe("camioneros del transporte", () => {
         await request(app).post("/user/register").send(otra);
         const tokenOtra = await login(otra.email, otra.password);
 
-        expectErrorResponse(await request(app).get(`/choferes/${choferes[0].id}`).set({ Authorization: `Bearer ${tokenOtra}` }), 404);
+        expectErrorResponse(await request(app).get(`/choferes/${juan.id}`).set({ Authorization: `Bearer ${tokenOtra}` }), 404);
     });
 
     it("crea el camionero con su cuenta y arranca sin viajes", async () => {
@@ -96,7 +99,7 @@ describe("camioneros del transporte", () => {
         expect(res.body.data).toMatchObject({ dni: nuevoChofer.dni, email: nuevoChofer.email, estado: "sin_viajes" });
 
         const listado = await request(app).get("/choferes").set({ Authorization: `Bearer ${token}` });
-        expect(listado.body.data).toHaveLength(2);
+        expect(listado.body.data).toHaveLength(choferes.length + 1);
         expect(listado.body.data.map((c: ChoferListado) => c.dni)).toContain(nuevoChofer.dni);
     });
 
