@@ -18,8 +18,21 @@ en el onebox. Los proyectos nuevos se crean desde acá con Thorque Hub
 | POST | `/user/login` | no |
 | GET | `/user` | sí |
 | PUT | `/user` | sí |
+| POST | `/documents` | sí |
+| GET | `/documents` | sí |
+| GET | `/documents/:id` | sí |
+| GET | `/documents/:id/files/:index` | sí |
 
-La colección de Bruno está en `back/docs/`.
+## Documentación de la API (Bruno)
+
+La colección está en `back/docs/` y se abre con Bruno (`Open Collection`).
+Incluye los requests de Auth y Documents, el environment `local` y variables
+de colección como `token` y `documentId`.
+
+**Todo endpoint nuevo tiene que agregar su request en `back/docs/<Módulo>/`.**
+Un PR sin la request correspondiente se considera incompleto. La guía para
+sumar endpoints, bodies, archivos y scripts está en
+[`back/docs/README.md`](back/docs/README.md).
 
 ## Correrlo en local
 

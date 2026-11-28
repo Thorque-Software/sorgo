@@ -1,0 +1,43 @@
+meta {
+  name: List
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{host}}/documents?entityType=driver&entityId=1&page=1&pageSize=20
+  body: none
+  auth: inherit
+}
+
+docs {
+  # Listar cargas
+
+  `GET /documents` lista las cargas de documentos, más nuevas primero.
+
+  Query params:
+
+  - `status`: `queue`, `processing`, `done` o `failed`.
+  - `entityType`: `driver`, `vehicle`, `trip`, `carrier` o `legajo`.
+  - `entityId`: id de la entidad.
+  - `page`: default 1.
+  - `pageSize`: default 20, máximo 100.
+
+  Devuelve `items` con el resumen de cada carga y `pagination` con
+  `page`, `pageSize`, `total` y `count`.
+
+  Ejemplo de item:
+
+  ```json
+  {
+    "id": "doc_xxxxxxxxxxxxxxxx",
+    "status": "done",
+    "entityType": "driver",
+    "entityId": 1,
+    "tipoDocumentos": ["dni", "licencia", "cpe"],
+    "vencidos": 0,
+    "noDetectados": ["vtv"],
+    "createdAt": "2026-11-28T15:00:00.000Z"
+  }
+  ```
+}
