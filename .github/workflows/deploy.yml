@@ -4,8 +4,8 @@ name: deploy
 # staging -> <proyecto>-staging y main -> <proyecto>-prod.
 #
 # Variables del repo (las carga Thorque Hub al crear el proyecto):
-#   vars:    PROJECT, BASE_DOMAIN, HUB_URL
-#   secrets: HUB_DEPLOY_TOKEN
+#   vars:    PROJECT, VPS_HOST, VPS_USER, BASE_DOMAIN
+#   secrets: VPS_SSH_KEY, VPS_SSH_PASSPHRASE
 on:
     push:
         branches: [dev, staging, main]
@@ -103,10 +103,15 @@ jobs:
         needs: [meta, api, web]
         # En dev `web` se saltea: igual hay que desplegar si la API se construyó.
         if: ${{ !cancelled() && needs.api.result == 'success' && needs.web.result != 'failure' }}
-        uses: thorque-software/template/.github/workflows/hub-deploy.yml@main
-        with:
-            env: ${{ needs.meta.outputs.env }}
-            hub_url: ${{ vars.HUB_URL }}
-            ref: ${{ github.ref_name }}
-            sha: ${{ github.sha }}
-        secrets: inherit
+        runs-on: ubuntu-latest
+        steps:
+            - uses: appleboy/ssh-action@v1
+              with:
+                  host: ${{ vars.VPS_HOST }}
+                  username: ${{ vars.VPS_USER }}
+                  key: ${{ secrets.VPS_SSH_KEY }}
+                  passphrase: ${{ secrets.VPS_SSH_PASSPHRASE }}
+                  script: |
+                      set -e
+                      /opt/onebox/bin/deploy.sh "${{ vars.PROJECT }}" "${{ needs.meta.outputs.env }}"
+                      /opt/onebox/bin/migrate.sh "${{ vars.PROJECT }}" "${{ needs.meta.outputs.env }}"
