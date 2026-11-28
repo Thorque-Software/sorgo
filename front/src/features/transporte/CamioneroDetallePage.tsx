@@ -6,6 +6,7 @@ import { getChofer } from "../../api/choferes";
 import { useRecurso } from "../../lib/useRecurso";
 import { PageBody } from "../../layout/PageBody";
 import { EstadoDelCamionero } from "./EstadoDelCamionero";
+import { LegajoDelCamionero } from "./legajo/LegajoDelCamionero";
 import { ViajesDelCamionero } from "./ViajesDelCamionero";
 
 function Dato({ etiqueta, valor, mono }: { etiqueta: string; valor: string; mono?: boolean }) {
@@ -98,6 +99,7 @@ function Contenido({ id, onBack }: { id: number; onBack: () => void }) {
                 {estado.tipo === "listo" ? (
                     <>
                         <Datos chofer={estado.dato} />
+                        <LegajoDelCamionero chofer={estado.dato} />
                         <ViajesDelCamionero viajes={estado.dato.viajes} />
                     </>
                 ) : null}

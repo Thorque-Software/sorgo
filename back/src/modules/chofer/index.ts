@@ -1,6 +1,7 @@
 import { Database } from "../../db/client";
 import type { UserService } from "../user";
 import type { ViajeService } from "../viaje";
+import type { DocumentsService } from "../documents";
 import { createChoferRepository } from "./chofer.repository";
 import { createChoferService } from "./chofer.service";
 import { createChoferController } from "./chofer.controller";
@@ -14,11 +15,12 @@ export type ChoferModuleDeps = {
     db: Database;
     usuarios: Pick<UserService, "crearCuenta">;
     viaje: Pick<ViajeService, "viajesDeTransporte">;
+    documentos: Pick<DocumentsService, "ultimoLegajoPorEntidad" | "getOne" | "validate">;
 };
 
-export function createChoferModule({ db, usuarios, viaje }: ChoferModuleDeps) {
+export function createChoferModule({ db, usuarios, viaje, documentos }: ChoferModuleDeps) {
     const repository = createChoferRepository({ db });
-    const service = createChoferService({ db, repository, usuarios, viaje });
+    const service = createChoferService({ db, repository, usuarios, viaje, documentos });
     const controller = createChoferController({ service });
     const router = createChoferRoutes(controller);
 

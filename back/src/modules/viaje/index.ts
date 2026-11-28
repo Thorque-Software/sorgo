@@ -1,6 +1,7 @@
 import { Database } from "../../db/client";
 import { Ruteador } from "../../lib/routing/routing.types";
 import type { TurneroService } from "../turnero";
+import type { DocumentsService } from "../documents";
 import { createViajeRepository } from "./viaje.repository";
 import { createViajeService } from "./viaje.service";
 import { createViajeController } from "./viaje.controller";
@@ -13,11 +14,12 @@ export type ViajeModuleDeps = {
     db: Database;
     ruteador: Ruteador;
     turnero: TurneroService;
+    documentos: Pick<DocumentsService, "ultimoLegajoPorEntidad">;
 };
 
-export function createViajeModule({ db, ruteador, turnero }: ViajeModuleDeps) {
+export function createViajeModule({ db, ruteador, turnero, documentos }: ViajeModuleDeps) {
     const repository = createViajeRepository({ db });
-    const service = createViajeService({ db, repository, ruteador, turnero });
+    const service = createViajeService({ db, repository, ruteador, turnero, documentos });
     const controller = createViajeController({ service });
     const router = createViajeRoutes(controller);
 

@@ -7,6 +7,7 @@ import { getChoferes } from "../../api/choferes";
 import { useRecurso } from "../../lib/useRecurso";
 import { PageBody } from "../../layout/PageBody";
 import { EstadoDelCamionero } from "./EstadoDelCamionero";
+import { SemaforoLegajoBadge } from "./legajo/SemaforoLegajoBadge";
 import { NuevoCamioneroDialog } from "./NuevoCamioneroDialog";
 
 function totalDeViajes({ total }: ConteoDeViajes) {
@@ -40,6 +41,7 @@ const COLUMNAS: TableColumn<ChoferResumen>[] = [
         )
     },
     { header: "Estado", cell: (chofer) => <EstadoDelCamionero estado={chofer.estado} /> },
+    { header: "Legajo", cell: (chofer) => <SemaforoLegajoBadge semaforo={chofer.legajo} /> },
     {
         header: "Viajes",
         wrap: true,

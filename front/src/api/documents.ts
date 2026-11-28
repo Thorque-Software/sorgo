@@ -263,9 +263,12 @@ export function listDocuments(params: { page?: number; pageSize?: number } = {})
     return api.get<DocumentList>(`/documents${suffix}`);
 }
 
-export function uploadDocuments(files: File[], referencia?: string, entityType = "legajo") {
+// Con `entityId` el legajo queda colgado de un camionero, camión o viaje de la
+// empresa (el back verifica que sea suyo).
+export function uploadDocuments(files: File[], referencia?: string, entityType = "legajo", entityId?: number) {
     const form = new FormData();
     form.append("entityType", entityType);
+    if (entityId !== undefined) form.append("entityId", String(entityId));
     form.append("referencia", referencia ?? "");
     for (const file of files) form.append("files", file);
     return api.upload<Envelope<DocumentBatch>>("/documents", form);

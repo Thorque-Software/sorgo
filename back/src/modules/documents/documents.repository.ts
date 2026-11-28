@@ -53,9 +53,12 @@ export function createDocumentsRepository({ db }: DocumentsRepositoryDeps) {
         return row ?? null;
     };
 
-    const whereOf = (query: DocumentListQuery) =>
+    // `uploadedBy` lo pone el controller desde el token, nunca el pedido: un
+    // transporte sólo lista los legajos que subió él.
+    const whereOf = (query: DocumentListQuery & { uploadedBy?: number }) =>
         and(
             isNull(documentBatchesTable.deletedAt),
+            query.uploadedBy ? eq(documentBatchesTable.uploadedBy, query.uploadedBy) : undefined,
             query.status
                 ? eq(documentBatchesTable.status, query.status)
                 : undefined,
@@ -67,7 +70,7 @@ export function createDocumentsRepository({ db }: DocumentsRepositoryDeps) {
                 : undefined
         );
 
-    const list = async (query: DocumentListQuery) => {
+    const list = async (query: DocumentListQuery & { uploadedBy?: number }) => {
         const where = whereOf(query);
         const [items, [{ total }]] = await Promise.all([
             db

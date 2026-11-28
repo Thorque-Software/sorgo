@@ -1,5 +1,5 @@
 import { RequestHandler } from "express";
-import { created, ok } from "../../lib/http/responses";
+import { created, ok, updated } from "../../lib/http/responses";
 import { ChoferService } from "./chofer.service";
 import { choferValidator } from "./chofer.validator";
 
@@ -24,7 +24,23 @@ export function createChoferController({ service }: ChoferControllerDeps) {
         created(res, chofer, "Camionero creado correctamente");
     };
 
-    return { lista, detalle, crear };
+    const legajo: RequestHandler = async (req, res) => {
+        const { id } = choferValidator.pk.parse(req.params);
+        ok(res, await service.legajo(res.locals.user.id, id));
+    };
+
+    const validarLegajo: RequestHandler = async (req, res) => {
+        const { id } = choferValidator.pk.parse(req.params);
+        updated(res, await service.validarLegajo(res.locals.user.id, id), "Legajo cruzado con la ficha");
+    };
+
+    const aplicarDelLegajo: RequestHandler = async (req, res) => {
+        const { id } = choferValidator.pk.parse(req.params);
+        const { campos } = choferValidator.aplicarDelLegajo.parse(req.body);
+        updated(res, await service.aplicarDelLegajo(res.locals.user.id, id, campos), "Ficha actualizada con lo leído");
+    };
+
+    return { lista, detalle, crear, legajo, validarLegajo, aplicarDelLegajo };
 }
 
 export type ChoferController = ReturnType<typeof createChoferController>;

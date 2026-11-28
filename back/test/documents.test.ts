@@ -16,7 +16,7 @@ import { createChoferModule } from "../src/modules/chofer";
 import { createUserModule } from "../src/modules/user";
 import { createViajeModule } from "../src/modules/viaje";
 import { createTurneroModule } from "../src/modules/turnero";
-import { createTransporteModule } from "../src/modules/transporte";
+import { createTransporteModule, createVerificadorDeEntidades } from "../src/modules/transporte";
 import { PASSWORD_SEED } from "../seeders/users.seeder";
 
 const samplesDir = join(
@@ -62,12 +62,20 @@ let app: ReturnType<typeof createApp>;
 
 beforeAll(async () => {
     baseDir = await mkdtemp(join(tmpdir(), "sorgo-docs-"));
-    entityId = Math.floor(Math.random() * 1_000_000_000);
+    // Un camionero real de usuario_uno: subir un legajo para un id ajeno o
+    // inexistente ahora se rechaza.
+    const [choferDeLaEmpresa] = (
+        await db.execute<{ id: number }>(
+            sql`select c.id from choferes c join users u on u.id = c."user" where u.email = 'usuario_uno@example.com' order by c.id limit 1`
+        )
+    ).rows;
+    entityId = choferDeLaEmpresa.id;
     await db.execute(sql`TRUNCATE document_batches RESTART IDENTITY CASCADE`);
     documents = createDocumentsModule({
         db,
         reader: createOcrReaderMock(),
         storage: createLocalDocumentStorage({ baseDir }),
+        entidades: createVerificadorDeEntidades({ db }),
         logger: {
             info: () => undefined,
             warn: () => undefined,
@@ -77,15 +85,15 @@ beforeAll(async () => {
     const ruteador = createOsrmRuteador();
     const turnero = createTurneroModule({ db });
     const user = createUserModule({ db });
-    const viaje = createViajeModule({ db, ruteador, turnero: turnero.service });
-    const chofer = createChoferModule({ db, usuarios: user.service, viaje: viaje.service });
+    const viaje = createViajeModule({ db, ruteador, turnero: turnero.service, documentos: documents.service });
+    const chofer = createChoferModule({ db, usuarios: user.service, viaje: viaje.service, documentos: documents.service });
     app = createApp({
         user,
         documents,
         turnero,
         viaje,
         chofer,
-        transporte: createTransporteModule({ db, choferes: chofer.service, viajes: viaje.service, documentos: documents.service }),
+        transporte: createTransporteModule({ db, choferes: chofer.service, viajes: viaje.service }),
         transito: createTransitoRoutes({ apiKey: undefined }),
         simulacion: createSimulacionRoutes({ ruteador })
     });

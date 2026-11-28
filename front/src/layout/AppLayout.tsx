@@ -11,7 +11,8 @@ import "./AppLayout.css";
 const NAV_TRANSPORTE = [
     { value: "transporte", label: "Resumen", icon: "chart-column" },
     { value: "transporte/camioneros", label: "Camioneros", icon: "users" },
-    { value: "transporte/viajes/nuevo", label: "Cargar viaje", icon: "route" }
+    { value: "transporte/viajes/nuevo", label: "Cargar viaje", icon: "route" },
+    { value: "documentos", label: "Documentos", icon: "file-check" }
 ];
 
 const NAV_POR_ROL: Record<UserRole, { value: string; label: string; icon: string }[]> = {

@@ -4,7 +4,6 @@ import { ValidationError } from "../../lib/http/errors";
 import { enHoraArgentina } from "../../lib/fechas";
 import type { ChoferService } from "../chofer";
 import type { ViajeService } from "../viaje";
-import type { DocumentsService, Semaforo } from "../documents";
 import { TransporteRepository } from "./transporte.repository";
 import { ACOPIOS } from "./transporte.acopios";
 import { CrearViajeInput } from "./transporte.validator";
@@ -14,7 +13,6 @@ export type TransporteServiceDeps = {
     repository: TransporteRepository;
     choferes: Pick<ChoferService, "listar">;
     viajes: Pick<ViajeService, "viajesDeTransporte">;
-    documentos: Pick<DocumentsService, "ultimoLegajoPorEntidad">;
 };
 
 const PROXIMOS_EN_TABLERO = 6;
@@ -28,7 +26,7 @@ function contarPor<T extends string>(filas: { clave: T }[]): Partial<Record<T, n
 const aMapa = <T extends string>(filas: { estado: T; total: number }[]) =>
     Object.fromEntries(filas.map(({ estado, total }) => [estado, total])) as Partial<Record<T, number>>;
 
-export function createTransporteService({ db, repository, choferes, viajes, documentos }: TransporteServiceDeps) {
+export function createTransporteService({ db, repository, choferes, viajes }: TransporteServiceDeps) {
     // Todo lo que ve el tablero sale de lo que ya está cargado: viajes,
     // turnos y legajos. Nada se calcula con TomTom acá, para que abrir el
     // tablero no gaste cupo.
@@ -41,8 +39,7 @@ export function createTransporteService({ db, repository, choferes, viajes, docu
             repository.contarTurnosDelDia(user, hoy),
             viajes.viajesDeTransporte(user)
         ]);
-        const legajos = await documentos.ultimoLegajoPorEntidad("driver", padron.map((c) => c.id));
-        const semaforos = padron.map((c): { clave: Semaforo | "sin_legajo" } => ({ clave: legajos.get(c.id)?.semaforoEfectivo ?? "sin_legajo" }));
+        const semaforos = padron.map((c) => ({ clave: c.legajo }));
 
         return {
             fecha: hoy,

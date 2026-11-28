@@ -11,6 +11,9 @@ export function createChoferRoutes(controller: ChoferController) {
     router.get("/", controller.lista);
     router.post("/", controller.crear);
     router.get("/:id", controller.detalle);
+    router.get("/:id/legajo", controller.legajo);
+    router.post("/:id/legajo/validar", controller.validarLegajo);
+    router.post("/:id/legajo/aplicar", controller.aplicarDelLegajo);
 
     return router;
 }

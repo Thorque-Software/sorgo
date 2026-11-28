@@ -29,12 +29,25 @@ export type DocumentsLogger = {
     error: (message: string, error?: unknown) => unknown;
 };
 
+// Quién hace el pedido, como viene en el token.
+export type Solicitante = { id: number; role: string };
+
+// Responde si un camionero, camión o viaje es de la empresa que sube el
+// legajo. Lo arma el container con las tablas de los otros módulos, así
+// documentos no depende de ellos.
+export type VerificadorDeEntidades = {
+    esDeLaEmpresa: (empresa: number, entityType: DocumentEntityType, entityId: number) => Promise<boolean>;
+};
+
 export type DocumentsServiceDeps = {
     repository: DocumentsRepository;
     storage: DocumentStorage;
     reader: OcrReader;
     logger: DocumentsLogger;
+    entidades: VerificadorDeEntidades;
 };
+
+const esAdmin = (quien: Solicitante) => quien.role === "admin";
 
 const newPublicId = () =>
     `doc_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
@@ -74,23 +87,38 @@ export function createDocumentsService({
     repository,
     storage,
     reader,
-    logger
+    logger,
+    entidades
 }: DocumentsServiceDeps) {
+    // Un legajo ajeno se responde igual que uno inexistente: no se confirma
+    // que exista algo que no es de quien pregunta.
+    const exigirAcceso = async (publicId: string, quien: Solicitante) => {
+        const batch = await repository.findByPublicId(publicId);
+        if (!batch || (!esAdmin(quien) && batch.uploadedBy !== quien.id)) {
+            throw new NotFound("Carga de documentos no encontrada");
+        }
+    };
+
     const upload = async ({
         uploadedBy,
         files,
         entityType,
         entityId,
-        referencia
+        referencia,
+        quien
     }: {
         uploadedBy: number;
         files: UploadFile[];
         entityType: DocumentEntityType;
         entityId?: number;
         referencia: string | null;
+        quien: Solicitante;
     }) => {
         if (files.length === 0) {
             throw new BadRequest("Se requiere al menos un archivo");
+        }
+        if (entityId && !esAdmin(quien) && !(await entidades.esDeLaEmpresa(quien.id, entityType, entityId))) {
+            throw new NotFound("Ese camionero, camión o viaje no es de tu empresa");
         }
 
         const publicId = newPublicId();
@@ -113,8 +141,8 @@ export function createDocumentsService({
         return toSummary(batch);
     };
 
-    const list = async (query: DocumentListQuery) => {
-        const { items, total } = await repository.list(query);
+    const list = async (query: DocumentListQuery, quien: Solicitante) => {
+        const { items, total } = await repository.list({ ...query, uploadedBy: esAdmin(quien) ? undefined : quien.id });
         return {
             items: items.map(toSummary),
             total,
@@ -341,6 +369,7 @@ export function createDocumentsService({
     };
 
     return {
+        exigirAcceso,
         upload,
         list,
         ultimoLegajoPorEntidad,

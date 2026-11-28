@@ -118,6 +118,38 @@ describe("camioneros del transporte", () => {
         expectErrorResponse(res, 409);
     });
 
+    it("el legajo de un camionero sin documentos viene vacío y no se puede cruzar ni aplicar", async () => {
+        const carlos = choferes.find((c) => c.apellido === "Ferreyra")!;
+        const res = await request(app).get(`/choferes/${carlos.id}/legajo`).set({ Authorization: `Bearer ${token}` });
+        expectDataResponse(res, 200);
+        expect(res.body.data).toEqual({ legajo: null, cruce: [], licencia: null });
+
+        expectErrorResponse(await request(app).post(`/choferes/${carlos.id}/legajo/validar`).set({ Authorization: `Bearer ${token}` }), 404);
+        expectErrorResponse(
+            await request(app).post(`/choferes/${carlos.id}/legajo/aplicar`).set({ Authorization: `Bearer ${token}` }).send({ campos: ["dni"] }),
+            404
+        );
+    });
+
+    it("no se puede subir un legajo a nombre de un camionero de otra empresa", async () => {
+        const otra = { username: "otra_empresa_docs", email: "otra.docs@example.com", password: "transporte1" };
+        await request(app).post("/user/register").send(otra);
+        const tokenOtra = await login(otra.email, otra.password);
+
+        const res = await request(app)
+            .post("/documents")
+            .set({ Authorization: `Bearer ${tokenOtra}` })
+            .field("entityType", "driver")
+            .field("entityId", String(juan.id))
+            .attach("files", Buffer.from("%PDF-1.4"), "dni.pdf");
+        expectErrorResponse(res, 404);
+    });
+
+    it("un camionero no lista ni lee legajos", async () => {
+        const camionero = await login("camionero_uno@example.com");
+        expectErrorResponse(await request(app).get("/documents").set({ Authorization: `Bearer ${camionero}` }), 403);
+    });
+
     it("no se repite el email entre cuentas", async () => {
         const res = await request(app)
             .post("/choferes")

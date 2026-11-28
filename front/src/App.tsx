@@ -58,13 +58,13 @@ function App() {
                                             <Route path="transporte/camioneros" element={<CamionerosPage />} />
                                             <Route path="transporte/camioneros/:id" element={<CamioneroDetallePage />} />
                                             <Route path="transporte/viajes/nuevo" element={<NuevoViajePage />} />
+                                            <Route path="documentos" element={<OcrPage />} />
                                         </Route>
                                         <Route element={<RequireRole roles={["silo"]} />}>
                                             <Route path="silo" element={<TurneroShell />}>
                                                 <Route index element={<SiloPage />} />
                                             </Route>
                                         </Route>
-                                        <Route path="documentos" element={<OcrPage />} />
                                         <Route path="instalar" element={<InstallAppPage />} />
                                     </Route>
                                 </Route>

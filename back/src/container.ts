@@ -7,7 +7,7 @@ import { createUserModule } from "./modules/user";
 import { createViajeModule } from "./modules/viaje";
 import { createChoferModule } from "./modules/chofer";
 import { createTurneroModule } from "./modules/turnero";
-import { createTransporteModule } from "./modules/transporte";
+import { createTransporteModule, createVerificadorDeEntidades } from "./modules/transporte";
 import { createTomTomRuteador } from "./lib/routing/tomtom";
 import { createOsrmRuteador } from "./lib/routing/osrm";
 import { createTransitoRoutes } from "./lib/transito/transito.routes";
@@ -29,13 +29,14 @@ export function createContainer() {
         reader: createOcrReaderFromEnv(),
         storage: createLocalDocumentStorage({
             baseDir: env.DOCUMENTS_DIR
-        })
+        }),
+        entidades: createVerificadorDeEntidades({ db })
     });
     const ruteador = createRuteador();
     const turnero = createTurneroModule({ db });
-    const viaje = createViajeModule({ db, ruteador, turnero: turnero.service });
-    const chofer = createChoferModule({ db, usuarios: user.service, viaje: viaje.service });
-    const transporte = createTransporteModule({ db, choferes: chofer.service, viajes: viaje.service, documentos: documents.service });
+    const viaje = createViajeModule({ db, ruteador, turnero: turnero.service, documentos: documents.service });
+    const chofer = createChoferModule({ db, usuarios: user.service, viaje: viaje.service, documentos: documents.service });
+    const transporte = createTransporteModule({ db, choferes: chofer.service, viajes: viaje.service });
     const transito = createTransitoRoutes({ apiKey: env.TOMTOM_API_KEY });
     const simulacion = createSimulacionRoutes({ ruteador });
 

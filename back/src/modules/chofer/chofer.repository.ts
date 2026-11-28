@@ -77,12 +77,16 @@ export function createChoferRepository({ db }: ChoferRepositoryDeps) {
 
     const insert = (data: ChoferInsert & { user: number; cuenta: number }, tx?: Tx) => builder.create()(data, tx);
 
+    const actualizarDatos = (user: number, id: number, cambios: Partial<Pick<typeof choferesTable.$inferInsert, "nombre" | "apellido" | "dni" | "cuit">>) =>
+        db.update(choferesTable).set(cambios).where(and(eq(choferesTable.id, id), eq(choferesTable.user, user)));
+
     return {
         findChoferesDeTransporte,
         findChoferDeTransporte,
         existsDni,
         contarViajes,
-        insert
+        insert,
+        actualizarDatos
     };
 }
 

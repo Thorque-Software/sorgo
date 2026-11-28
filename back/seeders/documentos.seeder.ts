@@ -932,8 +932,10 @@ export async function seedDocumentos(
     await createBatch(db, storage, users, today, {
         publicId: "seed_legajo_juan",
         uploadedBy: "usuario_uno",
-        entityType: "legajo",
-        entityId: null,
+        // Ligado a la ficha de Juan: es el legajo en regla que le habilita
+        // turno en el silo cuando sale con su viaje.
+        entityType: "driver",
+        entityId: logistica.choferes.juan,
         referencia: "Legajo completo · Juan Pérez · AE123CD",
         files: green.map((doc) => doc.file),
         raw: extraccionSchema.parse({

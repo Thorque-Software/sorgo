@@ -7,10 +7,11 @@ import { createDocumentsRepository } from "./documents.repository";
 import { createDocumentsRoutes } from "./documents.routes";
 import {
     createDocumentsService,
-    type DocumentsLogger
+    type DocumentsLogger,
+    type VerificadorDeEntidades
 } from "./documents.service";
 
-export type { DocumentsService } from "./documents.service";
+export type { DocumentsService, Solicitante, VerificadorDeEntidades } from "./documents.service";
 export type { DocumentsRepository } from "./documents.repository";
 export type { DocumentsQueue } from "./documents.queue";
 export type { DocumentReviewStatus } from "./documents.schema";
@@ -28,6 +29,7 @@ export type DocumentsModuleDeps = {
     db: Database;
     reader: OcrReader;
     storage: DocumentStorage;
+    entidades: VerificadorDeEntidades;
     logger?: DocumentsLogger;
 };
 
@@ -35,6 +37,7 @@ export function createDocumentsModule({
     db,
     reader,
     storage,
+    entidades,
     logger = console
 }: DocumentsModuleDeps) {
     const repository = createDocumentsRepository({ db });
@@ -42,7 +45,8 @@ export function createDocumentsModule({
         repository,
         storage,
         reader,
-        logger
+        logger,
+        entidades
     });
     const controller = createDocumentsController({ service });
     const router = createDocumentsRoutes(controller);

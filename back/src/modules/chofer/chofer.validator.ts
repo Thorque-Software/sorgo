@@ -27,4 +27,7 @@ export type Chofer = z.infer<typeof select>;
 export type ChoferInsert = z.infer<typeof insert>;
 export type CrearChoferInput = z.infer<typeof crear>;
 
-export const choferValidator = { select, insert, crear, pk, filter };
+// Qué datos de la ficha se reemplazan por lo que leyó el OCR del legajo.
+const aplicarDelLegajo = z.object({ campos: z.array(z.enum(["nombre", "apellido", "dni", "cuit"])).min(1) });
+
+export const choferValidator = { select, insert, crear, pk, filter, aplicarDelLegajo };
