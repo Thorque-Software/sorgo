@@ -3,7 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { Badge, Card, RoadNotice, RouteSign } from "../../../design-system";
 import { formatDate } from "../../../lib/format";
 import { fila } from "../estilos";
-import { resumenDelDia } from "../engine/turneroEngine";
+import { resumenDelDia, turnosDelDia } from "../engine/turneroEngine";
+import { Silo3DMonitor } from "../Silo3DMonitor";
 import { CalendarioTurnos } from "../components/CalendarioTurnos";
 import { ConfiguracionDia } from "../components/ConfiguracionDia";
 import { FormularioCPE } from "../components/FormularioCPE";
@@ -24,6 +25,8 @@ export function SiloPage() {
     const [seleccionada, setSeleccionada] = useState(fechaInicial);
     const dia = estado.configuracion.dias[seleccionada];
     const resumen = resumenDelDia(estado, seleccionada);
+    const turnos = turnosDelDia(estado, seleccionada);
+    const nivelInicial = Math.round((resumen.turnosIngresados / Math.max(resumen.cuposOcupados, 1)) * 100);
     const fechaLegible = formatDate(`${seleccionada}T12:00:00`);
 
     return (
@@ -61,6 +64,13 @@ export function SiloPage() {
             <GrillaTurnos fecha={seleccionada} />
             <TurnosDelDia fecha={seleccionada} />
             <ValidadorQR />
+            <Silo3DMonitor
+                key={seleccionada}
+                fecha={seleccionada}
+                turnos={turnos}
+                nivelInicial={nivelInicial}
+                nombreSilo={estado.configuracion.nombre}
+            />
         </>
     );
 }
