@@ -27,14 +27,15 @@ const schema = z
         JWT_SECRET: z.string(),
         JWT_EXPIRES_IN: z.string().default("24h"),
 
-        // OCR de documentos. La API key es opcional: sin ella se usa el modo
-        // mock, que sirve para tests y para la demo sin proveedor externo.
-        OPENAI_API_KEY: z.string().optional(),
+        // OCR de documentos contra la API de DeepSeek. La key es opcional:
+        // sin ella se usa el modo mock, que sirve para tests y para la demo
+        // sin proveedor externo.
+        DEEPSEEK_API_KEY: z.string().optional(),
         OCR_MODE: z
-            .enum(["auto", "mock", "openai"])
+            .enum(["auto", "mock", "deepseek", "openai"])
             .default("auto"),
-        OCR_MODEL: z.string().default("gpt-5.4-mini"),
-        OCR_BASE_URL: z.string().default("https://api.openai.com/v1"),
+        OCR_MODEL: z.string().default("deepseek-flash"),
+        OCR_BASE_URL: z.string().default("https://api.deepseek.com"),
 
         DB_HOST: z.string().default("localhost"),
         DB_USER: z.string(),

@@ -49,9 +49,10 @@ async function main() {
 
     const pages = await Promise.all(paths.map(toInput));
     const reader = createOcrReaderFromEnv();
-    const mode =
-        process.env.OCR_MODE ??
-        (process.env.OPENAI_API_KEY?.trim() ? "openai" : "mock");
+    const hasKey =
+        process.env.DEEPSEEK_API_KEY?.trim() ||
+        process.env.OPENAI_API_KEY?.trim();
+    const mode = process.env.OCR_MODE ?? (hasKey ? "deepseek" : "mock");
 
     const startedAt = Date.now();
     const read = await reader.readPages(pages);

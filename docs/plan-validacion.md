@@ -13,9 +13,9 @@ El análisis funcional está en [validacion-documental.md](validacion-documental
 y el detalle del motor de Wade en [reuso-wade.md](reuso-wade.md). Este documento
 es el plan de ejecución.
 
-> **Estado (28/11 12:20):** Fase 1 implementada en `back/src/lib/ocr/`.
+> **Estado (28/11 12:25):** Fase 1 implementada en `back/src/lib/ocr/`.
 > `bun run ocr` lee las muestras y `bun run ocr:mock` fuerza fixtures. Falta
-> probar con el proveedor real: en este entorno no hay `OPENAI_API_KEY`.
+> probar con el proveedor real: en este entorno no hay `DEEPSEEK_API_KEY`.
 
 ## 1. Resultado esperado
 
@@ -213,7 +213,7 @@ promesa. Si una fase se pasa, se corta por el plan de corte de la sección 7.
 - [ ] Definir los campos críticos por documento (los de la sección 3).
 - [ ] Dejar el fixture JSON de los tres casos de demo: verde, amarillo y rojo.
 - [ ] Agregar variables de entorno:
-      `OPENAI_API_KEY` (opcional), `OCR_MODEL`, `OCR_MODE`, `OCR_MAX_PAGES`.
+      `DEEPSEEK_API_KEY` (opcional), `OCR_MODEL`, `OCR_MODE`, `OCR_MAX_PAGES`.
 - [ ] Acordar con Diego el JSON de respuesta y con Ivon el `entityType` /
       `entityId`.
 
@@ -230,7 +230,7 @@ promesa. Si una fase se pasa, se corta por el plan de corte de la sección 7.
 - [ ] Agregar `dni`, `vtv`, `cpe` y `cupo` al schema y al prompt.
 - [ ] Mantener las reglas de Wade: fechas `YYYY-MM-DD`, dominio normalizado,
       `null` para faltantes, `campos_ilegibles`, confianza 0–1.
-- [ ] Implementar adapter OpenAI-compatible mínimo y modo `mock`.
+- [x] Implementar adapter OpenAI-compatible mínimo (DeepSeek) y modo `mock`.
 - [ ] Normalizar además: CUIT (11 dígitos), DNI (7–8 dígitos), nombres
       (mayúsculas, sin acentos), patentes y `N° Turno`.
 - [ ] Fusionar cédula frente/dorso y calcular `vencido`/`no_detectados`.
@@ -252,7 +252,7 @@ separa la CPE en una segunda llamada.
 
 **Objetivo:** que un archivo subido se procese y se pueda consultar.
 
-- [ ] Agregar `multer`, `openai` y tipos.
+- [ ] Agregar `multer` y tipos.
 - [ ] Tablas `document_batches` y `documents`; migración Drizzle.
 - [ ] Storage local `back/storage/documents/`, sin exposición pública.
 - [ ] Límites: 10 archivos, 10 MB por archivo, MIME permitido.
@@ -366,11 +366,13 @@ El estado del legajo (`sin_documentos`, `en_revision`, `habilitado`,
 
 ### Modelo
 
-- Default: `gpt-5.4-mini` (visión, JSON mode, bajo costo).
-- Si la CPE no sale bien: `gpt-5.4` sólo para CPE.
+- Base URL: `https://api.deepseek.com`.
+- Default: `deepseek-flash` (visión, JSON mode, bajo costo).
+- Si la CPE no sale bien: subir resolución o revisar el prompt; no cambiar a
+  un modelo sin visión.
 - `OCR_MODE=mock` para tests y demo sin key.
-- `OCR_MODE=openai` para la muestra real.
-- Si no hay `OPENAI_API_KEY`, el servicio no falla: queda `en_revision`.
+- `OCR_MODE=deepseek` para la muestra real.
+- Si no hay `DEEPSEEK_API_KEY`, el servicio no falla: queda `en_revision`.
 
 ### Prompt
 
@@ -427,7 +429,7 @@ posibilidad de revisión manual y la relación con el QR.
 | VTV vencida | Rojo, `DOC_VENCIDO` |
 | Foto borrosa de licencia | Amarillo, `OCR_BAJA_CONFIANZA` |
 | CPE sin `N° Turno` | Amarillo, `CAMPO_ILEGIBLE` o `DOC_FALTANTE` |
-| Sin `OPENAI_API_KEY` | `en_revision`, no rompe |
+| Sin `DEEPSEEK_API_KEY` | `en_revision`, no rompe |
 
 ### Medición
 
@@ -447,8 +449,9 @@ medir todos los campos: alcanza con los que bloquean el ingreso.
 
 ## 10. Decisiones abiertas
 
-1. **Proveedor:** asumo OpenAI (`gpt-5.4-mini`) porque es el que usa Wade. Si
-   hay key de DeepSeek/Gemini, el adapter es el mismo.
+1. **Proveedor:** DeepSeek (`deepseek-flash`) contra
+   `https://api.deepseek.com`. El cliente es OpenAI-compatible, así que otro
+   proveedor sólo cambia la base URL y el modelo.
 2. **Key en el onebox:** si no se puede cargar, la demo usa `mock` y el flujo
    sigue.
 3. **Entidad del legajo:** `driverId` / `vehicleId` / `tripId` los define Ivon.

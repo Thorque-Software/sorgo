@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     buildOcrResult,
+    createOcrReaderFromEnv,
     createOcrReaderMock,
     nameKey,
     normalizeCuit,
@@ -65,6 +66,18 @@ describe("schema de extracción", () => {
             expect(documento.datos.numero_dni).toBeNull();
             expect(documento.campos_ilegibles).toEqual([]);
         }
+    });
+});
+
+describe("configuración del lector", () => {
+    it("sin API key usa el modo mock", () => {
+        expect(createOcrReaderFromEnv({})).toBeDefined();
+    });
+
+    it("si se fuerza DeepSeek sin API key, falla con un error claro", () => {
+        expect(() =>
+            createOcrReaderFromEnv({ OCR_MODE: "deepseek" })
+        ).toThrow(/DEEPSEEK_API_KEY/);
     });
 });
 
