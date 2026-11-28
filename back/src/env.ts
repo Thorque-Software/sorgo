@@ -27,6 +27,15 @@ const schema = z
         JWT_SECRET: z.string(),
         JWT_EXPIRES_IN: z.string().default("24h"),
 
+        // OCR de documentos. La API key es opcional: sin ella se usa el modo
+        // mock, que sirve para tests y para la demo sin proveedor externo.
+        OPENAI_API_KEY: z.string().optional(),
+        OCR_MODE: z
+            .enum(["auto", "mock", "openai"])
+            .default("auto"),
+        OCR_MODEL: z.string().default("gpt-5.4-mini"),
+        OCR_BASE_URL: z.string().default("https://api.openai.com/v1"),
+
         DB_HOST: z.string().default("localhost"),
         DB_USER: z.string(),
         DB_PASS: z.string(),

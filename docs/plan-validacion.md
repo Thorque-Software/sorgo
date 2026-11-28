@@ -13,6 +13,10 @@ El análisis funcional está en [validacion-documental.md](validacion-documental
 y el detalle del motor de Wade en [reuso-wade.md](reuso-wade.md). Este documento
 es el plan de ejecución.
 
+> **Estado (28/11 12:20):** Fase 1 implementada en `back/src/lib/ocr/`.
+> `bun run ocr` lee las muestras y `bun run ocr:mock` fuerza fixtures. Falta
+> probar con el proveedor real: en este entorno no hay `OPENAI_API_KEY`.
+
 ## 1. Resultado esperado
 
 Un flujo único:
