@@ -1,0 +1,118 @@
+/*
+ * Tailwind sobre los tokens de Ruta Nacional: sin preflight (base.css ya hace el reset) y sin la paleta
+ * de Tailwind, así una clase sólo puede usar colores de la marca. Los utilities quedan en capa: el CSS
+ * sin capa de los componentes les gana, así que sirven para layout de pantallas, no para pisar componentes.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme inline {
+    --color-*: initial;
+    --color-white: var(--asfalto-0);
+    --color-transparent: transparent;
+    --color-current: currentColor;
+    --color-ruta-50: var(--ruta-50);
+    --color-ruta-100: var(--ruta-100);
+    --color-ruta-200: var(--ruta-200);
+    --color-ruta-300: var(--ruta-300);
+    --color-ruta-400: var(--ruta-400);
+    --color-ruta-500: var(--ruta-500);
+    --color-ruta-600: var(--ruta-600);
+    --color-ruta-700: var(--ruta-700);
+    --color-ruta-800: var(--ruta-800);
+    --color-ruta-900: var(--ruta-900);
+    --color-senal-50: var(--senal-50);
+    --color-senal-100: var(--senal-100);
+    --color-senal-200: var(--senal-200);
+    --color-senal-300: var(--senal-300);
+    --color-senal-400: var(--senal-400);
+    --color-senal-500: var(--senal-500);
+    --color-senal-600: var(--senal-600);
+    --color-senal-700: var(--senal-700);
+    --color-senal-800: var(--senal-800);
+    --color-senal-900: var(--senal-900);
+    --color-servicio-50: var(--servicio-50);
+    --color-servicio-100: var(--servicio-100);
+    --color-servicio-200: var(--servicio-200);
+    --color-servicio-500: var(--servicio-500);
+    --color-servicio-600: var(--servicio-600);
+    --color-servicio-700: var(--servicio-700);
+    --color-servicio-800: var(--servicio-800);
+    --color-asfalto-0: var(--asfalto-0);
+    --color-asfalto-50: var(--asfalto-50);
+    --color-asfalto-100: var(--asfalto-100);
+    --color-asfalto-200: var(--asfalto-200);
+    --color-asfalto-300: var(--asfalto-300);
+    --color-asfalto-400: var(--asfalto-400);
+    --color-asfalto-500: var(--asfalto-500);
+    --color-asfalto-600: var(--asfalto-600);
+    --color-asfalto-700: var(--asfalto-700);
+    --color-asfalto-800: var(--asfalto-800);
+    --color-asfalto-900: var(--asfalto-900);
+    --color-surface-page: var(--surface-page);
+    --color-surface-card: var(--surface-card);
+    --color-surface-sunken: var(--surface-sunken);
+    --color-surface-inverse: var(--surface-inverse);
+    --color-surface-inverse-hover: var(--surface-inverse-hover);
+    --color-surface-brand: var(--surface-brand);
+    --color-surface-brand-soft: var(--surface-brand-soft);
+    --color-surface-accent: var(--surface-accent);
+    --color-surface-accent-soft: var(--surface-accent-soft);
+    --color-surface-hover: var(--surface-hover);
+    --color-surface-selected: var(--surface-selected);
+    --color-surface-scrim: var(--surface-scrim);
+    --color-text-body: var(--text-body);
+    --color-text-muted: var(--text-muted);
+    --color-text-subtle: var(--text-subtle);
+    --color-text-inverse: var(--text-inverse);
+    --color-text-brand: var(--text-brand);
+    --color-text-accent: var(--text-accent);
+    --color-text-link: var(--text-link);
+    --color-text-link-hover: var(--text-link-hover);
+    --color-text-error: var(--text-error);
+    --color-text-success: var(--text-success);
+    --color-text-warning: var(--text-warning);
+    --color-border-subtle: var(--border-subtle);
+    --color-border-default: var(--border-default);
+    --color-border-strong: var(--border-strong);
+    --color-border-brand: var(--border-brand);
+    --color-border-accent: var(--border-accent);
+    --color-border-error: var(--border-error);
+    --color-border-inverse: var(--border-inverse);
+    --color-focus-ring: var(--focus-ring);
+
+    --font-*: initial;
+    --font-display: var(--font-display);
+    --font-body: var(--font-body);
+    --font-mono: var(--font-mono);
+
+    --text-*: initial;
+    --text-2xs: var(--text-2xs);
+    --text-xs: var(--text-xs);
+    --text-sm: var(--text-sm);
+    --text-base: var(--text-base);
+    --text-md: var(--text-md);
+    --text-lg: var(--text-lg);
+    --text-xl: var(--text-xl);
+    --text-2xl: var(--text-2xl);
+    --text-3xl: var(--text-3xl);
+    --text-4xl: var(--text-4xl);
+    --text-5xl: var(--text-5xl);
+
+    --radius-*: initial;
+    --radius-none: var(--radius-none);
+    --radius-xs: var(--radius-xs);
+    --radius-sm: var(--radius-sm);
+    --radius-md: var(--radius-md);
+    --radius-lg: var(--radius-lg);
+    --radius-xl: var(--radius-xl);
+    --radius-pill: var(--radius-pill);
+
+    --shadow-*: initial;
+    --shadow-xs: var(--shadow-xs);
+    --shadow-sm: var(--shadow-sm);
+    --shadow-md: var(--shadow-md);
+    --shadow-lg: var(--shadow-lg);
+    --shadow-overlay: var(--shadow-overlay);
+    --shadow-inset: var(--shadow-inset);
+}
