@@ -59,13 +59,13 @@ export function SiloPage() {
                 </div>
             </Card>
             <CalendarioTurnos seleccionada={seleccionada} onSeleccionar={setSeleccionada} />
-            <ConfiguracionDia key={seleccionada} fecha={seleccionada} />
+            <ConfiguracionDia key={`configuracion-${seleccionada}`} fecha={seleccionada} />
             <FormularioCPE />
             <GrillaTurnos fecha={seleccionada} />
             <TurnosDelDia fecha={seleccionada} />
             <ValidadorQR />
             <Silo3DMonitor
-                key={seleccionada}
+                key={`monitor-${seleccionada}`}
                 fecha={seleccionada}
                 turnos={turnos}
                 nivelInicial={nivelInicial}
