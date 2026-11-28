@@ -1,15 +1,20 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Icon, SessionUser, SidebarNav } from "../design-system";
 import { useAuth } from "../auth/AuthContext";
+import type { UserRole } from "../auth/AuthContext";
 import { useLogout } from "./useLogout";
 import "./AppLayout.css";
 
 // Cada entry de navegación es también un segmento de ruta (ver App.tsx):
-// `value` de SidebarNav = primer segmento del path. Las etiquetas son de una
-// palabra porque en el teléfono van debajo del ícono, en la barra de pestañas.
-const NAV_ITEMS = [
-    { value: "", label: "Viajes", icon: "truck", href: "/" }
-];
+// `value` de SidebarNav = primer segmento del path.
+// El transporte y el silo comparten este layout de escritorio, pero cada uno
+// navega sólo por sus propias secciones. Instalar vive en el pie, no compite con ellas.
+const NAV_POR_ROL: Record<UserRole, { value: string; label: string; icon: string }[]> = {
+    transporte: [{ value: "transporte", label: "Viajes", icon: "route" }],
+    admin: [{ value: "transporte", label: "Viajes", icon: "route" }],
+    silo: [{ value: "silo", label: "Turnos", icon: "building-2" }],
+    camionero: []
+};
 
 function currentSection(pathname: string): string {
     return pathname.split("/")[1] ?? "";
@@ -24,7 +29,7 @@ export function AppLayout() {
     return (
         <div className="app-layout">
             <SidebarNav
-                items={NAV_ITEMS}
+                items={user ? NAV_POR_ROL[user.role] : []}
                 value={currentSection(location.pathname)}
                 onChange={(value) => navigate(`/${value}`)}
                 footer={

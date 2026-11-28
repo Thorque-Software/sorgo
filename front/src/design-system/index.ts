@@ -6,6 +6,7 @@ export { Button } from "./components/core/Button";
 export { Card } from "./components/core/Card";
 export { Icon } from "./components/core/Icon";
 export { IconButton } from "./components/core/IconButton";
+export { Skeleton } from "./components/core/Skeleton";
 
 export { EmptyState } from "./components/data/EmptyState";
 
@@ -16,6 +17,8 @@ export { Toast } from "./components/feedback/Toast";
 export { Field } from "./components/forms/Field";
 export { Input } from "./components/forms/Input";
 export { PasswordField } from "./components/forms/PasswordField";
+export { SegmentedControl } from "./components/forms/SegmentedControl";
+export { Switch } from "./components/forms/Switch";
 
 export { SessionUser } from "./components/navigation/SessionUser";
 export { SidebarNav } from "./components/navigation/SidebarNav";

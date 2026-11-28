@@ -20,7 +20,8 @@ export function createUserRepository({ db }: UserRepositoryDeps) {
             .select({
                 id: usersTable.id,
                 username: usersTable.username,
-                email: usersTable.email
+                email: usersTable.email,
+                role: usersTable.role
             })
             .from(usersTable)
             .$dynamic();

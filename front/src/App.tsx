@@ -3,11 +3,17 @@ import { AuthProvider } from "./auth/AuthContext";
 import { ToastProvider } from "./notifications/ToastProvider";
 import { ConfirmProvider } from "./notifications/ConfirmProvider";
 import { AppLayout } from "./layout/AppLayout";
+import { CamioneroLayout } from "./layout/CamioneroLayout";
 import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { PublicOnlyRoute } from "./features/auth/PublicOnlyRoute";
 import { RequireAuth } from "./features/auth/RequireAuth";
-import { HomePage } from "./features/home/HomePage";
+import { RequireRole } from "./features/auth/RequireRole";
+import { HomeByRole } from "./features/auth/HomeByRole";
+import { ViajePage } from "./features/viaje/ViajePage";
+import { ViajesPage } from "./features/viaje/ViajesPage";
+import { TransporteHome } from "./features/transporte/TransporteHome";
+import { SiloHome } from "./features/silo/SiloHome";
 import { InstallAppPage } from "./features/pwa/InstallAppPage";
 import { OfflineGate } from "./features/pwa/OfflineGate";
 import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
@@ -30,10 +36,25 @@ function App() {
                                     <Route path="/registro" element={<RegisterPage />} />
                                 </Route>
 
-                                {/* Todo lo demás pide sesión y vive dentro del layout con navegación. */}
+                                {/* Cada rol tiene su propia vista: el camionero en el celular,
+                                    el transporte y el silo en escritorio. */}
                                 <Route element={<RequireAuth />}>
+                                    <Route index element={<HomeByRole />} />
+
+                                    <Route element={<RequireRole roles={["camionero"]} />}>
+                                        <Route element={<CamioneroLayout />}>
+                                            <Route path="viaje" element={<ViajesPage />} />
+                                            <Route path="viaje/:id" element={<ViajePage />} />
+                                        </Route>
+                                    </Route>
+
                                     <Route element={<AppLayout />}>
-                                        <Route index element={<HomePage />} />
+                                        <Route element={<RequireRole roles={["transporte", "admin"]} />}>
+                                            <Route path="transporte" element={<TransporteHome />} />
+                                        </Route>
+                                        <Route element={<RequireRole roles={["silo"]} />}>
+                                            <Route path="silo" element={<SiloHome />} />
+                                        </Route>
                                         <Route path="instalar" element={<InstallAppPage />} />
                                     </Route>
                                 </Route>
