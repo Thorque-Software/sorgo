@@ -19,15 +19,15 @@ export function Tabs({ items=[], value, onChange, style, ...rest }) {
               fontFamily:'var(--font-body)', fontSize:'var(--text-sm)',
               fontWeight: on ? 'var(--weight-semibold)' : 'var(--weight-medium)',
               color: on ? 'var(--text-brand)' : 'var(--text-muted)',
-              boxShadow: on ? 'inset 0 -2px 0 var(--pino-600)' : 'none',
+              boxShadow: on ? 'inset 0 -2px 0 var(--ruta-600)' : 'none',
               transition:'var(--transition-control)',
             }}>
             {label}
             {count != null ? (
               <span style={{
                 fontSize:'var(--text-2xs)', fontFamily:'var(--font-mono)',
-                color: on ? 'var(--pino-600)' : 'var(--text-subtle)',
-                background: on ? 'var(--pino-50)' : 'var(--papel-100)',
+                color: on ? 'var(--ruta-600)' : 'var(--text-subtle)',
+                background: on ? 'var(--ruta-50)' : 'var(--asfalto-100)',
                 borderRadius:'var(--radius-xs)', padding:'1px 5px',
               }}>{count}</span>
             ) : null}

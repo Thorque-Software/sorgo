@@ -69,7 +69,7 @@ export function ProfilePage() {
                                         gap: "var(--space-3)"
                                     }}
                                 >
-                                    <span className="eyebrow">Posteos</span>
+                                    <h2 style={{ fontSize: "var(--text-lg)" }}>Posteos</h2>
                                     {!loading && profile ? (
                                         <span
                                             style={{

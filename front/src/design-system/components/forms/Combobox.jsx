@@ -74,8 +74,8 @@ export function Combobox({ value, options=[], placeholder, emptyMessage='Sin res
     <div ref={wrapRef} {...rest} style={{ position: 'relative', ...style }}>
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8, height: h, padding: '0 10px',
-        background: disabled ? 'var(--papel-100)' : 'var(--papel-0)',
-        border: '1px solid ' + (invalid ? 'var(--border-error)' : focused ? 'var(--pino-500)' : 'var(--border-default)'),
+        background: disabled ? 'var(--asfalto-100)' : 'var(--asfalto-0)',
+        border: '1px solid ' + (invalid ? 'var(--border-error)' : focused ? 'var(--ruta-500)' : 'var(--border-default)'),
         borderRadius: 'var(--radius-sm)',
         boxShadow: focused ? 'var(--ring-focus)' : 'var(--shadow-inset)',
         transition: 'var(--transition-control)',
@@ -100,7 +100,7 @@ export function Combobox({ value, options=[], placeholder, emptyMessage='Sin res
       {open && !disabled && menuRect ? createPortal(
         <div ref={menuRef} style={{
           position: 'fixed', top: menuRect.top, left: menuRect.left, width: menuRect.width, zIndex: 70,
-          maxHeight: 240, overflowY: 'auto', background: 'var(--papel-0)',
+          maxHeight: 240, overflowY: 'auto', background: 'var(--asfalto-0)',
           border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', boxShadow: 'var(--shadow-lg)',
         }}>
           {filtered.length === 0 ? (
@@ -113,7 +113,7 @@ export function Combobox({ value, options=[], placeholder, emptyMessage='Sin res
                 padding: '8px 10px', fontSize: 'var(--text-sm)',
                 cursor: o.disabled ? 'not-allowed' : 'pointer',
                 color: o.disabled ? 'var(--text-subtle)' : 'var(--text-body)',
-                background: o.disabled ? 'transparent' : i === highlight ? 'var(--surface-hover)' : (o.value === value ? 'var(--papel-50)' : 'transparent'),
+                background: o.disabled ? 'transparent' : i === highlight ? 'var(--surface-hover)' : (o.value === value ? 'var(--asfalto-50)' : 'transparent'),
               }}
             >{o.label}</div>
           ))}

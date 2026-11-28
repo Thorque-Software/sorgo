@@ -3,7 +3,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   tone?: 'neutral' | 'brand' | 'accent' | 'success' | 'warning' | 'error';
   /** Icon stem from assets/icons. */
   icon?: string;
-  /** Show a small filled dot instead of an icon (stock / liquidación states). */
+  /** Show a small filled dot instead of an icon (document and trip states). */
   dot?: boolean;
   children?: React.ReactNode;
 }

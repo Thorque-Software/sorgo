@@ -44,7 +44,7 @@ export function RegisterPage() {
     };
 
     return (
-        <AuthShell eyebrow="Crear cuenta" title="Registrate en un paso" subtitle="Con tu usuario, tu email y una contraseña ya podés publicar y reaccionar.">
+        <AuthShell title="Registrate en un paso" subtitle="Con tu usuario, tu email y una contraseña ya podés publicar y reaccionar.">
             <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
                 {error ? <Alert tone="error" title="No pudimos crear tu cuenta">{error}</Alert> : null}
 

@@ -8,4 +8,3 @@ Use `SidebarNav` as the app's only primary navigation. Mix `{section}` dividers 
 ]} />
 ```
 
-Set `logoSrc` when the file isn't two levels below the design-system root.

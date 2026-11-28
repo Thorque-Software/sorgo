@@ -7,7 +7,7 @@ body,
 body {
     margin: 0;
     font-family: var(--font-body);
-    background: var(--papel-50);
+    background: var(--asfalto-50);
     color: var(--text-body);
 }
 

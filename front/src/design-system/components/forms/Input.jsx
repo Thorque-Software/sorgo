@@ -7,8 +7,8 @@ export function Input({ iconStart, suffix, invalid, size='md', style, ...rest })
   return (
     <div style={{
       display:'flex', alignItems:'center', gap:8, height:h, padding:'0 10px',
-      background: rest.disabled ? 'var(--papel-100)' : 'var(--papel-0)',
-      border:'1px solid '+(invalid ? 'var(--border-error)' : f ? 'var(--pino-500)' : 'var(--border-default)'),
+      background: rest.disabled ? 'var(--asfalto-100)' : 'var(--asfalto-0)',
+      border:'1px solid '+(invalid ? 'var(--border-error)' : f ? 'var(--ruta-500)' : 'var(--border-default)'),
       borderRadius:'var(--radius-sm)',
       boxShadow: f ? (invalid ? 'var(--ring-error)' : 'var(--ring-focus)') : 'var(--shadow-inset)',
       transition:'var(--transition-control)', ...style,

@@ -9,7 +9,7 @@ export function Breadcrumb({ items=[], onNavigate, style, ...rest }) {
         const last = i === items.length - 1;
         return (
           <React.Fragment key={i}>
-            {i > 0 ? <Icon name="chevron-right" size={13} color="var(--papel-400)" /> : null}
+            {i > 0 ? <Icon name="chevron-right" size={13} color="var(--asfalto-400)" /> : null}
             <span onClick={last ? undefined : ()=>onNavigate&&onNavigate(it,i)}
               style={{
                 color: last ? 'var(--text-body)' : 'var(--text-muted)',

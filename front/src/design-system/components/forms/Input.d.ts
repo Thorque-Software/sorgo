@@ -1,5 +1,5 @@
 /**
- * Single-line text control. Inset hairline, 5 px radius, violet focus ring.
+ * Single-line text control. Inset hairline, 6 px radius, yellow focus ring.
  * @startingPoint section="Forms" subtitle="Inputs, selects, toggles" viewport="700x300"
  */
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {

@@ -12,7 +12,7 @@
     flex: 0 0 40%;
     max-width: 520px;
     padding: var(--space-12) var(--space-10);
-    background: var(--pino-900);
+    background: var(--ruta-700);
     color: var(--text-inverse);
 }
 
@@ -24,14 +24,14 @@
     max-width: 22ch;
     font-size: var(--text-2xl);
     font-weight: var(--weight-medium);
-    color: var(--papel-50);
+    color: var(--asfalto-0);
 }
 
 .auth-shell__claim-text {
     max-width: 38ch;
     margin-top: var(--space-4);
     font-size: var(--text-sm);
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--ruta-50);
     text-wrap: pretty;
 }
 

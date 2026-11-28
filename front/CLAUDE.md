@@ -11,8 +11,7 @@ etc.) desde cero si ya existe uno en `src/design-system/`. Es código fuente
 del proyecto (no una skill externa ni algo vendored/copiado): se importa
 siempre desde el barrel `src/design-system` (`import { Button } from
 "../design-system"`), nunca apuntando directo a un archivo dentro de
-`design-system/components/**` (regla reforzada por
-`design-system/adherence.oxlintrc.json`). Si un componente existente no
+`design-system/components/**`. Si un componente existente no
 alcanza, se extiende por props/composición ahí mismo; no se reimplementa en
 paralelo. Antes de escribir un componente nuevo, revisar
 `src/design-system/readme.md` y el `.prompt.md` del componente candidato —
@@ -40,7 +39,7 @@ o un hook tiene que quedar claro con su nombre y el de sus props/parámetros.
 
 ## Un componente/hook, una responsabilidad
 Si un componente mezcla fetch de datos + lógica de negocio + presentación,
-se separa: un hook (`useLibros`, `useVenta`) para el estado/lógica, un
+se separa: un hook (`useViaje`, `useTurno`) para el estado/lógica, un
 componente de presentación puro para el render. No crear wrappers que sólo
 reenvíen props sin agregar comportamiento.
 

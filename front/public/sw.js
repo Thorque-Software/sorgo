@@ -2,7 +2,7 @@
 // instalable. No cachea respuestas de la API a propósito: los datos del feed
 // siempre se piden a la red, sólo el shell (HTML, JS, CSS, fuentes, imágenes)
 // se guarda en el dispositivo.
-const CACHE = "epublit-shell-v2";
+const CACHE = "sorgo-shell-v1";
 const SHELL = [
     "/",
     "/index.html",
@@ -78,7 +78,7 @@ self.addEventListener("fetch", (event) => {
 // sin red), igual hay que responder algo legible en vez del error del navegador.
 function offlineFallback() {
     return new Response(
-        '<!doctype html><meta charset="utf-8"><title>Sin conexión</title><p>Sin conexión. Volvé a abrir Epublit cuando tengas red.',
+        '<!doctype html><meta charset="utf-8"><title>Sin conexión</title><p>Sin conexión. Volvé a abrir Sorgo cuando tengas red.',
         { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
     );
 }

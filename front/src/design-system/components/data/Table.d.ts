@@ -1,5 +1,5 @@
 /**
- * The workhorse of Epublit: catálogo, stock, liquidaciones, movimientos.
+ * The workhorse for lists: rutas, choferes, papeles, turnos.
  * Uppercase micro-caps header on paper-50, hairline row rules, no zebra striping.
  * @startingPoint section="Data" subtitle="Data table with header, rows and states" viewport="700x300"
  */

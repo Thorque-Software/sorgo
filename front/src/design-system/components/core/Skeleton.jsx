@@ -11,8 +11,8 @@ export function Skeleton({ width = '100%', height = 10, radius = 'var(--radius-x
         width: circle ? height : width,
         height,
         borderRadius: circle ? 'var(--radius-pill)' : radius,
-        background: 'var(--papel-100)',
-        animation: 'epublit-pulse 1400ms ease-in-out infinite',
+        background: 'var(--asfalto-100)',
+        animation: 'sorgo-pulse 1400ms ease-in-out infinite',
         ...style,
       }}
     />

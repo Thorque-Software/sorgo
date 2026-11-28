@@ -39,7 +39,7 @@ export function OfflineScreen() {
                         }}
                     >
                         <Button variant="secondary" iconStart="download" onClick={install}>
-                            Instalar Epublit
+                            Instalar Sorgo
                         </Button>
                         <p
                             style={{

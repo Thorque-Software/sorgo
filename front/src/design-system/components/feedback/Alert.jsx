@@ -2,8 +2,8 @@ import React from 'react';
 import { Icon } from '../core/Icon.jsx';
 
 const T = {
-  info:{ bg:'var(--violeta-50)', bd:'var(--violeta-200)', fg:'var(--violeta-800)', ic:'info' },
-  success:{ bg:'var(--pino-50)', bd:'var(--pino-200)', fg:'var(--pino-800)', ic:'circle-check' },
+  info:{ bg:'var(--servicio-50)', bd:'var(--servicio-200)', fg:'var(--servicio-800)', ic:'info' },
+  success:{ bg:'var(--ruta-50)', bd:'var(--ruta-200)', fg:'var(--ruta-800)', ic:'circle-check' },
   warning:{ bg:'var(--aviso-100)', bd:'#EFDCB4', fg:'#7A5210', ic:'triangle-alert' },
   error:{ bg:'var(--error-100)', bd:'#EDCBC7', fg:'#7A241E', ic:'circle-alert' },
 };

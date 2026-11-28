@@ -1,4 +1,4 @@
-/** Label + control + hint/error wrapper. Every form control in Epublit sits inside a Field. */
+/** Label + control + hint/error wrapper. Every form control in Sorgo sits inside a Field. */
 export interface FieldProps extends React.HTMLAttributes<HTMLDivElement> {
   label?: React.ReactNode;
   /** Helper text below the control; hidden while `error` is set. */

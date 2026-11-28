@@ -12,7 +12,7 @@ export function Tooltip({ label, placement='top', children, style, ...rest }) {
       {open ? (
         <span role="tooltip" style={{
           position:'absolute', ...pos, zIndex:40, padding:'5px 8px',
-          background:'var(--pino-900)', color:'var(--papel-50)',
+          background:'var(--ruta-900)', color:'var(--asfalto-50)',
           fontSize:'var(--text-2xs)', fontWeight:'var(--weight-medium)', lineHeight:1.35,
           borderRadius:'var(--radius-xs)', boxShadow:'var(--shadow-lg)',
           whiteSpace:'nowrap', pointerEvents:'none',

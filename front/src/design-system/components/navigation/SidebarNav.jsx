@@ -1,19 +1,15 @@
 import React from 'react';
 import { Icon } from '../core/Icon.jsx';
+import { BrandLockup } from '../core/BrandLockup.jsx';
 
-// `new URL(..., import.meta.url)` (no un string relativo suelto): un
-// <img src="../../assets/..."> se resuelve contra la URL de la página, no
-// del módulo, así que rompe apenas la app tiene rutas fuera de "/".
-const defaultLogoSrc = new URL('../../assets/logo-epublit-lockup-light.png', import.meta.url).href;
-
-export function SidebarNav({ items=[], value, onChange, logoSrc=defaultLogoSrc, footer, style, ...rest }) {
+export function SidebarNav({ items=[], value, onChange, footer, style, ...rest }) {
   return (
     <nav {...rest} style={{
       display:'flex', flexDirection:'column', width:'var(--width-sidebar)', flex:'0 0 auto',
-      background:'var(--papel-900)', color:'var(--papel-300)', ...style,
+      background:'var(--ruta-700)', color:'var(--ruta-100)', ...style,
     }}>
-      <div style={{display:'flex',alignItems:'center',height:'var(--height-topbar)',padding:'0 var(--space-5)',borderBottom:'1px solid rgba(255,255,255,.07)'}}>
-        <img src={logoSrc} alt="Epublit" style={{height:22,width:'auto',display:'block'}} />
+      <div style={{display:'flex',alignItems:'center',height:'var(--height-topbar)',padding:'0 var(--space-5)',borderBottom:'1px solid rgba(255,255,255,.16)'}}>
+        <BrandLockup height={24} inverse />
       </div>
       <div style={{display:'flex',flexDirection:'column',gap:2,padding:'var(--space-4) var(--space-3)',flex:1,overflowY:'auto'}}>
         {items.map(it => {
@@ -24,20 +20,20 @@ export function SidebarNav({ items=[], value, onChange, logoSrc=defaultLogoSrc, 
               style={{
                 display:'flex', alignItems:'center', gap:10, width:'100%',
                 padding:'8px 10px', border:'none', borderRadius:'var(--radius-sm)',
-                background: on ? 'rgba(255,255,255,.10)' : 'transparent',
-                color: on ? 'var(--papel-0)' : 'var(--papel-300)',
-                fontFamily:'var(--font-body)', fontSize:'var(--text-sm)',
+                background: on ? 'var(--senal-400)' : 'transparent',
+                color: on ? 'var(--asfalto-900)' : 'var(--ruta-50)',
+                fontFamily:'var(--font-display)', fontSize:'var(--text-md)',
                 fontWeight: on ? 'var(--weight-semibold)' : 'var(--weight-medium)',
                 textAlign:'left', cursor:'pointer', transition:'var(--transition-control)',
               }}>
-              <Icon name={it.icon} size={17} color={on ? 'var(--papel-100)' : 'rgba(255,255,255,.75)'} />
+              <Icon name={it.icon} size={17} color={on ? 'var(--asfalto-900)' : 'var(--ruta-100)'} />
               <span style={{flex:1}}>{it.label}</span>
-              {it.badge ? <span style={{fontSize:'var(--text-2xs)',fontFamily:'var(--font-mono)',color:'var(--papel-900)',background:'var(--papel-200)',borderRadius:'var(--radius-xs)',padding:'1px 5px'}}>{it.badge}</span> : null}
+              {it.badge ? <span style={{fontSize:'var(--text-2xs)',fontFamily:'var(--font-mono)',color:'var(--asfalto-900)',background:'var(--asfalto-200)',borderRadius:'var(--radius-xs)',padding:'1px 5px'}}>{it.badge}</span> : null}
             </button>
           );
         })}
       </div>
-      {footer ? <div style={{padding:'var(--space-3) var(--space-4)',borderTop:'1px solid rgba(255,255,255,.07)'}}>{footer}</div> : null}
+      {footer ? <div style={{padding:'var(--space-3) var(--space-4)',borderTop:'1px solid rgba(255,255,255,.16)'}}>{footer}</div> : null}
     </nav>
   );
 }

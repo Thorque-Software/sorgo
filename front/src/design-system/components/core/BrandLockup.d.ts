@@ -1,8 +1,8 @@
-/** Lockup blanco de Epublit, para superficies oscuras (ver readme.md, "Faltantes de marca"). */
-export interface BrandLockupProps extends React.ImgHTMLAttributes<HTMLImageElement> {
-  /** Alto en píxeles; el ancho lo mantiene la proporción. Default 22 (barra lateral). */
+/** Marca de Sorgo: escudo de ruta + nombre. `inverse` para superficies verdes u oscuras. */
+export interface BrandLockupProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** Alto del escudo en px. Default 24. */
   height?: number;
-  /** Texto alternativo. Default "Epublit". */
-  alt?: string;
+  /** Texto blanco, para usar sobre --surface-brand. */
+  inverse?: boolean;
 }
 export function BrandLockup(props: BrandLockupProps): JSX.Element;

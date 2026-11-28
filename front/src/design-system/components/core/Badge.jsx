@@ -2,9 +2,9 @@ import React from 'react';
 import { Icon } from './Icon.jsx';
 
 const T = {
-  neutral:{ bg:'var(--papel-100)', fg:'var(--papel-700)', bd:'var(--papel-200)' },
-  brand:{ bg:'var(--pino-50)', fg:'var(--pino-700)', bd:'var(--pino-100)' },
-  accent:{ bg:'var(--violeta-50)', fg:'var(--violeta-700)', bd:'var(--violeta-100)' },
+  neutral:{ bg:'var(--asfalto-100)', fg:'var(--asfalto-700)', bd:'var(--asfalto-200)' },
+  brand:{ bg:'var(--ruta-50)', fg:'var(--ruta-700)', bd:'var(--ruta-100)' },
+  accent:{ bg:'var(--senal-50)', fg:'var(--senal-700)', bd:'var(--senal-100)' },
   success:{ bg:'var(--exito-100)', fg:'var(--exito-600)', bd:'#C3DEDB' },
   warning:{ bg:'var(--aviso-100)', fg:'var(--aviso-600)', bd:'#EFDCB4' },
   error:{ bg:'var(--error-100)', fg:'var(--error-600)', bd:'#EDCBC7' },
