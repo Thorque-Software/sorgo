@@ -1,0 +1,70 @@
+name: hub-deploy
+
+# Lo llama el deploy.yml de cada proyecto después de construir y pushear las
+# imágenes. Le pide el deploy al hub con el token del entorno; el hub encola y
+# corre el deploy (y sus migraciones) de a uno.
+on:
+    workflow_call:
+        inputs:
+            env:
+                description: "Entorno del stack (dev, staging o prod)"
+                required: true
+                type: string
+            hub_url:
+                description: "URL de la API del hub (ej: https://hub-staging-api...)"
+                required: true
+                type: string
+            ref:
+                description: Rama que se está desplegando
+                required: false
+                type: string
+            sha:
+                description: Commit que construyó las imágenes
+                required: false
+                type: string
+        secrets:
+            HUB_DEPLOY_TOKEN:
+                required: true
+
+jobs:
+    deploy:
+        runs-on: ubuntu-latest
+        # Los secretos de deploy viven en el environment de GitHub de la rama.
+        environment: ${{ inputs.env }}
+        steps:
+            - name: Pedir deploy al hub
+              env:
+                  HUB_URL: ${{ inputs.hub_url }}
+                  TOKEN: ${{ secrets.HUB_DEPLOY_TOKEN }}
+                  REF: ${{ inputs.ref || github.ref_name }}
+                  SHA: ${{ inputs.sha || github.sha }}
+              run: |
+                  set -euo pipefail
+                  echo "Deploy $REF ($SHA) en $HUB_URL"
+
+                  RESP=$(curl --fail-with-body -sS -X POST "$HUB_URL/deploy" \
+                    -H "Authorization: Bearer $TOKEN" \
+                    -H "Content-Type: application/json" \
+                    -d "{\"ref\":\"$REF\",\"sha\":\"$SHA\"}")
+                  echo "$RESP" | jq -r '"run #\(.data.runId) · \(.data.status) · posición \(.data.position)"'
+
+                  RUN_ID=$(echo "$RESP" | jq -r '.data.runId')
+                  for _ in $(seq 1 240); do
+                    STATUS=$(curl --fail-with-body -sS "$HUB_URL/deploy/runs/$RUN_ID" \
+                      -H "Authorization: Bearer $TOKEN")
+                    STATE=$(echo "$STATUS" | jq -r '.data.status')
+                    echo "estado: $STATE"
+
+                    if [ "$STATE" = "success" ]; then
+                      echo "$STATUS" | jq -r '.data.output // ""'
+                      exit 0
+                    fi
+                    if [ "$STATE" = "failed" ]; then
+                      echo "$STATUS" | jq -r '.data.output // ""' >&2
+                      exit 1
+                    fi
+                    sleep 5
+                  done
+
+                  echo "El deploy no terminó en 20 minutos" >&2
+                  exit 1

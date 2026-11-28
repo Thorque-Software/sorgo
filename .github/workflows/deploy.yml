@@ -1,0 +1,111 @@
+name: deploy
+
+# Cada rama despliega su stack en el onebox: dev -> <proyecto>-dev,
+# staging -> <proyecto>-staging y main -> <proyecto>-prod.
+#
+# Variables del repo (las carga Thorque Hub al crear el proyecto):
+#   vars:    PROJECT, BASE_DOMAIN, HUB_URL
+#   secrets: HUB_DEPLOY_TOKEN
+on:
+    push:
+        branches: [dev, staging, main]
+        # Cambiar sólo workflows no tiene que disparar un deploy.
+        paths-ignore:
+            - ".github/workflows/**"
+    workflow_dispatch:
+
+concurrency:
+    group: deploy-${{ github.ref_name }}
+    cancel-in-progress: false
+
+env:
+    REGISTRY: ghcr.io
+
+jobs:
+    meta:
+        # Sin PROJECT no hay a dónde desplegar: el template mismo, o un repo
+        # al que el hub todavía no le cargó las variables.
+        # Tampoco se despliega el push que crea una rama (el commit inicial del
+        # repo, las ramas que arma el hub): el stack puede no existir todavía.
+        # El primer deploy de cada entorno lo dispara el hub a mano.
+        if: vars.PROJECT != '' && !(github.event_name == 'push' && github.event.created)
+        runs-on: ubuntu-latest
+        outputs:
+            env: ${{ steps.meta.outputs.env }}
+            owner: ${{ steps.meta.outputs.owner }}
+            api_url: ${{ steps.meta.outputs.api_url }}
+        steps:
+            - id: meta
+              env:
+                  PROJECT: ${{ vars.PROJECT }}
+                  BASE_DOMAIN: ${{ vars.BASE_DOMAIN }}
+              run: |
+                  # GHCR sólo acepta minúsculas.
+                  echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+                  # Los mismos hosts que arma bin/new-env.sh del onebox.
+                  if [ "$GITHUB_REF_NAME" = "main" ]; then
+                    echo "env=prod" >> "$GITHUB_OUTPUT"
+                    echo "api_url=https://${PROJECT}-api.${BASE_DOMAIN}" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "env=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+                    echo "api_url=https://${PROJECT}-${GITHUB_REF_NAME}-api.${BASE_DOMAIN}" >> "$GITHUB_OUTPUT"
+                  fi
+
+    api:
+        needs: meta
+        runs-on: ubuntu-latest
+        permissions: { contents: read, packages: write }
+        steps:
+            - uses: actions/checkout@v4
+            - uses: docker/setup-buildx-action@v3
+            - uses: docker/login-action@v3
+              with:
+                  registry: ${{ env.REGISTRY }}
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+            - uses: docker/build-push-action@v6
+              with:
+                  context: ./back
+                  platforms: linux/amd64
+                  push: true
+                  tags: ${{ env.REGISTRY }}/${{ needs.meta.outputs.owner }}/${{ vars.PROJECT }}-api:${{ needs.meta.outputs.env }}
+                  cache-from: type=gha,scope=api-${{ needs.meta.outputs.env }}
+                  cache-to: type=gha,mode=max,scope=api-${{ needs.meta.outputs.env }}
+
+    # dev no tiene front: se corre en local contra la API de dev.
+    web:
+        needs: meta
+        if: needs.meta.outputs.env != 'dev'
+        runs-on: ubuntu-latest
+        permissions: { contents: read, packages: write }
+        steps:
+            - uses: actions/checkout@v4
+            - uses: docker/setup-buildx-action@v3
+            - uses: docker/login-action@v3
+              with:
+                  registry: ${{ env.REGISTRY }}
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+            - uses: docker/build-push-action@v6
+              with:
+                  context: ./front
+                  platforms: linux/amd64
+                  push: true
+                  # Vite hornea la URL de la API en el build.
+                  build-args: |
+                      VITE_API_URL=${{ needs.meta.outputs.api_url }}
+                  tags: ${{ env.REGISTRY }}/${{ needs.meta.outputs.owner }}/${{ vars.PROJECT }}-web:${{ needs.meta.outputs.env }}
+                  cache-from: type=gha,scope=web-${{ needs.meta.outputs.env }}
+                  cache-to: type=gha,mode=max,scope=web-${{ needs.meta.outputs.env }}
+
+    deploy:
+        needs: [meta, api, web]
+        # En dev `web` se saltea: igual hay que desplegar si la API se construyó.
+        if: ${{ !cancelled() && needs.api.result == 'success' && needs.web.result != 'failure' }}
+        uses: thorque-software/template/.github/workflows/hub-deploy.yml@main
+        with:
+            env: ${{ needs.meta.outputs.env }}
+            hub_url: ${{ vars.HUB_URL }}
+            ref: ${{ github.ref_name }}
+            sha: ${{ github.sha }}
+        secrets: inherit
