@@ -2,7 +2,7 @@ import { pgTable, pgEnum, integer, varchar } from "drizzle-orm/pg-core";
 
 // El registro público lo usa la empresa de transporte; las cuentas de
 // camionero las crea el transporte desde su panel.
-export const userRoleEnum = pgEnum("user_role", ["camionero", "transporte", "admin"]);
+export const userRoleEnum = pgEnum("user_role", ["camionero", "transporte", "silo", "admin"]);
 
 // PK simple `id`: una fila de `users` no tiene dueño, es ella misma la
 // entidad dueño. Las tablas que pertenezcan a un usuario deberían usar PK

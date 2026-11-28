@@ -1,8 +1,24 @@
 import { sql, getTableName } from "drizzle-orm";
 import { db } from "../src/db/client";
-import { usersTable } from "../src/db/schema";
+import {
+    usersTable,
+    transportesTable,
+    choferesTable,
+    vehiculosTable,
+    viajesTable,
+    viajeDestinosTable,
+    documentosTable
+} from "../src/db/schema";
 
-const TABLAS_SEEDEADAS = [usersTable];
+const TABLAS_SEEDEADAS = [
+    usersTable,
+    transportesTable,
+    choferesTable,
+    vehiculosTable,
+    viajesTable,
+    viajeDestinosTable,
+    documentosTable
+];
 
 // `TRUNCATE ... CASCADE` en vez de borrar tabla por tabla en orden de FKs:
 // Postgres resuelve las dependencias solo y de paso reinicia los

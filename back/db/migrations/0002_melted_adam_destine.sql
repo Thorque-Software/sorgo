@@ -1,0 +1,1 @@
+ALTER TYPE "public"."user_role" ADD VALUE 'silo' BEFORE 'admin';

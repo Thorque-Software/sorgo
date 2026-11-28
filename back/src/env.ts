@@ -31,7 +31,11 @@ const schema = z
         DB_USER: z.string(),
         DB_PASS: z.string(),
         DB_PORT: z.string().default("5432"),
-        DB_NAME: z.string()
+        DB_NAME: z.string(),
+
+        // Sin clave se rutea con OSRM: anda igual, pero sin tránsito en vivo
+        // ni restricciones de camión (ver src/lib/routing/).
+        TOMTOM_API_KEY: z.string().optional()
     })
     .transform((env) => ({
         ...env,

@@ -4,10 +4,15 @@ import { login as loginRequest, register as registerRequest } from "../api/auth"
 import type { LoginInput, RegisterInput } from "../api/auth";
 import { setAuthToken } from "../api/client";
 
+export type UserRole = "camionero" | "transporte" | "silo" | "admin";
+
 type Session = {
     username: string;
     token: string;
+    role: UserRole;
 };
+
+type TokenPayload = { exp: number; role: UserRole };
 
 type AuthContextValue = {
     user: Session | null;
@@ -25,8 +30,14 @@ const STORAGE_KEY = "loggedUser";
 
 // El payload de un JWT viene en base64url (`-` y `_`): `atob` sólo entiende
 // base64 clásico, así que se normaliza antes de decodificar.
-function decodePayload(payload: string): { exp: number } {
-    return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))) as { exp: number };
+function decodePayload(payload: string): TokenPayload {
+    return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))) as TokenPayload;
+}
+
+// El rol lo firma el back dentro del token: decide qué vista ve cada cuenta
+// sin un pedido extra al ingresar.
+function roleFromToken(token: string): UserRole {
+    return decodePayload(token.split(".")[1]).role;
 }
 
 // Un token que no se puede decodificar, o que no trae `exp`, se trata como
@@ -52,7 +63,9 @@ function readSession(): Session | null {
 
     try {
         const session = JSON.parse(stored) as Session;
-        if (!session.token || isTokenExpired(session.token)) {
+        // Las sesiones guardadas antes de que existieran los roles no traen
+        // `role`: se pide ingresar de nuevo para no adivinar la vista.
+        if (!session.token || !session.role || isTokenExpired(session.token)) {
             localStorage.removeItem(STORAGE_KEY);
             return null;
         }
@@ -78,7 +91,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const login = useCallback(async (input: LoginInput) => {
         const response = await loginRequest(input);
-        const session: Session = { username: input.username, token: response.token };
+        const session: Session = {
+            username: input.username,
+            token: response.token,
+            role: roleFromToken(response.token)
+        };
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
         setAuthToken(session.token);
