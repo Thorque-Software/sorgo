@@ -3,8 +3,8 @@ import { MINUTO_TURNO_CORRIDO, hora } from "./EtaEjemplo";
 // Las secciones en orden: el header marca la que está en pantalla.
 export const IDS_SECCIONES = ["inicio", "problema", "eta", "papeles", "turnero", "roles", "descarga", "precios", "cierre"];
 
-// El QR apunta a la demo real: quien lo escanee desde la pantalla abre el turnero en el celular.
-export const URL_DEMO_TURNERO = new URL("/turnero", window.location.href).href;
+// El QR apunta al turnero real: quien lo escanee desde la pantalla lo abre en el celular.
+export const URL_DEMO_TURNERO = new URL("/silo", window.location.href).href;
 
 export interface Fuente {
     nombre: string;

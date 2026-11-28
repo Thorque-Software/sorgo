@@ -49,7 +49,7 @@ function AccionesPrincipales() {
     const navigate = useNavigate();
     return (
         <div className="landing-acciones">
-            <Button size="lg" variant="accent" iconEnd="arrow-right" onClick={() => navigate("/turnero")}>
+            <Button size="lg" variant="accent" iconEnd="arrow-right" onClick={() => navigate("/silo")}>
                 Probar el turnero
             </Button>
             <Button size="lg" variant="secondary" onClick={() => navigate("/login")}>
@@ -115,7 +115,7 @@ export function LandingPage() {
                             <div className="landing-entra" data-orden="2">
                                 <AccionesPrincipales />
                                 <p className="landing-hero__nota">
-                                    La demo del turnero es abierta y no pide cuenta. Hecho en la Aleph Hackathon Rosario,
+                                    Hecho en la Aleph Hackathon Rosario,
                                     track Logística.
                                 </p>
                             </div>
@@ -251,10 +251,10 @@ export function LandingPage() {
                                 <span>El escaneo de cara en portería es una idea para más adelante. Hoy no está.</span>
                             </p>
                             <div className="landing-turnero__demo">
-                                <Button size="lg" iconEnd="arrow-right" onClick={() => navigate("/turnero")}>
+                                <Button size="lg" iconEnd="arrow-right" onClick={() => navigate("/silo")}>
                                     Probar el turnero
                                 </Button>
-                                <p>En la demo cargás una CPE, simulás un atraso por lluvia y validás el pase en portería.</p>
+                                <p>Con la cuenta del silo cargás una carta de porte, corrés un turno por lluvia y validás el pase en portería.</p>
                             </div>
                         </div>
                         <div className="landing-turnero__tablero">
@@ -277,9 +277,9 @@ export function LandingPage() {
                                             marginSize={2}
                                             bgColor="var(--asfalto-0)"
                                             fgColor="var(--asfalto-900)"
-                                            title="QR que abre la demo del turnero"
+                                            title="QR que abre el turnero"
                                         />
-                                        <span>Escanealo con el celular y abrís la demo.</span>
+                                        <span>Escanealo con el celular y abrís el turnero.</span>
                                     </div>
                                 </div>
                             </Card>
@@ -357,7 +357,7 @@ export function LandingPage() {
 
                 <section className="landing-cierre landing-cartel" id="cierre" aria-labelledby="titulo-cierre">
                     <div className="landing-container landing-cierre__contenido">
-                        <h2 id="titulo-cierre">Probá el turnero sin crear cuenta</h2>
+                        <h2 id="titulo-cierre">Entrá y probá el turnero</h2>
                         <p>Cargá una carta de porte, simulá que llueve y mirá cómo se corre el turno.</p>
                         <AccionesPrincipales />
                     </div>
@@ -369,7 +369,7 @@ export function LandingPage() {
                     <BrandLockup height={24} inverse />
                     <p>Aleph Hackathon Rosario · Track Logística · Grupo 28_11</p>
                     <nav aria-label="Enlaces del pie">
-                        <Link to="/turnero">Turnero</Link>
+                        <Link to="/silo">Turnero</Link>
                         <Link to="/login">Ingresar</Link>
                         <Link to="/sistema">Sistema de diseño</Link>
                     </nav>
