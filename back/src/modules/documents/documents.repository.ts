@@ -3,6 +3,7 @@ import {
     count,
     desc,
     eq,
+    inArray,
     isNull,
     lt,
     ne,
@@ -239,10 +240,28 @@ export function createDocumentsRepository({ db }: DocumentsRepositoryDeps) {
             )
             .returning({ id: documentBatchesTable.id });
 
+    // Los legajos de varios camioneros o camiones de una vez, el más nuevo
+    // primero: el que manda es el último que se subió.
+    const listByEntities = async (entityType: DocumentBatchRow["entityType"], entityIds: number[]) => {
+        if (entityIds.length === 0) return [];
+        return db
+            .select()
+            .from(documentBatchesTable)
+            .where(
+                and(
+                    eq(documentBatchesTable.entityType, entityType),
+                    inArray(documentBatchesTable.entityId, entityIds),
+                    isNull(documentBatchesTable.deletedAt)
+                )
+            )
+            .orderBy(desc(documentBatchesTable.createdAt));
+    };
+
     return {
         createBatch,
         findByPublicId,
         list,
+        listByEntities,
         findQueued,
         claim,
         updateBatch,

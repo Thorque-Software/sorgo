@@ -16,6 +16,7 @@ import { createChoferModule } from "../src/modules/chofer";
 import { createUserModule } from "../src/modules/user";
 import { createViajeModule } from "../src/modules/viaje";
 import { createTurneroModule } from "../src/modules/turnero";
+import { createTransporteModule } from "../src/modules/transporte";
 import { PASSWORD_SEED } from "../seeders/users.seeder";
 
 const samplesDir = join(
@@ -77,12 +78,14 @@ beforeAll(async () => {
     const turnero = createTurneroModule({ db });
     const user = createUserModule({ db });
     const viaje = createViajeModule({ db, ruteador, turnero: turnero.service });
+    const chofer = createChoferModule({ db, usuarios: user.service, viaje: viaje.service });
     app = createApp({
         user,
         documents,
         turnero,
         viaje,
-        chofer: createChoferModule({ db, usuarios: user.service, viaje: viaje.service }),
+        chofer,
+        transporte: createTransporteModule({ db, choferes: chofer.service, viajes: viaje.service, documentos: documents.service }),
         transito: createTransitoRoutes({ apiKey: undefined }),
         simulacion: createSimulacionRoutes({ ruteador })
     });

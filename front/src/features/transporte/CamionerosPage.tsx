@@ -28,7 +28,7 @@ const COLUMNAS: TableColumn<ChoferResumen>[] = [
         cell: (chofer) => (
             <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 <Link
-                    to={`/transporte/${chofer.id}`}
+                    to={`/transporte/camioneros/${chofer.id}`}
                     // La fila entera navega; el link no tiene que disparar las dos.
                     onClick={(event) => event.stopPropagation()}
                     style={{ color: "var(--ruta-700)", fontWeight: "var(--weight-semibold)", textDecoration: "none" }}
@@ -80,7 +80,7 @@ function Lista({ choferes, onNuevo }: { choferes: ChoferResumen[]; onNuevo: () =
                 columns={COLUMNAS}
                 rows={choferes}
                 rowKey={(chofer) => chofer.id}
-                onRowClick={(chofer) => navigate(`/transporte/${chofer.id}`)}
+                onRowClick={(chofer) => navigate(`/transporte/camioneros/${chofer.id}`)}
             />
         </Card>
     );

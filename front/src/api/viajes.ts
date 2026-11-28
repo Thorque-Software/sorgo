@@ -13,6 +13,7 @@ export type EstadoParada = "pendiente" | "en_camino" | "llegado" | "completado";
 
 type DatosDelViaje = {
     id: number;
+    chofer: string;
     estado: EstadoViaje;
     ctg: string | null;
     salidaPrevista: string;

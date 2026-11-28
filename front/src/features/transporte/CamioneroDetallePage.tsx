@@ -109,7 +109,7 @@ function Contenido({ id, onBack }: { id: number; onBack: () => void }) {
 export function CamioneroDetallePage() {
     const id = Number(useParams().id);
     const navigate = useNavigate();
-    const volver = () => navigate("/transporte");
+    const volver = () => navigate("/transporte/camioneros");
 
     useEffect(() => {
         window.scrollTo(0, 0);

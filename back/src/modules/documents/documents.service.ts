@@ -329,9 +329,21 @@ export function createDocumentsService({
         }
     };
 
+    // El último legajo de cada entidad decide su semáforo: uno viejo
+    // rechazado no pesa si después se subió uno en regla.
+    const ultimoLegajoPorEntidad = async (entityType: DocumentEntityType, entityIds: number[]) => {
+        const lotes = await repository.listByEntities(entityType, entityIds);
+        const ultimos = new Map<number, ReturnType<typeof toSummary>>();
+        for (const lote of lotes) {
+            if (lote.entityId !== null && !ultimos.has(lote.entityId)) ultimos.set(lote.entityId, toSummary(lote));
+        }
+        return ultimos;
+    };
+
     return {
         upload,
         list,
+        ultimoLegajoPorEntidad,
         getOne,
         getFile,
         validate,

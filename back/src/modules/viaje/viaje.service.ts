@@ -45,8 +45,9 @@ const describirRuta = (ruta: RutaCalculada, partida: { nombre: string }) => ({
     geometria: ruta.geometria
 });
 
-const datosDelViaje = ({ viaje, vehiculo }: ViajeConVehiculo) => ({
+const datosDelViaje = ({ viaje, vehiculo, chofer }: ViajeConVehiculo) => ({
     id: viaje.id,
+    chofer: `${chofer.nombre} ${chofer.apellido}`,
     estado: viaje.estado,
     ctg: viaje.ctg,
     salidaPrevista: viaje.salidaPrevista,

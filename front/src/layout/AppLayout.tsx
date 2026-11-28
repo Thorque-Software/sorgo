@@ -5,19 +5,28 @@ import type { UserRole } from "../auth/AuthContext";
 import { useLogout } from "./useLogout";
 import "./AppLayout.css";
 
-// Cada entry de navegación es también un segmento de ruta (ver App.tsx):
-// `value` de SidebarNav = primer segmento del path.
+// Cada entry de navegación es una ruta (ver App.tsx) sin la barra inicial.
 // El transporte y el silo comparten este layout de escritorio, pero cada uno
 // navega sólo por sus propias secciones. Instalar vive en el pie, no compite con ellas.
+const NAV_TRANSPORTE = [
+    { value: "transporte", label: "Resumen", icon: "chart-column" },
+    { value: "transporte/camioneros", label: "Camioneros", icon: "users" },
+    { value: "transporte/viajes/nuevo", label: "Cargar viaje", icon: "route" }
+];
+
 const NAV_POR_ROL: Record<UserRole, { value: string; label: string; icon: string }[]> = {
-    transporte: [{ value: "transporte", label: "Camioneros", icon: "users" }],
-    admin: [{ value: "transporte", label: "Camioneros", icon: "users" }],
+    transporte: NAV_TRANSPORTE,
+    admin: NAV_TRANSPORTE,
     silo: [{ value: "silo", label: "Turnos", icon: "building-2" }],
     camionero: []
 };
 
-function currentSection(pathname: string): string {
-    return pathname.split("/")[1] ?? "";
+// La sección activa es la entrada más larga que coincide con el path:
+// "transporte/camioneros/4" marca Camioneros, no Resumen.
+function currentSection(pathname: string, items: { value: string }[]): string {
+    const ruta = pathname.replace(/^\//, "");
+    const coincidentes = items.filter(({ value }) => ruta === value || ruta.startsWith(`${value}/`));
+    return coincidentes.sort((a, b) => b.value.length - a.value.length)[0]?.value ?? "";
 }
 
 export function AppLayout() {
@@ -25,12 +34,13 @@ export function AppLayout() {
     const location = useLocation();
     const { user } = useAuth();
     const logout = useLogout();
+    const items = user ? NAV_POR_ROL[user.role] : [];
 
     return (
         <div className="app-layout">
             <SidebarNav
-                items={user ? NAV_POR_ROL[user.role] : []}
-                value={currentSection(location.pathname)}
+                items={items}
+                value={currentSection(location.pathname, items)}
                 onChange={(value) => navigate(`/${value}`)}
                 footer={
                     <>

@@ -14,6 +14,8 @@ import { ViajePage } from "./features/viaje/ViajePage";
 import { ViajesPage } from "./features/viaje/ViajesPage";
 import { CamionerosPage } from "./features/transporte/CamionerosPage";
 import { CamioneroDetallePage } from "./features/transporte/CamioneroDetallePage";
+import { TableroPage } from "./features/transporte/tablero/TableroPage";
+import { NuevoViajePage } from "./features/transporte/viajes/NuevoViajePage";
 import { InstallAppPage } from "./features/pwa/InstallAppPage";
 import { OfflineGate } from "./features/pwa/OfflineGate";
 import { DesignSystemPage } from "./features/design-system/DesignSystemPage";
@@ -52,8 +54,10 @@ function App() {
 
                                     <Route element={<AppLayout />}>
                                         <Route element={<RequireRole roles={["transporte", "admin"]} />}>
-                                            <Route path="transporte" element={<CamionerosPage />} />
-                                            <Route path="transporte/:id" element={<CamioneroDetallePage />} />
+                                            <Route path="transporte" element={<TableroPage />} />
+                                            <Route path="transporte/camioneros" element={<CamionerosPage />} />
+                                            <Route path="transporte/camioneros/:id" element={<CamioneroDetallePage />} />
+                                            <Route path="transporte/viajes/nuevo" element={<NuevoViajePage />} />
                                         </Route>
                                         <Route element={<RequireRole roles={["silo"]} />}>
                                             <Route path="silo" element={<TurneroShell />}>
