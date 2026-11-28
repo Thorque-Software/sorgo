@@ -17,7 +17,7 @@ const COLUMNAS: TableColumn<ViajeResumen>[] = [
         wrap: true,
         cell: (viaje) => {
             const ultimo = viaje.destinos[viaje.destinos.length - 1];
-            return `${viaje.origen.nombre.replace("Acopio ", "")} → ${ultimo?.nombre ?? "sin destino"}`;
+            return (ultimo ? `${viaje.origen.nombre.replace("Acopio ", "")} a ${ultimo.nombre}` : viaje.origen.nombre.replace("Acopio ", ""));
         }
     },
     { header: "Estado", cell: (viaje) => <EstadoViajeBadge estado={viaje.estado} /> },

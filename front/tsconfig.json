@@ -3,5 +3,7 @@
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
-  ]
+  ],
+  // El CLI de shadcn lee el alias de acá; el que usa el build es el de tsconfig.app.json.
+  "compilerOptions": { "paths": { "@/*": ["./src/*"] } }
 }

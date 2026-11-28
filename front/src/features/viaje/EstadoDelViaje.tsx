@@ -9,7 +9,7 @@ const ETIQUETAS: Record<EstadoParada, { texto: string; tono: TonoBadge }> = {
     pendiente: { texto: "Pendiente", tono: "neutral" },
     en_camino: { texto: "En camino", tono: "brand" },
     llegado: { texto: "En el lugar", tono: "accent" },
-    completado: { texto: "Completada", tono: "success" }
+    completado: { texto: "Terminada", tono: "success" }
 };
 
 function recorridoDeParada(destino: DestinoViaje): string {
@@ -25,7 +25,7 @@ function recorridoDeParada(destino: DestinoViaje): string {
 function detalleDeParada(destino: DestinoViaje): string {
     const partes = [recorridoDeParada(destino)];
     if (destino.kgADescargar) partes.push(`${destino.estado === "completado" ? "Descargaste" : "Bajás"} ${formatKg(destino.kgADescargar)}`);
-    if (destino.turno && destino.estado !== "completado") partes.push(`Turno ${formatFranjaTurno(destino.turno)} · D${destino.turno.darsena}`);
+    if (destino.turno && destino.estado !== "completado") partes.push(`Turno ${formatFranjaTurno(destino.turno)} · dársena ${destino.turno.darsena}`);
     return partes.filter(Boolean).join(" · ");
 }
 
@@ -92,11 +92,11 @@ export function EstadoDelViaje({ viaje }: { viaje: Viaje }) {
     return (
         <Card
             title="Estado del viaje"
-            subtitle={`${completadas} de ${viaje.destinos.length} paradas completadas`}
+            subtitle={`${completadas} de ${viaje.destinos.length} paradas terminadas`}
             footer={
                 viaje.ruta ? (
                     <span>
-                        Falta {formatKm(viaje.ruta.total.distanciaMetros)} · {formatDuracion(viaje.ruta.total.duracionSegundos)} · terminás{" "}
+                        Faltan {formatKm(viaje.ruta.total.distanciaMetros)} · {formatDuracion(viaje.ruta.total.duracionSegundos)} · terminás{" "}
                         {formatHora(viaje.ruta.total.llegada)}
                     </span>
                 ) : undefined

@@ -16,7 +16,7 @@ type Proximo = ResumenTransporte["proximos"][number];
 const COLUMNAS: TableColumn<Proximo>[] = [
     { header: "Salida", cell: (v) => formatDiaYHora(v.salidaReal ?? v.salidaPrevista) },
     { header: "Camionero", cell: (v) => v.chofer, wrap: true },
-    { header: "Recorrido", cell: (v) => `${v.origen.nombre.replace("Acopio ", "")} → ${v.destinos[v.destinos.length - 1]?.nombre ?? "—"}`, wrap: true },
+    { header: "Recorrido", cell: (v) => [v.origen.nombre.replace("Acopio ", ""), v.destinos[v.destinos.length - 1]?.nombre].filter(Boolean).join(" a "), wrap: true },
     { header: "Estado", cell: (v) => <EstadoViajeBadge estado={v.estado} /> },
     {
         header: "Turno",
@@ -42,9 +42,9 @@ function Tablero({ resumen }: { resumen: ResumenTransporte }) {
                     icono="qr-code"
                     titulo="Turnos hoy"
                     valor={(turnosHoy.ASIGNADO ?? 0) + (turnosHoy.INGRESADO ?? 0)}
-                    detalle={`${turnosHoy.INGRESADO ?? 0} ya ingresaron al silo`}
+                    detalle={`${turnosHoy.INGRESADO ?? 0} ya entraron al silo`}
                 />
-                <Indicador icono="shield-check" titulo="Legajos en regla" valor={`${enRegla}/${camioneros.total}`} detalle="según el último OCR de cada camionero" />
+                <Indicador icono="shield-check" titulo="Legajos en regla" valor={`${enRegla}/${camioneros.total}`} detalle="según el último legajo de cada camionero" />
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "var(--space-3)" }}>
@@ -61,7 +61,7 @@ function Tablero({ resumen }: { resumen: ResumenTransporte }) {
                 </Card>
                 <Card
                     title="Legajos de camioneros"
-                    subtitle="Validación documental con OCR"
+                    subtitle="Cómo está el legajo de cada uno"
                     actions={
                         <Button size="sm" variant="ghost" onClick={() => navigate("/transporte/camioneros")}>
                             Ver camioneros
@@ -93,7 +93,7 @@ export function TableroPage() {
 
     return (
         <>
-            <Topbar title="Resumen" breadcrumb="Transporte" />
+            <Topbar title="Resumen" />
             <PageBody>
                 {estado.tipo === "cargando" ? <Skeleton height={320} radius="var(--radius-md)" /> : null}
                 {estado.tipo === "error" || estado.tipo === "no-encontrado" ? (

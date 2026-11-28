@@ -7,7 +7,7 @@ type Opciones = {
     alLeer: (codigo: string) => void;
 };
 
-const SIN_CONTEXTO_SEGURO = "La cámara sólo funciona con HTTPS o en localhost. Abrí la app desde https o desde localhost.";
+const SIN_CONTEXTO_SEGURO = "La cámara necesita una conexión segura. Abrí la app desde su dirección con https.";
 
 // La cámara es un recurso del sistema: un solo dueño (este hook) la prende,
 // la apaga al desmontar y traduce el error del navegador a algo accionable.

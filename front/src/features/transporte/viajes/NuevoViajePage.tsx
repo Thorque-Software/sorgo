@@ -1,6 +1,7 @@
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Alert, Button, Card, Field, IconButton, Input, SegmentedControl, Select, Skeleton, Topbar } from "../../../design-system";
+import { Alert, Button, Card, DatePicker, Field, IconButton, Input, SegmentedControl, Select, Skeleton, TimePicker, Topbar } from "../../../design-system";
 import { crearViaje, getOpcionesDeViaje } from "../../../api/transporte";
 import type { Grano, OpcionesDeViaje } from "../../../api/transporte";
 import { useRecurso } from "../../../lib/useRecurso";
@@ -71,6 +72,28 @@ function Destinos({ opciones, alta }: { opciones: OpcionesDeViaje; alta: ReturnT
     );
 }
 
+// El back espera un solo instante; día y hora se eligen por separado y la salida queda vacía hasta tener los dos.
+function SalidaPrevista({ salida, onCambiar }: { salida: string; onCambiar: (salida: string) => void }) {
+    const [fecha, setFecha] = useState(salida.slice(0, 10));
+    const [hora, setHora] = useState(salida.slice(11, 16));
+    const cambiar = (nuevaFecha: string, nuevaHora: string) => {
+        setFecha(nuevaFecha);
+        setHora(nuevaHora);
+        onCambiar(nuevaFecha && nuevaHora ? `${nuevaFecha}T${nuevaHora}` : "");
+    };
+
+    return (
+        <div style={{ display: "grid", gap: "var(--space-3)", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))" }}>
+            <Field label="Día de salida" htmlFor="viaje-salida-dia" required>
+                <DatePicker id="viaje-salida-dia" value={fecha} onChange={(e) => cambiar(e.target.value, hora)} />
+            </Field>
+            <Field label="Hora de salida" htmlFor="viaje-salida-hora" required>
+                <TimePicker id="viaje-salida-hora" value={hora} onChange={(e) => cambiar(fecha, e.target.value)} />
+            </Field>
+        </div>
+    );
+}
+
 function Formulario({ opciones }: { opciones: OpcionesDeViaje }) {
     const navigate = useNavigate();
     const { showToast } = useToast();
@@ -126,9 +149,7 @@ function Formulario({ opciones }: { opciones: OpcionesDeViaje }) {
                         />
                     </Field>
                     <Destinos opciones={opciones} alta={alta} />
-                    <Field label="Salida prevista" htmlFor="viaje-salida" required>
-                        <Input id="viaje-salida" type="datetime-local" value={formulario.salida} onChange={(e) => cambiar("salida", e.target.value)} />
-                    </Field>
+                    <SalidaPrevista salida={formulario.salida} onCambiar={(salida) => cambiar("salida", salida)} />
                 </div>
             </Card>
 
@@ -173,7 +194,7 @@ export function NuevoViajePage() {
 
     return (
         <>
-            <Topbar title="Cargar viaje" breadcrumb="Transporte" />
+            <Topbar title="Cargar viaje" />
             <PageBody>
                 {estado.tipo === "cargando" ? <Skeleton height={420} radius="var(--radius-md)" /> : null}
                 {estado.tipo === "error" || estado.tipo === "no-encontrado" ? (

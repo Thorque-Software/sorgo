@@ -1,70 +1,38 @@
-import { sumarDias } from "./engine/turneroEngine";
+import { addDays, shiftMonth, weekStart } from "../../design-system";
 
 export type VistaCalendario = "semana" | "mes";
 
-function diaSemana(fecha: string): number {
-    return new Date(`${fecha}T12:00:00Z`).getUTCDay();
-}
+const aFecha = (fecha: string) => new Date(`${fecha}T12:00:00Z`);
+const MES_Y_ANIO = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric", timeZone: "UTC" });
+const DIA_Y_MES = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", timeZone: "UTC" });
+const DIA_SEMANA_LARGO = new Intl.DateTimeFormat("es-AR", { weekday: "long", timeZone: "UTC" });
+const DIA_SEMANA_CORTO = new Intl.DateTimeFormat("es-AR", { weekday: "short", timeZone: "UTC" });
 
-export function inicioDeSemana(fecha: string): string {
-    return sumarDias(fecha, -((diaSemana(fecha) + 6) % 7));
-}
+const mayuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 export function diasDeSemana(fecha: string): string[] {
-    const inicio = inicioDeSemana(fecha);
-    return Array.from({ length: 7 }, (_, indice) => sumarDias(inicio, indice));
+    const lunes = weekStart(fecha);
+    return Array.from({ length: 7 }, (_, indice) => addDays(lunes, indice));
 }
 
-export function primerDiaDelMes(fecha: string): string {
-    return `${fecha.slice(0, 7)}-01`;
+export function moverPeriodo(fecha: string, vista: VistaCalendario, direccion: number): string {
+    return vista === "semana" ? addDays(fecha, direccion * 7) : shiftMonth(fecha, direccion);
 }
 
-export function ultimoDiaDelMes(fecha: string): string {
-    const anio = Number(fecha.slice(0, 4));
-    const mes = Number(fecha.slice(5, 7));
-    const cantidad = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
-    return `${fecha.slice(0, 7)}-${String(cantidad).padStart(2, "0")}`;
-}
-
-export function moverMes(fecha: string, direccion: number): string {
-    const anio = Number(fecha.slice(0, 4));
-    const mes = Number(fecha.slice(5, 7)) - 1 + direccion;
-    return new Date(Date.UTC(anio, mes, 1)).toISOString().slice(0, 10);
-}
-
-export function diasDeCalendario(fecha: string, vista: VistaCalendario): string[] {
-    if (vista === "semana") return diasDeSemana(fecha);
-
-    const inicio = inicioDeSemana(primerDiaDelMes(fecha));
-    const fin = sumarDias(inicioDeSemana(ultimoDiaDelMes(fecha)), 6);
-    const resultado: string[] = [];
-    let actual = inicio;
-    while (actual <= fin) {
-        resultado.push(actual);
-        actual = sumarDias(actual, 1);
-    }
-    return resultado;
-}
-
-export function mismoMes(uno: string, dos: string): boolean {
-    return uno.slice(0, 7) === dos.slice(0, 7);
-}
-
-export function diaDelMes(fecha: string): number {
-    return Number(fecha.slice(8, 10));
-}
-
-export function etiquetaDia(fecha: string): string {
-    return new Intl.DateTimeFormat("es-AR", { weekday: "short" }).format(
-        new Date(`${fecha}T12:00:00Z`)
-    );
-}
-
+// "Noviembre 2026" para el mes; "23 al 29 de noviembre" o "30 de noviembre al 6 de diciembre" para la semana.
 export function etiquetaPeriodo(fecha: string, vista: VistaCalendario): string {
-    const referencia = vista === "semana" ? inicioDeSemana(fecha) : primerDiaDelMes(fecha);
-    const opciones: Intl.DateTimeFormatOptions =
-        vista === "semana"
-            ? { day: "2-digit", month: "short", year: "numeric" }
-            : { month: "long", year: "numeric" };
-    return new Intl.DateTimeFormat("es-AR", opciones).format(new Date(`${referencia}T12:00:00Z`));
+    if (vista === "mes") return mayuscula(MES_Y_ANIO.format(aFecha(fecha)).replace(" de ", " "));
+    const [lunes, domingo] = [weekStart(fecha), addDays(weekStart(fecha), 6)];
+    const inicio = lunes.slice(0, 7) === domingo.slice(0, 7) ? String(Number(lunes.slice(8))) : DIA_Y_MES.format(aFecha(lunes));
+    return `${inicio} al ${DIA_Y_MES.format(aFecha(domingo))}`;
+}
+
+// "Sábado 28 de noviembre": así nombra el día alguien de la portería.
+export function diaLargo(fecha: string): string {
+    return mayuscula(`${DIA_SEMANA_LARGO.format(aFecha(fecha))} ${DIA_Y_MES.format(aFecha(fecha))}`);
+}
+
+// "sáb 28/11", para listas y selectores donde no entra la fecha larga.
+export function diaCorto(fecha: string): string {
+    return `${DIA_SEMANA_CORTO.format(aFecha(fecha)).replace(".", "")} ${fecha.slice(8)}/${fecha.slice(5, 7)}`;
 }

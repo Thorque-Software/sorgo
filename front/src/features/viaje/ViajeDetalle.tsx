@@ -49,7 +49,7 @@ function AvisoDeTransito({ ruta, destinos }: { ruta: RutaPendiente; destinos: De
     const peor = destinos.reduce((a, b) => ((b.estimacion?.demoraTransitoSegundos ?? 0) > (a.estimacion?.demoraTransitoSegundos ?? 0) ? b : a));
     return (
         <RoadNotice title={`Tránsito: +${formatDuracion(demora)} en lo que falta`}>
-            La mayor demora es llegando a {peor.nombre}. Los horarios ya la incluyen.
+            La mayor demora está antes de llegar a {peor.nombre}. Los horarios ya la incluyen.
         </RoadNotice>
     );
 }
@@ -68,7 +68,7 @@ function CartelPrincipal({ viaje }: { viaje: Viaje }) {
                 destination="Viaje terminado"
                 value={ultimo?.completadoEn ? formatHora(ultimo.completadoEn) : undefined}
                 valueLabel="terminaste"
-                detail={`${viaje.destinos.length} ${viaje.destinos.length === 1 ? "parada completada" : "paradas completadas"}`}
+                detail={`${viaje.destinos.length} ${viaje.destinos.length === 1 ? "parada terminada" : "paradas terminadas"}`}
             />
         );
     }

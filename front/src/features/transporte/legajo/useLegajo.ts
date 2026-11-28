@@ -55,7 +55,7 @@ export function useLegajo({ pedir, subir, validar, aplicar, notificar }: Depende
         dato,
         leyendo,
         ocupado,
-        subir: (archivos: File[]) => correr(() => subir(archivos), "Legajo recibido. El OCR lo está leyendo."),
+        subir: (archivos: File[]) => correr(() => subir(archivos), "Recibimos los documentos. Los estamos leyendo."),
         validar: () => correr(validar, "Legajo cruzado con la ficha"),
         aplicar: (campos: CampoDeFicha[]) => correr(() => aplicar(campos), "Ficha actualizada")
     };

@@ -39,7 +39,7 @@ export function LoginPage() {
     return (
         <AuthShell title="Entrá a tu cuenta" subtitle="Usá tu email o nombre de usuario y la contraseña con los que te registraste.">
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-                {error ? <Alert tone="error" title="No pudimos iniciar tu sesión">{error}</Alert> : null}
+                {error ? <Alert tone="error" title="No pudiste ingresar">{error}</Alert> : null}
 
                 <Field label="Email o usuario" required htmlFor="login-email" error={errors.email}>
                     <Input

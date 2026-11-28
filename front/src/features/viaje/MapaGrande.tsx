@@ -97,8 +97,8 @@ export function MapaGrande({ geometria, origen, paradas, urlTransito, onCerrar }
             </header>
 
             {mostrarTransito && transitoCaido ? (
-                <Alert tone="warning" title="La capa de tránsito no está disponible ahora">
-                    La ruta y los horarios siguen calculados con el tránsito en vivo.
+                <Alert tone="warning" title="No pudimos mostrar el tránsito en el mapa">
+                    Los horarios igual cuentan el tránsito en vivo.
                 </Alert>
             ) : null}
             {simulando && corredores.tipo === "error" ? <Alert tone="error" title="No pudimos armar la simulación">{corredores.mensaje}</Alert> : null}
@@ -135,7 +135,7 @@ export function MapaGrande({ geometria, origen, paradas, urlTransito, onCerrar }
                         <p style={{ fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>
                             {corredores.tipo === "cargando"
                                 ? "Armando las rutas de los camiones…"
-                                : "Simulación: camiones inventados yendo a los puertos. No es tránsito real."}
+                                : "Son camiones simulados camino a los puertos. El tránsito real se apaga mientras simulás."}
                         </p>
                     </>
                 ) : mostrarTransito && !transitoCaido ? (

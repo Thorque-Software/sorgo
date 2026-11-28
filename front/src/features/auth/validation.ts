@@ -5,7 +5,7 @@
 
 export const USERNAME_RULE = "Usá entre 3 y 20 caracteres: letras, números o guion bajo.";
 export const PASSWORD_RULE = "Usá al menos 8 caracteres.";
-export const EMAIL_RULE = "Revisá el email: parece incompleto.";
+export const EMAIL_RULE = "Revisá el email, parece incompleto.";
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,20}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

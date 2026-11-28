@@ -39,7 +39,7 @@ export function CamioneroLayout() {
                 style={{
                     maxWidth: 560,
                     margin: "0 auto",
-                    padding: "var(--space-4) var(--space-4) var(--space-8)",
+                    padding: "var(--space-4) var(--space-4) calc(var(--space-8) + var(--safe-bottom))",
                     display: "flex",
                     flexDirection: "column",
                     gap: "var(--space-4)"

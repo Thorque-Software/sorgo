@@ -23,8 +23,8 @@ export function OfflineScreen() {
                     <EmptyState
                         icon="circle-alert"
                         title="Sin conexión"
-                        description="No pudimos llegar al servidor. Cuando vuelvas a tener red, el feed se actualiza solo: dejá la app abierta y no hace falta que la cierres."
-                        action={<Button onClick={() => window.location.reload()}>Reintentar</Button>}
+                        description="Dejá la app abierta y se actualiza sola cuando vuelva la conexión."
+                        action={<Button onClick={() => window.location.reload()}>Probar de nuevo</Button>}
                     />
                 </Card>
 
@@ -39,7 +39,7 @@ export function OfflineScreen() {
                         }}
                     >
                         <Button variant="secondary" iconStart="download" onClick={install}>
-                            Instalar Sorgo
+                            Instalar la app
                         </Button>
                         <p
                             style={{
@@ -51,7 +51,7 @@ export function OfflineScreen() {
                                 textWrap: "pretty"
                             }}
                         >
-                            Instalala ahora y la próxima vez abre desde el ícono, sin depender de la conexión.
+                            Instalala y la próxima vez la abrís desde el ícono.
                         </p>
                     </div>
                 ) : null}

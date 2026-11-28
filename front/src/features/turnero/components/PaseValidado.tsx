@@ -2,6 +2,7 @@ import { Alert, Badge, Button, Card, Icon } from "../../../design-system";
 import type { IngresoValidado } from "../../../api/turnero";
 import { Dato } from "../../../components/Dato";
 import { formatKg } from "../../../lib/format";
+import { diaCorto } from "../calendario";
 
 function textoDeLlegada({ comparacion, llegada }: IngresoValidado) {
     const { minutos, estimada } = comparacion;
@@ -21,11 +22,11 @@ export function PaseValidado({ ingreso, onCerrar }: { ingreso: IngresoValidado; 
 
     return (
         <Card
-            title="Ingreso confirmado"
+            title="Entró al silo"
             subtitle={`${patente} · ${chofer}`}
             actions={
                 <Badge tone="success" icon="circle-check">
-                    INGRESADO
+                    Adentro
                 </Badge>
             }
             footer={
@@ -43,18 +44,18 @@ export function PaseValidado({ ingreso, onCerrar }: { ingreso: IngresoValidado; 
                         {turno.slotInicio}–{turno.slotFin}
                     </p>
                     <p style={{ margin: "2px 0 0", color: "var(--text-muted)" }}>
-                        Dársena {turno.darsena} · {reubicado ? "primer hueco libre al llegar" : "turno asignado"}
+                        Dársena {turno.darsena} · {reubicado ? "primer cupo libre al llegar" : "con su turno"}
                     </p>
                 </div>
 
                 {reubicado ? (
-                    <Alert tone="info" title="Le dimos el primer hueco libre">
-                        Tenía {anterior.fecha} {anterior.slotInicio}–{anterior.slotFin} en la dársena {anterior.darsena}.
+                    <Alert tone="info" title="Le dimos el primer cupo libre">
+                        Tenía el {diaCorto(anterior.fecha)} de {anterior.slotInicio}–{anterior.slotFin} en la dársena {anterior.darsena}.
                     </Alert>
                 ) : null}
 
                 {aviso ? (
-                    <Alert tone="warning" title="No había otro hueco libre">
+                    <Alert tone="warning" title="No había otro cupo libre">
                         {aviso}
                     </Alert>
                 ) : null}
@@ -68,7 +69,7 @@ export function PaseValidado({ ingreso, onCerrar }: { ingreso: IngresoValidado; 
                     style={{
                         margin: 0,
                         display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))",
                         gap: "var(--space-4)"
                     }}
                 >

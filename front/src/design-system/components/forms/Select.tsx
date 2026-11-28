@@ -1,42 +1,42 @@
-import type { SelectHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { Icon } from "../core/Icon";
+import { Select as SelectRoot, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import type { ValueChangeEvent } from "./pickerValues";
 
-/** Native dropdown restyled to match Input. Use for closed sets under ~15 options. */
-export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "size"> {
-  /** Plain strings, or { value, label } pairs. */
-  options?: Array<string | { value: string; label: string }>;
-  /** Empty-value first option. */
+export type SelectOption = string | { value: string; label: string };
+
+/** Lista desplegable con el aspecto de Input (shadcn + Radix). Para sets cerrados; en el teléfono la lista se abre al ancho del campo. */
+export interface SelectProps extends Omit<ComponentProps<typeof SelectTrigger>, "value" | "defaultValue" | "onChange" | "children"> {
+  /** Plain strings, or { value, label } pairs. Ningún value puede ser "". */
+  options?: SelectOption[];
+  /** Texto con value "" vacío; se muestra hasta que se elige algo (no es una opción elegible). */
   placeholder?: string;
   invalid?: boolean;
   size?: "sm" | "md";
+  value?: string;
+  defaultValue?: string;
+  /** Misma forma que el onChange de un <select>: `(e) => set(e.target.value)`. */
+  onChange?: (event: ValueChangeEvent) => void;
+  /** Icon stem shown inside the field, left of the value. */
+  iconStart?: string;
+  /** Con name, Radix agrega un <select> oculto para que el valor viaje en el submit del form. */
+  name?: string;
+  required?: boolean;
 }
 
-export function Select({ options = [], placeholder, invalid, size = "md", style, disabled, ...rest }: SelectProps) {
+export function Select({ options = [], placeholder, invalid, size = "md", value, defaultValue, onChange, iconStart, name, required, disabled, ...rest }: SelectProps) {
   return (
-    <div style={{ position: "relative", display: "flex", alignItems: "center", ...style }}>
-      <select
-        {...rest}
-        disabled={disabled}
-        aria-invalid={invalid || undefined}
-        style={{
-          appearance: "none", width: "100%",
-          height: size === "sm" ? "var(--height-control-sm)" : "var(--height-control)",
-          padding: "0 32px 0 10px",
-          fontFamily: "var(--font-body)", fontSize: size === "sm" ? "var(--text-control-sm)" : "var(--text-control)",
-          color: "var(--text-body)", background: disabled ? "var(--asfalto-100)" : "var(--asfalto-0)",
-          border: "1px solid " + (invalid ? "var(--border-error)" : "var(--border-strong)"),
-          borderRadius: "var(--radius-sm)", boxShadow: "var(--shadow-inset)",
-          transition: "var(--transition-control)", cursor: disabled ? "not-allowed" : "pointer",
-        }}
-      >
-        {placeholder ? <option value="">{placeholder}</option> : null}
+    <SelectRoot value={value} defaultValue={defaultValue} onValueChange={(next) => onChange?.({ target: { value: next } })} name={name} required={required} disabled={disabled}>
+      <SelectTrigger data-size={size} aria-invalid={invalid || undefined} {...rest}>
+        {iconStart ? <Icon name={iconStart} size={16} color="var(--text-subtle)" /> : null}
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
         {options.map((option) => {
-          const value = typeof option === "string" ? option : option.value;
-          const label = typeof option === "string" ? option : option.label;
-          return <option key={value} value={value}>{label}</option>;
+          const optionValue = typeof option === "string" ? option : option.value;
+          return <SelectItem key={optionValue} value={optionValue}>{typeof option === "string" ? option : option.label}</SelectItem>;
         })}
-      </select>
-      <Icon name="chevron-down" size={15} color="var(--text-muted)" style={{ position: "absolute", right: 9, pointerEvents: "none" }} />
-    </div>
+      </SelectContent>
+    </SelectRoot>
   );
 }

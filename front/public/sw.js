@@ -1,5 +1,5 @@
 // Service worker: precachea el shell para que la app abra sin red y quede
-// instalable. No cachea respuestas de la API a propósito: los datos del feed
+// instalable. No cachea respuestas de la API a propósito: los viajes y turnos
 // siempre se piden a la red, sólo el shell (HTML, JS, CSS, fuentes, imágenes)
 // se guarda en el dispositivo.
 const CACHE = "sorgo-shell-v1";
@@ -59,6 +59,8 @@ self.addEventListener("fetch", (event) => {
     }
 
     if (!CACHEABLE_DESTINATIONS.has(request.destination)) return;
+    // Los tiles del mapa llevan el JWT en la URL: cachearlos dejaría el token guardado en el dispositivo.
+    if (url.searchParams.has("token")) return;
 
     // Assets con hash de Vite: cache primero, sin revalidar.
     event.respondWith(
@@ -78,7 +80,7 @@ self.addEventListener("fetch", (event) => {
 // sin red), igual hay que responder algo legible en vez del error del navegador.
 function offlineFallback() {
     return new Response(
-        '<!doctype html><meta charset="utf-8"><title>Sin conexión</title><p>Sin conexión. Volvé a abrir Sorgo cuando tengas red.',
+        '<!doctype html><meta charset="utf-8"><title>Sin conexión</title><p>Sin conexión. Volvé a abrir Sorgo cuando vuelva la conexión.',
         { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
     );
 }

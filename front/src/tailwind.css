@@ -116,3 +116,85 @@
     --shadow-overlay: var(--shadow-overlay);
     --shadow-inset: var(--shadow-inset);
 }
+
+/*
+ * Tema de shadcn/ui sobre los mismos tokens, para que un componente sumado con `bunx shadcn@latest add`
+ * salga en Ruta Nacional. Radios y sombras no se redefinen: `rounded-*` y `shadow-*` ya son los de Sorgo.
+ * accent es el fondo de hover de shadcn, no el amarillo: en Sorgo el amarillo avisa que algo cambia el viaje.
+ */
+@theme inline {
+    --color-background: var(--surface-card);
+    --color-foreground: var(--text-body);
+    --color-card: var(--surface-card);
+    --color-card-foreground: var(--text-body);
+    --color-popover: var(--surface-card);
+    --color-popover-foreground: var(--text-body);
+    --color-primary: var(--ruta-600);
+    --color-primary-foreground: var(--asfalto-0);
+    --color-secondary: var(--asfalto-100);
+    --color-secondary-foreground: var(--text-body);
+    --color-muted: var(--surface-sunken);
+    --color-muted-foreground: var(--text-muted);
+    --color-accent: var(--surface-hover);
+    --color-accent-foreground: var(--text-body);
+    --color-destructive: var(--error-600);
+    --color-border: var(--border-subtle);
+    --color-input: var(--border-strong);
+    --color-ring: var(--focus-ring);
+}
+
+/* Sin modo oscuro: por defecto `dark:` seguiría a prefers-color-scheme y pintaría los componentes de shadcn a medias. */
+@custom-variant dark (&:is(.dark *));
+
+/* Variantes de shadcn/tailwind.css que usan sus componentes (data-open:, data-checked:); se copian para no sumar el paquete del CLI como dependencia. */
+@custom-variant data-open {
+    &:where([data-state="open"]),
+    &:where([data-open]:not([data-open="false"])) {
+        @slot;
+    }
+}
+@custom-variant data-closed {
+    &:where([data-state="closed"]),
+    &:where([data-closed]:not([data-closed="false"])) {
+        @slot;
+    }
+}
+@custom-variant data-checked {
+    &:where([data-state="checked"]),
+    &:where([data-checked]:not([data-checked="false"])) {
+        @slot;
+    }
+}
+@custom-variant data-unchecked {
+    &:where([data-state="unchecked"]),
+    &:where([data-unchecked]:not([data-unchecked="false"])) {
+        @slot;
+    }
+}
+@custom-variant data-selected {
+    &:where([data-selected="true"]) {
+        @slot;
+    }
+}
+@custom-variant data-disabled {
+    &:where([data-disabled="true"]),
+    &:where([data-disabled]:not([data-disabled="false"])) {
+        @slot;
+    }
+}
+@custom-variant data-active {
+    &:where([data-state="active"]),
+    &:where([data-active]:not([data-active="false"])) {
+        @slot;
+    }
+}
+@custom-variant data-horizontal {
+    &:where([data-orientation="horizontal"]) {
+        @slot;
+    }
+}
+@custom-variant data-vertical {
+    &:where([data-orientation="vertical"]) {
+        @slot;
+    }
+}

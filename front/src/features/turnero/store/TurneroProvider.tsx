@@ -43,7 +43,7 @@ export function TurneroProvider({ children }: { children: ReactNode }) {
                     return data;
                 })
                 .catch((error: unknown) => {
-                    setFeedback({ tono: "error", mensaje: error instanceof Error ? error.message : "No se pudo completar" });
+                    setFeedback({ tono: "error", mensaje: error instanceof Error ? error.message : "No se pudo hacer. Probá de nuevo." });
                     return null;
                 }),
         []

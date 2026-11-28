@@ -10,8 +10,8 @@ export function formatDateTime(iso: string): string {
     }).format(new Date(iso));
 }
 
-// Fecha sola (dd/mm/yyyy), para los casos en que la hora no aporta (un posteo
-// de la semana pasada). Comparte el mismo formato que formatDateTime.
+// Fecha sola (dd/mm/yyyy), para los casos en que la hora no aporta (el día
+// de un turno). Comparte el mismo formato que formatDateTime.
 export function formatDate(iso: string): string {
     return new Intl.DateTimeFormat("es-AR", {
         day: "2-digit",
@@ -96,8 +96,8 @@ export function formatRelativeTime(iso: string, now: Date = new Date()): string 
     return formatDate(iso);
 }
 
-// Cifras es-AR con separador de miles: 1.842, 12.500. Los contadores del feed
-// (me gusta) la usan para no repetir toLocaleString en cada pantalla.
+// Cifras es-AR con separador de miles: 1.842, 12.500, para no repetir
+// toLocaleString en cada pantalla.
 export function formatCount(value: number): string {
     return value.toLocaleString("es-AR");
 }

@@ -21,7 +21,7 @@ export function useAltaDeCamionero({ alCrear }: AltaDeCamioneroDeps) {
 
         try {
             const { data } = await crearChofer(body);
-            showToast("success", `${data.nombre} ${data.apellido} ya puede iniciar sesión.`);
+            showToast("success", `${data.nombre} ${data.apellido} ya puede entrar a la app.`);
             alCrear(data);
         } catch (err) {
             setError(getErrorMessage(err));

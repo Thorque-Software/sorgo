@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Alert, Badge, Button, Card, Field, Input, Switch } from "../../../design-system";
-import { formatDate } from "../../../lib/format";
-import { grillaFormulario } from "../estilos";
+import { Alert, Button, Dialog, Field, Input, Switch, TimePicker } from "../../../design-system";
+import { diaLargo } from "../calendario";
+import { columna, grillaFormulario } from "../estilos";
+import { guardarConfiguracionDia } from "../engine/turneroEngine";
 import type { ConfiguracionDia as DatosDia } from "../engine/types";
 import { useTurnero } from "../store/useTurnero";
 
@@ -45,11 +46,13 @@ function aCambios(formulario: Formulario): Partial<DatosDia> {
     };
 }
 
-export function ConfiguracionDia({ fecha }: { fecha: string }) {
+const ID_FORMULARIO = "turnero-horario-dia";
+
+export function ConfiguracionDia({ fecha, onCerrar }: { fecha: string; onCerrar: () => void }) {
     const { estado, configurarDia } = useTurnero();
     const diaGuardado = estado.configuracion.dias[fecha];
-    const dia = diaGuardado ?? DIA_POR_DEFECTO;
-    const [formulario, setFormulario] = useState<Formulario>(() => aFormulario(dia));
+    const [formulario, setFormulario] = useState<Formulario>(() => aFormulario(diaGuardado ?? DIA_POR_DEFECTO));
+    const [error, setError] = useState<string | null>(null);
 
     function actualizar<K extends keyof Formulario>(clave: K, valor: Formulario[K]) {
         setFormulario((actual) => ({ ...actual, [clave]: valor }));
@@ -57,45 +60,55 @@ export function ConfiguracionDia({ fecha }: { fecha: string }) {
 
     const guardar = (evento: FormEvent<HTMLFormElement>) => {
         evento.preventDefault();
-        configurarDia(fecha, aCambios(formulario));
+        const cambios = aCambios(formulario);
+        // Se prueba antes de despachar: si el motor lo rechaza, el diálogo queda abierto con lo que se escribió.
+        const prueba = guardarConfiguracionDia(estado, fecha, cambios);
+        if (!prueba.ok) {
+            setError(prueba.mensaje);
+            return;
+        }
+        configurarDia(fecha, cambios);
+        onCerrar();
     };
 
     return (
-        <Card
-            title={`Configuración del ${formatDate(`${fecha}T12:00:00`)}`}
-            subtitle="Los cambios rigen para nuevas asignaciones y reprogramaciones."
-            actions={
-                <Badge tone={dia.habilitado ? "success" : "warning"} dot>
-                    {dia.habilitado ? "Día habilitado" : "Día cerrado"}
-                </Badge>
+        <Dialog
+            title={`Horario del ${diaLargo(fecha).toLowerCase()}`}
+            description="Los cambios valen para los turnos que se den desde ahora."
+            onClose={onCerrar}
+            footer={
+                <>
+                    <Button variant="secondary" onClick={onCerrar}>
+                        Cancelar
+                    </Button>
+                    <Button type="submit" form={ID_FORMULARIO} iconStart="check">
+                        Guardar horario
+                    </Button>
+                </>
             }
         >
-            <form onSubmit={guardar} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+            <form id={ID_FORMULARIO} onSubmit={guardar} style={columna}>
                 <Switch
-                    label="Abrir este día para descargas"
+                    label="Día abierto para descargas"
                     checked={formulario.habilitado}
                     onChange={(evento) => actualizar("habilitado", evento.target.checked)}
                 />
                 <div style={grillaFormulario}>
-                    <Field label="Apertura" htmlFor="turnero-apertura" required>
-                        <Input
+                    <Field label="Abre" htmlFor="turnero-apertura" required>
+                        <TimePicker
                             id="turnero-apertura"
-                            type="time"
                             value={formulario.apertura}
-                            iconStart="clock"
                             onChange={(evento) => actualizar("apertura", evento.target.value)}
                         />
                     </Field>
-                    <Field label="Cierre" htmlFor="turnero-cierre" required>
-                        <Input
+                    <Field label="Cierra" htmlFor="turnero-cierre" required>
+                        <TimePicker
                             id="turnero-cierre"
-                            type="time"
                             value={formulario.cierre}
-                            iconStart="clock"
                             onChange={(evento) => actualizar("cierre", evento.target.value)}
                         />
                     </Field>
-                    <Field label="Cupo simultáneo" htmlFor="turnero-cupo" hint="Un camión por dársena" required>
+                    <Field label="Camiones a la vez" htmlFor="turnero-cupo" hint="Hasta uno por dársena" required>
                         <Input
                             id="turnero-cupo"
                             type="number"
@@ -106,29 +119,26 @@ export function ConfiguracionDia({ fecha }: { fecha: string }) {
                             onChange={(evento) => actualizar("cupoMaximo", evento.target.value)}
                         />
                     </Field>
-                    <Field
-                        label="Dársenas"
-                        htmlFor="turnero-darsenas"
-                        hint="Números separados por coma"
-                        required
-                    >
+                    <Field label="Dársenas" htmlFor="turnero-darsenas" hint="Números separados por coma: 1, 2" required>
                         <Input
                             id="turnero-darsenas"
                             value={formulario.darsenas}
-                            iconStart="settings"
+                            inputMode="numeric"
                             onChange={(evento) => actualizar("darsenas", evento.target.value)}
                         />
                     </Field>
                 </div>
+                {error ? (
+                    <Alert tone="error" title="No se guardó el horario">
+                        {error}
+                    </Alert>
+                ) : null}
                 {diaGuardado ? null : (
-                    <Alert tone="info" title="Día sin configuración previa">
-                        Al guardar se crea la configuración de esta fecha con los valores actuales.
+                    <Alert tone="info" title="Este día no tenía horario">
+                        Al guardar, queda con estos datos.
                     </Alert>
                 )}
-                <Button type="submit" variant="secondary" iconStart="check" fullWidth>
-                    Guardar configuración
-                </Button>
             </form>
-        </Card>
+        </Dialog>
     );
 }

@@ -3,6 +3,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Alert, Button, Card, Field, Input, Select } from "../../../design-system";
 import type { IngresoValidado } from "../../../api/turnero";
+import { diaCorto } from "../calendario";
 import { columna } from "../estilos";
 import { useTurnero } from "../store/useTurnero";
 import { EscanerQR } from "./EscanerQR";
@@ -19,7 +20,7 @@ export function ValidadorQR() {
     const { estado, validar, feedback } = useTurnero();
     const [codigo, setCodigo] = useState(parametros.get("token") ?? "");
     const [ingreso, setIngreso] = useState<IngresoValidado | null>(null);
-    const [manual, setManual] = useState(false);
+    const [manual, setManual] = useState(Boolean(parametros.get("token")));
     const ultimoIntento = useRef<{ codigo: string; momento: number } | null>(null);
 
     const ingresar = useCallback(
@@ -80,12 +81,12 @@ export function ValidadorQR() {
 
     return (
         <Card
-            title="Validar pase en portería"
-            subtitle="Escaneá el QR del parabrisas: el pase ya trae el turno, no hace falta elegir nada."
+            title="Dar ingreso en portería"
+            subtitle="Escaneá el QR del parabrisas. El pase ya trae el turno."
         >
             <div style={columna}>
                 {feedback?.tono === "error" ? (
-                    <Alert tone="error" title="No se pudo validar el pase">
+                    <Alert tone="error" title="No se pudo dar ingreso">
                         {feedback.mensaje}
                     </Alert>
                 ) : null}
@@ -99,41 +100,29 @@ export function ValidadorQR() {
                         iconStart={manual ? "chevron-up" : "pencil"}
                         onClick={() => setManual((abierto) => !abierto)}
                     >
-                        {manual ? "Ocultar la carga manual" : "Cargar el pase a mano"}
+                        {manual ? "Ocultar la carga a mano" : "Cargar el pase a mano"}
                     </Button>
                 </div>
 
                 {manual ? (
                     <>
-                        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-                            <span style={{ flex: 1, height: 1, background: "var(--border-subtle)" }} />
-                            <span
-                                style={{
-                                    fontSize: "var(--text-xs)",
-                                    letterSpacing: "var(--tracking-caps)",
-                                    textTransform: "uppercase",
-                                    color: "var(--text-muted)"
-                                }}
-                            >
-                                solo si no hay cámara
-                            </span>
-                            <span style={{ flex: 1, height: 1, background: "var(--border-subtle)" }} />
-                        </div>
 
                         <form onSubmit={enviar} style={columna}>
                             <Field
-                                label="Elegir un turno de la lista"
+                                label="Camión con turno"
                                 htmlFor="turnero-validar-seleccion"
-                                hint="Al elegirlo se asigna solo."
+                                hint="Al elegirlo, entra."
                             >
                                 <Select
                                     id="turnero-validar-seleccion"
-                                    placeholder="Elegir turno"
+                                    placeholder="Elegí un camión"
                                     value={turnoDelCodigo?.turnoId ?? ""}
-                                    options={estado.turnos.map((turno) => ({
-                                        value: turno.turnoId,
-                                        label: `${turno.fecha} · ${turno.patente} · ${turno.slotInicio} · CTG ${turno.cpe}`
-                                    }))}
+                                    options={[...estado.turnos]
+                                        .sort((uno, dos) => uno.fecha.localeCompare(dos.fecha) || uno.slotInicio.localeCompare(dos.slotInicio))
+                                        .map((turno) => ({
+                                            value: turno.turnoId,
+                                            label: `${turno.patente} · ${diaCorto(turno.fecha)} ${turno.slotInicio} · CTG ${turno.cpe}`
+                                        }))}
                                     onChange={(evento) => {
                                         const { value } = evento.target;
                                         setCodigo(value);
@@ -142,9 +131,9 @@ export function ValidadorQR() {
                                 />
                             </Field>
                             <Field
-                                label="Token QR / turnoId"
+                                label="Código del pase"
                                 htmlFor="turnero-validar-codigo"
-                                hint="Pegá el token y se asigna solo."
+                                hint="Está debajo del QR. Al pegarlo, entra."
                             >
                                 <Input
                                     id="turnero-validar-codigo"
@@ -156,9 +145,15 @@ export function ValidadorQR() {
                                         setCodigo(pegado);
                                         ingresarSiNuevo(pegado, true);
                                     }}
+                                    autoComplete="off"
                                     onKeyDown={alPresionarTecla}
                                 />
                             </Field>
+                            <span>
+                                <Button type="submit" variant="secondary" iconStart="shield-check" className="turnero-boton-principal" disabled={!codigo.trim()}>
+                                    Dar ingreso
+                                </Button>
+                            </span>
                         </form>
                     </>
                 ) : null}

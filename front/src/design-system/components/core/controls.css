@@ -66,6 +66,14 @@
 [data-slot="ds-input"][data-invalid]{border-color:var(--border-error)}
 [data-slot="ds-input"][data-invalid]:focus-within{box-shadow:var(--ring-error)}
 [data-slot="ds-input"][data-disabled]{background:var(--asfalto-100)}
+/* Sin las flechitas del navegador: en el teléfono sale el teclado numérico y en el escritorio suben y bajan las flechas del teclado. */
+[data-slot="ds-input"] input[type="number"]{appearance:textfield;-moz-appearance:textfield}
+[data-slot="ds-input"] input[type="number"]::-webkit-inner-spin-button,
+[data-slot="ds-input"] input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+/* ---- Switch ---- */
+/* El input real mide 0px y no puede mostrar el foco: el contorno va en la pista. */
+input:focus-visible + [data-slot="ds-switch-track"]{outline:2px solid var(--focus-ring);outline-offset:2px;box-shadow:var(--ring-focus)}
 
 /*
  * Corte móvil (ver tokens/spacing.css). El ícono conserva su tamaño visual

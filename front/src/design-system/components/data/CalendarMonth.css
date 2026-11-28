@@ -1,0 +1,41 @@
+/* Estados de las celdas en CSS: hover, foco y el corte de teléfono no se escriben inline. */
+.ds-calendar-month{width:100%;border-collapse:collapse;table-layout:fixed;font-family:var(--font-body)}
+.ds-calendar-month th{
+  padding:0 var(--space-2) var(--space-2);text-align:left;
+  font-size:var(--text-xs);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-caps);
+  text-transform:uppercase;color:var(--text-muted);
+}
+.ds-calendar-month td{padding:0;border:1px solid var(--border-subtle);vertical-align:top;background:var(--surface-card)}
+.ds-calendar-month td[data-off]{background:var(--surface-sunken)}
+.ds-calendar-month td[data-outside]{background:var(--surface-page)}
+
+.ds-calendar-month__day{
+  display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);
+  width:100%;min-height:96px;padding:var(--space-2);
+  border:0;border-radius:0;background:transparent;color:var(--text-body);
+  font:inherit;text-align:left;cursor:pointer;
+  transition:background-color var(--dur-fast) var(--ease-standard),box-shadow var(--dur-fast) var(--ease-standard);
+}
+.ds-calendar-month__day:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-4px;box-shadow:none}
+@media (hover:hover){
+  .ds-calendar-month__day:hover{background:var(--surface-hover)}
+}
+.ds-calendar-month td[aria-selected="true"] .ds-calendar-month__day{
+  background:var(--surface-selected);box-shadow:inset 0 0 0 2px var(--ruta-600);
+}
+
+.ds-calendar-month__number{
+  display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 var(--space-1);
+  border-radius:var(--radius-pill);
+  font-family:var(--font-display);font-size:var(--text-md);font-weight:var(--weight-semibold);line-height:1;
+}
+.ds-calendar-month td[data-outside] .ds-calendar-month__number{color:var(--text-subtle);font-weight:var(--weight-medium)}
+.ds-calendar-month td[data-today] .ds-calendar-month__number{background:var(--ruta-600);color:var(--text-inverse)}
+.ds-calendar-month__content{display:flex;flex-direction:column;gap:var(--space-1);width:100%;min-width:0}
+
+@media (max-width: 767px){
+  .ds-calendar-month th{padding:0 0 var(--space-2);text-align:center}
+  .ds-calendar-month__day{align-items:center;gap:var(--space-1);min-height:56px;padding:var(--space-1) 0}
+  .ds-calendar-month__number{min-width:32px;height:32px;font-size:var(--text-base)}
+  .ds-calendar-month__content{align-items:center}
+}

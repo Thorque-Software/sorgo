@@ -56,7 +56,7 @@ export function ViajesPage() {
                 description="Cuando tu transporte te asigne un viaje, lo vas a ver acá."
                 action={
                     <Button variant="secondary" onClick={recargar}>
-                        Volver a fijarme
+                        Actualizar la lista
                     </Button>
                 }
             />
