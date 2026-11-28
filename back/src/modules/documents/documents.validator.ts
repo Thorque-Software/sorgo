@@ -40,6 +40,13 @@ const contextNumber = z.preprocess(
     z.coerce.number().nonnegative().optional()
 );
 
+const reviewReason = z
+    .preprocess(
+        (value) => (value === "" || value == null ? null : value),
+        z.string().trim().max(500).nullable().optional()
+    )
+    .transform((value) => value ?? null);
+
 const validationContext = z.object({
     fechaViaje: contextText,
     driver: z
@@ -98,7 +105,12 @@ export const documentsValidator = {
         id: z.string().trim().min(1),
         index: z.coerce.number().int().nonnegative()
     }),
-    validation: validationContext
+    validation: validationContext,
+    review: z.object({
+        decision: z.enum(["aprobado", "rechazado"]),
+        motivo: reviewReason,
+        documentoId: optionalId
+    })
 };
 
 export type DocumentUploadBody = z.infer<typeof documentsValidator.upload>;

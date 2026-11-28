@@ -68,6 +68,23 @@ export const documentStateEnum = pgEnum(
     Object.values(documentStates) as [DocumentState, ...DocumentState[]]
 );
 
+export const documentReviewStatuses = {
+    pendiente: "pendiente",
+    aprobado: "aprobado",
+    rechazado: "rechazado"
+} as const;
+
+export type DocumentReviewStatus =
+    (typeof documentReviewStatuses)[keyof typeof documentReviewStatuses];
+
+export const documentReviewStatusEnum = pgEnum(
+    "document_review_status",
+    Object.values(documentReviewStatuses) as [
+        DocumentReviewStatus,
+        ...DocumentReviewStatus[]
+    ]
+);
+
 /**
  * Una subida de documentos. El OCR corre en cola y el resultado completo
  * queda en `ocrResult`; `documents` baja los documentos detectados a filas
@@ -96,6 +113,15 @@ export const documentBatchesTable = pgTable(
         ocrResult: jsonb("ocr_result").$type<OcrResult>(),
         validation: jsonb("validation").$type<DocumentValidationResult>(),
         usage: jsonb("usage").$type<TokenUsage>(),
+        reviewStatus: documentReviewStatusEnum("review_status")
+            .notNull()
+            .default(documentReviewStatuses.pendiente),
+        reviewedBy: integer("reviewed_by").references(() => usersTable.id),
+        reviewedAt: timestamp("reviewed_at", {
+            withTimezone: true,
+            mode: "date"
+        }),
+        reviewReason: text("review_reason"),
         error: text("error"),
         processedAt: timestamp("processed_at", {
             withTimezone: true,
@@ -152,6 +178,7 @@ export const documentsTable = pgTable(
             withTimezone: true,
             mode: "date"
         }),
+        reviewReason: text("review_reason"),
         createdAt: timestamp("created_at", {
             withTimezone: true,
             mode: "date"

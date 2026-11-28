@@ -15,6 +15,7 @@ import {
     documentsTable,
     type DocumentBatchRow,
     type DocumentBatchStatus,
+    type DocumentState,
     type NewDocument,
     type NewDocumentBatch
 } from "./documents.schema";
@@ -160,6 +161,29 @@ export function createDocumentsRepository({ db }: DocumentsRepositoryDeps) {
                 .values(docs.map((doc) => ({ ...doc, batchId })));
         });
 
+    const reviewDocuments = (
+        batchId: number,
+        documentId: number | null,
+        values: {
+            estado: DocumentState;
+            revisadoPor: number;
+            revisadoAt: Date;
+            reviewReason: string | null;
+        }
+    ) =>
+        db
+            .update(documentsTable)
+            .set({ ...values, updatedAt: new Date() })
+            .where(
+                and(
+                    eq(documentsTable.batchId, batchId),
+                    documentId
+                        ? eq(documentsTable.id, documentId)
+                        : undefined
+                )
+            )
+            .returning();
+
     const existsCpeByNumber = async (
         batchId: number,
         numeroCpe: string | null
@@ -225,6 +249,7 @@ export function createDocumentsRepository({ db }: DocumentsRepositoryDeps) {
         failBatch,
         listDocuments,
         replaceDocuments,
+        reviewDocuments,
         existsCpeByNumber,
         existsCpeByCtg,
         failStale

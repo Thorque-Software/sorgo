@@ -22,6 +22,13 @@
       "when": 1795882355857,
       "tag": "0002_secret_junta",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795883730289,
+      "tag": "0003_broad_sage",
+      "breakpoints": true
     }
   ]
 }

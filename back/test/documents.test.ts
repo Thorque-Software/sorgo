@@ -205,5 +205,71 @@ describe("documentos", () => {
 
         expect(after.body.data.semaforo).toBe("verde");
         expect(after.body.data.validation.semaforo).toBe("verde");
+
+        // Un amarillo se puede aprobar a mano y habilita el QR.
+        const yellow = await request(app)
+            .post(`/documents/${created.body.data.id}/validate`)
+            .set(auth())
+            .send({ ...validationContext, fechaViaje: "2026-11-27" });
+        expect(yellow.body.data.semaforo).toBe("amarillo");
+
+        const approved = await request(app)
+            .post(`/documents/${created.body.data.id}/review`)
+            .set(auth())
+            .send({
+                decision: "aprobado",
+                motivo: "Revisado por el operador"
+            });
+
+        expect(approved.status).toBe(200);
+        expect(approved.body.data.reviewStatus).toBe("aprobado");
+        expect(approved.body.data.semaforo).toBe("amarillo");
+        expect(approved.body.data.semaforoEfectivo).toBe("verde");
+        expect(approved.body.data.puedeEmitirQr).toBe(true);
+
+        const cpeDocument = approved.body.data.documentos.find(
+            (doc: { tipo: string }) => doc.tipo === "cpe"
+        );
+        expect(cpeDocument).toBeDefined();
+
+        const withoutReason = await request(app)
+            .post(`/documents/${created.body.data.id}/review`)
+            .set(auth())
+            .send({ decision: "rechazado" });
+        expect(withoutReason.status).toBe(400);
+
+        const rejected = await request(app)
+            .post(`/documents/${created.body.data.id}/review`)
+            .set(auth())
+            .send({
+                decision: "rechazado",
+                motivo: "La CPE no coincide con el acoplado",
+                documentoId: cpeDocument.id
+            });
+
+        expect(rejected.status).toBe(200);
+        expect(rejected.body.data.reviewStatus).toBe("rechazado");
+        expect(rejected.body.data.semaforoEfectivo).toBe("rojo");
+        expect(rejected.body.data.puedeEmitirQr).toBe(false);
+
+        const red = await request(app)
+            .post(`/documents/${created.body.data.id}/validate`)
+            .set(auth())
+            .send({
+                ...validationContext,
+                vehicle: {
+                    ...validationContext.vehicle,
+                    dominio: "ZZ999ZZ"
+                }
+            });
+        expect(red.body.data.semaforo).toBe("rojo");
+
+        const cannotApprove = await request(app)
+            .post(`/documents/${created.body.data.id}/review`)
+            .set(auth())
+            .send({ decision: "aprobado", motivo: "Forzar" });
+
+        expect(cannotApprove.status).toBe(400);
+        expect(cannotApprove.body.errors[0].message).toContain("rojo");
     });
 });

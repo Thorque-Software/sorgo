@@ -9,6 +9,7 @@ export function createDocumentsRoutes(controller: DocumentsController) {
     router.post("/", auth, documentsUpload, controller.upload);
     router.get("/", auth, controller.list);
     router.post("/:id/validate", auth, controller.validate);
+    router.post("/:id/review", auth, controller.review);
     router.get("/:id", auth, controller.getOne);
     router.get("/:id/files/:index", auth, controller.getFile);
 

@@ -35,6 +35,8 @@ docs {
     `Documents/Get file`.
   - `validation`: último resultado de `Documents/Validate` (semáforo y checks),
     o `null` si todavía no se validó.
+  - `semaforoEfectivo`, `reviewStatus`, `reviewReason`: resultado después de
+    `Documents/Review`.
 
   Si la carga todavía está en `queue` o `processing`, repetir el request en
   unos segundos.

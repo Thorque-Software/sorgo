@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import { list, ok, success } from "../../lib/http/responses";
+import { list, ok, success, updated } from "../../lib/http/responses";
 import type { DocumentsService } from "./documents.service";
 import { toUploadFiles } from "./documents.upload";
 import { documentsValidator } from "./documents.validator";
@@ -49,12 +49,23 @@ export function createDocumentsController({
         ok(res, await service.validate(id, context));
     };
 
+    const review: RequestHandler = async (req, res) => {
+        const { id } = documentsValidator.publicId.parse(req.params);
+        const body = documentsValidator.review.parse(req.body ?? {});
+        updated(
+            res,
+            await service.review(id, res.locals.user.id, body),
+            "Revisión manual registrada"
+        );
+    };
+
     return {
         upload,
         getOne,
         getFile,
         list: listAll,
-        validate
+        validate,
+        review
     };
 }
 

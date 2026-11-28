@@ -22,12 +22,20 @@ es el plan de ejecución.
 > **Prueba real:** 7/7 documentos detectados, campos críticos correctos,
 > 6,3 s y ~12k tokens con `gpt-5.4-mini` sobre las muestras ficticias.
 >
+> **Robustez OCR (28/11 13:40):** corpus degradado en
+> `docs/ejemplos-documentos/pruebas-ocr/` y benchmark `bun run ocr:bench`.
+> Última corrida: 100% de campos en limpio y foto, 0 críticos sin revisión.
+> El N° de CPE en baja resolución sigue siendo inestable y se deriva a
+> revisión por el gate de resolución.
+>
 > **Prueba de API:** upload multipart, cola, normalización, consulta, descarga
 > y validación con semáforo cubiertos por tests de integración con PostgreSQL.
 >
-> **Pendiente de Fase 3:** revisión manual (`POST /documents/:id/review`) y
-> legajo agregado por camionero (`GET /drivers/:id/legajo`), que dependen del
-> módulo de drivers de Ivon.
+> **Revisión manual:** implementada en `POST /documents/:id/review`; un
+> amarillo aprobado habilita el QR y un rechazo bloquea el legajo.
+>
+> **Pendiente:** legajo agregado por camionero (`GET /drivers/:id/legajo`),
+> que depende del módulo de drivers de Ivon.
 
 ## 1. Resultado esperado
 
@@ -302,7 +310,7 @@ sin tumbar el proceso. Probado con tests de integración.
 - [x] Regla de licencia: E1 para articulado; C1/C2/C3 para rígido.
 - [x] Duplicados por CTG/N° CPE.
 - [x] `semaforo`, `apto` y `puedeEmitirQr` calculados con los checks.
-- [ ] `POST /documents/:id/review` para aprobar/rechazar a mano.
+- [x] `POST /documents/:id/review` para aprobar/rechazar a mano.
 - [ ] `GET /drivers/:id/legajo` (o el equivalente que defina Ivon).
 
 **Done:** los tres fixtures dan verde, amarillo y rojo; cada check explica
@@ -393,6 +401,7 @@ El estado del legajo (`sin_documentos`, `en_revision`, `habilitado`,
 | `GET` | `/documents` | Lista con `status`, `entityType`, `entityId`, `page`, `pageSize`. |
 | `GET` | `/documents/:id` | Estado, documentos normalizados, validación y metadata de archivos. |
 | `POST` | `/documents/:id/validate` | Cruza documentos y contexto; guarda y devuelve el semáforo. |
+| `POST` | `/documents/:id/review` | Aprueba o rechaza el legajo o un documento puntual. |
 | `GET` | `/documents/:id/files/:index` | Descarga autenticada del archivo original. |
 
 ```bash

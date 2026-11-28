@@ -56,7 +56,7 @@ colección. Un PR sin la request correspondiente se considera incompleto.
 | Carpeta | Requests |
 |---|---|
 | `Auth/` | Register, Login, Get me, Update |
-| `Documents/` | Upload, List, Get, Validate, Get file |
+| `Documents/` | Upload, List, Get, Validate, Review, Get file |
 
 ## Documentos
 
@@ -68,8 +68,10 @@ El flujo es asincrónico:
    normalizados.
 3. `Documents/Validate` cruza los documentos entre sí y contra el viaje, y
    devuelve `verde / amarillo / rojo`.
-4. `Documents/Get file` devuelve el archivo original autenticado.
-5. `Documents/List` lista las cargas por entidad y estado.
+4. `Documents/Review` aprueba o rechaza el legajo; un amarillo aprobado
+   habilita el QR.
+5. `Documents/Get file` devuelve el archivo original autenticado.
+6. `Documents/List` lista las cargas por entidad y estado.
 
 Límites: hasta 10 archivos, 10 MB por archivo, JPG/PNG/WEBP/PDF. PDF todavía
 no se convierte a imagen en el MVP; la carga queda `failed` con un mensaje

@@ -19,6 +19,7 @@ import {
     type DocumentEntityType
 } from "./documents.schema";
 import type { DocumentValidationContext } from "./documents.types";
+import { computeReviewStatus, effectiveReview } from "./documents.review";
 import { pendingValidation, validateDocuments } from "./documents.validation";
 import type { DocumentListQuery } from "./documents.validator";
 
@@ -43,6 +44,7 @@ const describe = (error: unknown) =>
 
 function toSummary(batch: DocumentBatchRow) {
     const documentos = batch.ocrResult?.documentos ?? [];
+    const review = effectiveReview(batch.validation, batch.reviewStatus);
     return {
         id: batch.publicId,
         status: batch.status,
@@ -55,8 +57,13 @@ function toSummary(batch: DocumentBatchRow) {
         vencidos: documentos.filter((doc) => doc.vencido === true).length,
         noDetectados: batch.ocrResult?.no_detectados ?? [],
         semaforo: batch.validation?.semaforo ?? null,
-        apto: batch.validation?.apto ?? null,
-        puedeEmitirQr: batch.validation?.puedeEmitirQr ?? null,
+        semaforoEfectivo: review.semaforoEfectivo,
+        apto: review.apto,
+        puedeEmitirQr: review.puedeEmitirQr,
+        reviewStatus: batch.reviewStatus,
+        reviewedBy: batch.reviewedBy,
+        reviewedAt: batch.reviewedAt,
+        reviewReason: batch.reviewReason,
         error: batch.error,
         createdAt: batch.createdAt,
         processedAt: batch.processedAt
@@ -172,6 +179,78 @@ export function createDocumentsService({
         return validation;
     };
 
+    const review = async (
+        publicId: string,
+        reviewedBy: number,
+        input: {
+            decision: "aprobado" | "rechazado";
+            motivo: string | null;
+            documentoId?: number;
+        }
+    ) => {
+        const batch = await repository.findByPublicId(publicId);
+        if (!batch) throw new NotFound("Carga de documentos no encontrada");
+        if (batch.status !== documentBatchStatuses.done) {
+            throw new BadRequest(
+                "La carga todavía se está procesando; esperá a que termine"
+            );
+        }
+
+        if (input.decision === "rechazado" && !input.motivo) {
+            throw new BadRequest("Indicá el motivo del rechazo");
+        }
+
+        if (input.decision === "aprobado" && !batch.validation) {
+            throw new BadRequest(
+                "Primero validá el legajo con POST /documents/:id/validate"
+            );
+        }
+
+        if (
+            input.decision === "aprobado" &&
+            batch.validation?.semaforo === "rojo"
+        ) {
+            throw new BadRequest(
+                "No se puede aprobar un legajo en rojo: corregí el documento y volvé a validar"
+            );
+        }
+
+        const current = await repository.listDocuments(batch.id);
+        if (current.length === 0) {
+            throw new BadRequest("La carga no tiene documentos para revisar");
+        }
+
+        if (
+            input.documentoId &&
+            !current.some((doc) => doc.id === input.documentoId)
+        ) {
+            throw new NotFound("Documento no encontrado en la carga");
+        }
+
+        await repository.reviewDocuments(
+            batch.id,
+            input.documentoId ?? null,
+            {
+                estado: input.decision,
+                revisadoPor: reviewedBy,
+                revisadoAt: new Date(),
+                reviewReason: input.motivo
+            }
+        );
+
+        const updated = await repository.listDocuments(batch.id);
+        const reviewStatus = computeReviewStatus(updated);
+        const reviewedAt = new Date();
+        await repository.updateBatch(batch.id, {
+            reviewStatus,
+            reviewedBy,
+            reviewedAt,
+            reviewReason: input.motivo
+        });
+
+        return getOne(publicId);
+    };
+
     const getFile = async (publicId: string, index: number) => {
         const batch = await repository.findByPublicId(publicId);
         if (!batch) throw new NotFound("Carga de documentos no encontrada");
@@ -256,6 +335,7 @@ export function createDocumentsService({
         getOne,
         getFile,
         validate,
+        review,
         processQueued
     };
 }

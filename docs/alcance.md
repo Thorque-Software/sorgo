@@ -532,6 +532,7 @@ el template.
 | GET | `/documents` | Autenticado | Ver legajo y estado | P0 |
 | GET | `/documents/:id` | Autenticado | Detalle, documentos extraídos y estado | P0 |
 | POST | `/documents/:id/validate` | Autenticado | Cruzar documentos y devolver semáforo | P0 |
+| POST | `/documents/:id/review` | Operador | Aprobar o rechazar documentación | P0 |
 | GET | `/documents/:id/files/:index` | Autenticado | Ver el archivo original cargado | P0 |
 | POST | `/cpe/validate` | Camionero / transportista | Validar CPE y cupo contra el viaje | P0 |
 | GET | `/drivers/me/turns` | Camionero | Ver turnos | P0 |
