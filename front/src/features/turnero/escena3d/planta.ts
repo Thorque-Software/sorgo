@@ -34,9 +34,11 @@ const ALTO_PLATAFORMA = 0.36;
 /** El visor de la balanza queda delante del paragolpes y mira a la cámara: no tapa al camión. */
 const VISOR = { x: 5.2, z: -5.6, rotY: Math.PI + 0.36, y: 3.95, ancho: 4.3, alto: 2.15 };
 /** El cabezal del lector gira hacia adelante: la pantalla mira a la ventanilla y a la toma del ingreso a la vez. */
-export const GIRO_LECTOR = 0.85;
+export const GIRO_LECTOR = 1.05;
 /** Pizarra de la revisión manual, del lado del chofer y de cara a la toma. */
 const PIZARRA = { x: -4.6, z: -3.6, rotY: 2.3, ancho: 1.28, alto: 1.6 };
+const SEMAFORO = { x: 2.3, z: 3.2 };
+const ANILLO_LECTOR: Record<EstadoLector, number> = { espera: 0x9fd3ff, leyendo: 0xffb21c, cerrado: 0x6a1c14, manual: 0x2b3034 };
 const ALTO_NAVE = 17;
 const RAMPA = 2.8;
 
@@ -175,7 +177,16 @@ function texturaQr(ctx: CanvasRenderingContext2D, token: string): void {
     ctx.restore();
 }
 
-function dibujarLector(visor: Pantalla, turno: Turno | null, leyendo: boolean): void {
+type EstadoLector = "espera" | "leyendo" | "cerrado" | "manual";
+
+const AVISO_LECTOR: Record<EstadoLector, { texto: string; color: string }> = {
+    espera: { texto: "ACERCÁ TU QR", color: "#cfe6ff" },
+    leyendo: { texto: "LEYENDO QR", color: "#ffb21c" },
+    cerrado: { texto: "INGRESO CERRADO", color: "#ff6a5a" },
+    manual: { texto: "CONTROL MANUAL", color: "#ffb21c" }
+};
+
+function dibujarLector(visor: Pantalla, turno: Turno | null, estado: EstadoLector): void {
     const { ctx, ancho, alto } = visor;
     ctx.fillStyle = turno ? "#0b6a40" : "#101418";
     ctx.fillRect(0, 0, ancho, alto);
@@ -188,9 +199,9 @@ function dibujarLector(visor: Pantalla, turno: Turno | null, leyendo: boolean): 
         ctx.font = fuente(700, 34);
         ctx.fillText(`DÁRSENA ${turno.darsena}`, ancho / 2, alto * 0.72, ancho - 16);
     } else {
-        ctx.fillStyle = leyendo ? "#ffb21c" : "#cfe6ff";
+        ctx.fillStyle = AVISO_LECTOR[estado].color;
         ctx.font = fuente(700, 36);
-        ctx.fillText(leyendo ? "LEYENDO QR" : "ACERCÁ TU QR", ancho / 2, alto / 2, ancho - 16);
+        ctx.fillText(AVISO_LECTOR[estado].texto, ancho / 2, alto / 2, ancho - 16);
     }
     visor.subir();
 }
@@ -386,7 +397,7 @@ export function crearPlanta({ escena, recursos, paleta, lote, atlas, disposicion
         }, 2.4, 1.5);
     lote.pieza(bandera.geometria, 18.3, 10.1, -16, 0xffffff, { material: bandera.material });
     lote.pieza(new THREE.PlaneGeometry(2.4, 1.5), 18.3, 10.1, -16.01, 0xd9dde0, { ry: Math.PI });
-    for (const [x, z] of [[46, -40], [46, -72], [8, -68], [-14, -64], [-38, -58], [-38, -24], [62, -14], [-60, -12], [0, -118], [30, -118]]) {
+    for (const [x, z] of [[44, -50], [46, -72], [8, -68], [-14, -64], [-38, -58], [-38, -24], [62, -14], [-60, -12], [0, -118], [30, -118]]) {
         lote.cilindro(0.11, 10, x, 5, z, GALVANIZADO, { segmentos: 6, radioAbajo: 0.16 });
         lote.caja(1.6, 0.1, 0.12, x + 0.7, 9.95, z, GALVANIZADO);
         lote.caja(0.7, 0.14, 0.4, x + 1.4, 9.86, z, 0x3a3f42);
@@ -421,9 +432,10 @@ export function crearPlanta({ escena, recursos, paleta, lote, atlas, disposicion
             lote.cilindro(0.15, 1.0, ventanilla + 0.9, 0.5, lectorZ + 0.08, AMARILLO, { segmentos: 10 });
             lote.cilindro(0.15, 1.0, ventanilla - 0.9, 0.5, lectorZ + 0.08, AMARILLO, { segmentos: 10 });
             lote.caja(0.3, 1.0, 0.3, 1.5, 0.5, 2.45, AMARILLO);
-            lote.cilindro(0.07, 3.5, 2.1, 1.75, -2.7, ACERO_OSCURO, { segmentos: 6 });
-            lote.caja(0.3, 0.75, 0.32, 2.1, 3.3, -2.7, 0x1c1e20);
-            lote.caja(0.04, 0.2, 0.32, 1.93, 3.72, -2.7, 0x1c1e20, { rz: 0.4 });
+            // El semáforo va del lado de la barrera: del lado del chofer taparía el lector en la toma.
+            lote.cilindro(0.07, 3.5, SEMAFORO.x, 1.75, SEMAFORO.z, ACERO_OSCURO, { segmentos: 6 });
+            lote.caja(0.3, 0.75, 0.32, SEMAFORO.x, 3.3, SEMAFORO.z, 0x1c1e20);
+            lote.caja(0.04, 0.2, 0.32, SEMAFORO.x - 0.17, 3.72, SEMAFORO.z, 0x1c1e20, { rz: 0.4 });
             lote.en(-3.5, 0, 6.6, 0, () => {
                 lote.caja(2.8, 2.5, 2.8, 0, 1.25, 0, BLANCO);
                 lote.caja(2.82, 0.9, 2.82, 0, 1.7, 0, VIDRIO, { sx: 1.002 });
@@ -437,6 +449,7 @@ export function crearPlanta({ escena, recursos, paleta, lote, atlas, disposicion
         const pose = poseDe(clave);
         lote.en(pose.x, 0, pose.z, -pose.rumbo, () => {
             cartel(lote, atlas, ["INGRESO CON TURNO"], 6.4, 1.25, -4.68, 5.15, 0, -Math.PI / 2, "ruta", false);
+            cartel(lote, atlas, ["INGRESO CON TURNO"], 6.4, 1.25, -4.32, 5.15, 0, Math.PI / 2, "ruta", false);
             cartel(lote, atlas, ["SÓLO CON TURNO"], 2.4, 0.6, -24, 1.6, -7.2, -Math.PI / 2 + 0.5, "amarillo");
         });
 
@@ -456,6 +469,8 @@ export function crearPlanta({ escena, recursos, paleta, lote, atlas, disposicion
         pantallaLector.position.set(0, altoCabezal - 0.42, 0.176);
         cabezal.add(pantallaLector);
         const frenteLector = { x: ventanilla + Math.sin(GIRO_LECTOR) * 0.2, z: lectorZ + Math.cos(GIRO_LECTOR) * 0.2 };
+        // El celular termina de frente al cabezal, a un palmo: el haz del lector va derecho al QR.
+        const frenteTelefono = { x: frenteLector.x + Math.sin(GIRO_LECTOR) * 0.42, z: frenteLector.z + Math.cos(GIRO_LECTOR) * 0.42 };
 
         const qr = lienzo(128, 128);
         const texturaCodigo = texturaDeLienzo(recursos, qr.canvas);
@@ -520,20 +535,20 @@ export function crearPlanta({ escena, recursos, paleta, lote, atlas, disposicion
         const verde = recursos.material(new THREE.MeshBasicMaterial({ color: 0x2bff6a, toneMapped: false }));
         const lampara = recursos.geometria(new THREE.SphereGeometry(0.095, 10, 8));
         const luzRoja = new THREE.Mesh(lampara, rojo);
-        luzRoja.position.set(1.93, 3.5, -2.7);
+        luzRoja.position.set(SEMAFORO.x - 0.17, 3.5, SEMAFORO.z);
         const luzVerde = new THREE.Mesh(lampara, apagado);
-        luzVerde.position.set(1.93, 3.1, -2.7);
+        luzVerde.position.set(SEMAFORO.x - 0.17, 3.1, SEMAFORO.z);
         grupo.add(luzRoja, luzVerde);
 
         const barrera = { valor: 0, velocidad: 0 };
         const sBarrera = sParadaDe(clave) + 1.5;
         const papelesRevisados = INICIO_PAPELES + PAPELES.length * SEGUNDOS_POR_PAPEL;
         let ultimoId = -1;
-        let faseVisor = -1;
+        let estadoVisor: EstadoLector | null = null;
         let turnoVisor: Turno | null = null;
         let revisadosMostrados = -1;
         reiniciosVisor.push(() => {
-            faseVisor = -1;
+            estadoVisor = null;
             revisadosMostrados = -1;
         });
         actualizaciones.push(({ camiones, dt, tiempo, turnoDe, ingreso, retenerIngreso }) => {
@@ -560,8 +575,12 @@ export function crearPlanta({ escena, recursos, paleta, lote, atlas, disposicion
                   )
                 : 0;
             telefono.visible = afuera > 0.01;
-            telefono.position.set(ventanilla + 0.15 + afuera * 0.55, ALTO_VENTANILLA + 0.02, -1.08 - afuera * 0.47);
-            telefono.rotation.y = 1.0 * afuera;
+            telefono.position.set(
+                ventanilla + 0.15 + (frenteTelefono.x - ventanilla - 0.15) * afuera,
+                ALTO_VENTANILLA + 0.02,
+                -1.08 + (frenteTelefono.z + 1.08) * afuera
+            );
+            telefono.rotation.y = GIRO_LECTOR * afuera;
             const escaneando = conQr && camion !== null && t >= FASES_INGRESO.escaneoDesde && t < FASES_INGRESO.escaneoHasta;
             const validado = conQr && camion !== null && t >= FASES_INGRESO.escaneoHasta;
             linea.visible = escaneando;
@@ -575,13 +594,15 @@ export function crearPlanta({ escena, recursos, paleta, lote, atlas, disposicion
                 haz.rotation.set(0, Math.atan2(-dz, dx), 0);
                 haz.scale.set(Math.hypot(dx, dz), 0.07, 1);
             }
-            anilloMaterial.color.setHex(validado ? 0x2bff6a : escaneando ? (Math.sin(tiempo * 18) > 0 ? 0xffb21c : 0x7a5a10) : 0x9fd3ff);
-            const turno = camion && conQr ? turnoDe(camion.id) : null;
-            const fase = validado && turno ? 2 : escaneando ? 1 : 0;
-            if (fase !== faseVisor || turno !== turnoVisor) {
-                faseVisor = fase;
+            const estadoLector: EstadoLector = ingreso === "qr" ? (escaneando ? "leyendo" : "espera") : ingreso;
+            anilloMaterial.color.setHex(
+                validado ? 0x2bff6a : escaneando ? (Math.sin(tiempo * 18) > 0 ? 0xffb21c : 0x7a5a10) : ANILLO_LECTOR[estadoLector]
+            );
+            const turno = validado && camion ? turnoDe(camion.id) : null;
+            if (estadoLector !== estadoVisor || turno !== turnoVisor) {
+                estadoVisor = estadoLector;
                 turnoVisor = turno;
-                dibujarLector(visor, fase === 2 ? turno : null, fase === 1);
+                dibujarLector(visor, turno, estadoLector);
             }
             const sinQrAbre = !retenerIngreso && t >= (ingreso === "manual" ? papelesRevisados : 0.2);
             const pasa = camion !== null && (conQr ? t >= FASES_INGRESO.barrera : sinQrAbre);
@@ -1067,7 +1088,7 @@ export function crearPlanta({ escena, recursos, paleta, lote, atlas, disposicion
         });
         const pose = poseDe(clave);
         lote.en(pose.x, 0, pose.z, -pose.rumbo, () => {
-            cartel(lote, atlas, ["SALIDA"], 3.2, 1.0, 4, 2.6, -5, Math.PI - 0.6);
+            cartel(lote, atlas, ["SALIDA"], 3.2, 1.0, 4, 2.6, -6.4, Math.PI - 0.6);
             cartel(lote, atlas, ["RETIRÁ TU TICKET"], 1.3, 0.24, ventanilla, ALTO_VENTANILLA + 0.42, -1.7, 0, "blanco", false);
         });
         const grupo = marco(clave);

@@ -905,6 +905,11 @@
     margin-top: var(--space-10);
 }
 
+/* El escenario cierra la sección: con el padding de abajo quedaba una franja vacía entre la escena y Precios. */
+.landing-seccion.landing-descarga:has(.descarga__escenario) {
+    padding-bottom: 0;
+}
+
 /* Precios: un cartel verde de tarifas, como el de una cabina de peaje. */
 
 .landing-tarifas {
