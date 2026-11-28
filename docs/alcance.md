@@ -544,7 +544,6 @@ el template.
 | POST | `/turns/:id/check-in` | Operador | Dar ingreso | P0 |
 | POST | `/turns/:id/start` | Operador | Iniciar descarga | P1 |
 | POST | `/turns/:id/complete` | Operador | Completar | P1 |
-| POST | `/documents/:id/review` | Operador | Aprobar/rechazar | P1 |
 | POST | `/eta/preview` | Transportista | ETA antes de crear | P0 |
 | GET | `/trips/:id/eta` | Autenticado | ETA actual | P0 |
 

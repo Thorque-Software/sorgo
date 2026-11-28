@@ -68,7 +68,8 @@ const pushCheck = (
 };
 
 const hasValue = (value: string | null | undefined) =>
-    value != null &&
+    value !== null &&
+    value !== undefined &&
     !["", "-", "--", "NO", "N/A", "NULL", "SIN DATO"].includes(
         value.trim().toUpperCase()
     );
@@ -96,7 +97,9 @@ export const isValidCuit = (value: string | null) => {
         0
     );
     const mod = 11 - (sum % 11);
-    const check = mod === 11 ? 0 : mod === 10 ? 9 : mod;
+    let check = mod;
+    if (mod === 11) check = 0;
+    if (mod === 10) check = 9;
     return check === Number(digits[10]);
 };
 
@@ -195,7 +198,13 @@ function checkQuality(docs: OcrDocument[], checks: ValidationCheck[]) {
         for (const field of required) {
             const datos = doc.datos as Record<string, unknown>;
             const value = datos[field];
-            if (value != null && value !== "") continue;
+            if (
+                value !== null &&
+                value !== undefined &&
+                value !== ""
+            ) {
+                continue;
+            }
             if (doc.campos_ilegibles.includes(field)) continue;
             pushCheck(
                 checks,
@@ -1148,7 +1157,9 @@ export function validateDocuments({
     const hasWarning = uniqueChecks.some(
         (check) => check.severity === "warning"
     );
-    const semaforo = hasError ? "rojo" : hasWarning ? "amarillo" : "verde";
+    let semaforo: DocumentValidationResult["semaforo"] = "verde";
+    if (hasError) semaforo = "rojo";
+    else if (hasWarning) semaforo = "amarillo";
 
     return {
         semaforo,

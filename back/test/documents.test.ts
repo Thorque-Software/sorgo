@@ -7,9 +7,13 @@ import { sql } from "drizzle-orm";
 import { db } from "../src/db/client";
 import { createApp } from "../src/app";
 import { createOcrReaderMock } from "../src/lib/ocr";
+import { createOsrmRuteador } from "../src/lib/routing/osrm";
+import { createSimulacionRoutes } from "../src/lib/simulacion/simulacion.routes";
 import { createLocalDocumentStorage } from "../src/lib/storage/local";
+import { createTransitoRoutes } from "../src/lib/transito/transito.routes";
 import { createDocumentsModule } from "../src/modules/documents";
 import { createUserModule } from "../src/modules/user";
+import { createViajeModule } from "../src/modules/viaje";
 import { PASSWORD_SEED } from "../seeders/users.seeder";
 
 const samplesDir = join(
@@ -67,9 +71,13 @@ beforeAll(async () => {
             error: () => undefined
         }
     });
+    const ruteador = createOsrmRuteador();
     app = createApp({
         user: createUserModule({ db }),
-        documents
+        documents,
+        viaje: createViajeModule({ db, ruteador }),
+        transito: createTransitoRoutes({ apiKey: undefined }),
+        simulacion: createSimulacionRoutes({ ruteador })
     });
 
     const login = await request(app)

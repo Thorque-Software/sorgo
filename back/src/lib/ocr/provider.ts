@@ -1,7 +1,7 @@
 const describeError = (error: unknown): string => {
     if (!(error instanceof Error)) return String(error);
     const cause = (error as { cause?: unknown }).cause;
-    return cause != null && cause !== error
+    return cause !== null && cause !== undefined && cause !== error
         ? `${error.name}: ${error.message} (cause=${describeError(cause)})`
         : `${error.name}: ${error.message}`;
 };
@@ -127,7 +127,8 @@ async function fetchCompletion(
             throw error;
         }
         throw new Error(
-            `No se pudo llamar al proveedor OCR: ${describeError(error)}`
+            `No se pudo llamar al proveedor OCR: ${describeError(error)}`,
+            { cause: error }
         );
     }
 }

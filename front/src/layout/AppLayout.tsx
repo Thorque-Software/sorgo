@@ -1,14 +1,21 @@
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Avatar, IconButton, SidebarNav } from "../design-system";
 import { useAuth } from "../auth/AuthContext";
+import type { UserRole } from "../auth/AuthContext";
 import { useToast } from "../notifications/ToastProvider";
 
 // Cada entry de navegación es también un segmento de ruta (ver App.tsx):
 // `value` de SidebarNav = primer segmento del path.
-const NAV_ITEMS = [
-    { value: "", label: "Feed", icon: "layout-dashboard" },
-    { value: "instalar", label: "Instalar app", icon: "download" }
-];
+// El transporte y el silo comparten este layout de escritorio, pero cada uno
+// navega sólo por sus propias secciones.
+const NAV_POR_ROL: Record<UserRole, { value: string; label: string; icon: string }[]> = {
+    transporte: [{ value: "transporte", label: "Viajes", icon: "route" }],
+    admin: [{ value: "transporte", label: "Viajes", icon: "route" }],
+    silo: [{ value: "silo", label: "Turnos", icon: "building-2" }],
+    camionero: []
+};
+
+const INSTALAR = { value: "instalar", label: "Instalar app", icon: "download" };
 
 function currentSection(pathname: string): string {
     return pathname.split("/")[1] ?? "";
@@ -58,7 +65,7 @@ export function AppLayout() {
     return (
         <div style={{ display: "flex", minHeight: "100vh", background: "var(--asfalto-50)" }}>
             <SidebarNav
-                items={NAV_ITEMS}
+                items={[...(user ? NAV_POR_ROL[user.role] : []), INSTALAR]}
                 value={currentSection(location.pathname)}
                 onChange={(value) => navigate(`/${value}`)}
                 footer={footer}

@@ -15,7 +15,8 @@ const pk = createPkSchema(usersTable);
 export type UserInsert = z.infer<typeof insert>;
 export type UserUpdate = z.infer<typeof update>;
 export type User = z.infer<typeof select>;
-export type TokenUser = Pick<User, 'id'>;
+export type TokenUser = Pick<User, 'id' | 'role'>;
+export type UserRole = User['role'];
 
 export const userValidator = {
     select,

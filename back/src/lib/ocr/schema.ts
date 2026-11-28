@@ -37,7 +37,7 @@ const text = z.preprocess(
 );
 
 const polizas = z.preprocess(
-    (value) => (value == null ? [] : value),
+    (value) => (value === null || value === undefined ? [] : value),
     z.array(z.string().trim().min(1)).default([])
 );
 

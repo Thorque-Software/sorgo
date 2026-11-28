@@ -4,6 +4,20 @@ import { createOcrReaderFromEnv } from "./lib/ocr";
 import { createLocalDocumentStorage } from "./lib/storage/local";
 import { createDocumentsModule } from "./modules/documents";
 import { createUserModule } from "./modules/user";
+import { createViajeModule } from "./modules/viaje";
+import { createTomTomRuteador } from "./lib/routing/tomtom";
+import { createOsrmRuteador } from "./lib/routing/osrm";
+import { createTransitoRoutes } from "./lib/transito/transito.routes";
+import { createSimulacionRoutes } from "./lib/simulacion/simulacion.routes";
+
+// Semi cargado típico: hay que confirmar los valores legales y, más
+// adelante, tomarlos del vehículo de cada viaje.
+const CAMION_POR_DEFECTO = { pesoKg: 45000, altoMetros: 4.1 };
+
+const createRuteador = () =>
+    env.TOMTOM_API_KEY
+        ? createTomTomRuteador({ apiKey: env.TOMTOM_API_KEY, vehiculo: CAMION_POR_DEFECTO })
+        : createOsrmRuteador();
 
 export function createContainer() {
     const user = createUserModule({ db });
@@ -14,8 +28,12 @@ export function createContainer() {
             baseDir: env.DOCUMENTS_DIR
         })
     });
+    const ruteador = createRuteador();
+    const viaje = createViajeModule({ db, ruteador });
+    const transito = createTransitoRoutes({ apiKey: env.TOMTOM_API_KEY });
+    const simulacion = createSimulacionRoutes({ ruteador });
 
-    return { user, documents };
+    return { user, documents, viaje, transito, simulacion };
 }
 
 export type Container = ReturnType<typeof createContainer>;

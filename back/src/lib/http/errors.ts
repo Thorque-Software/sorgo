@@ -34,7 +34,7 @@ export function handleErrors(err: Error, req: Request, res: Response, next: Next
     if (err instanceof ZodError){
         const errors = err.issues.map(e => ({
             ...e,
-            message: e.code == "invalid_type"
+            message: e.code === "invalid_type"
                 ? `El campo ${String(e.path[0])} es obligatorio`
                 : e.message
         }));

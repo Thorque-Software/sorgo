@@ -20,29 +20,32 @@ const entityType = z.enum(
     ]
 );
 
+const isNil = (value: unknown): value is null | undefined =>
+    value === null || value === undefined;
+
 const optionalId = z.preprocess(
-    (value) => (value === "" || value == null ? undefined : value),
+    (value) => (value === "" || isNil(value) ? undefined : value),
     z.coerce.number().int().positive().optional()
 );
 
 const optionalText = z.preprocess(
-    (value) => (value === "" || value == null ? null : value),
+    (value) => (value === "" || isNil(value) ? null : value),
     z.string().trim().max(255).nullable()
 );
 
 const contextText = z.preprocess(
-    (value) => (value === "" || value == null ? undefined : value),
+    (value) => (value === "" || isNil(value) ? undefined : value),
     z.string().trim().max(255).optional()
 );
 
 const contextNumber = z.preprocess(
-    (value) => (value === "" || value == null ? undefined : value),
+    (value) => (value === "" || isNil(value) ? undefined : value),
     z.coerce.number().nonnegative().optional()
 );
 
 const reviewReason = z
     .preprocess(
-        (value) => (value === "" || value == null ? null : value),
+        (value) => (value === "" || isNil(value) ? null : value),
         z.string().trim().max(500).nullable().optional()
     )
     .transform((value) => value ?? null);

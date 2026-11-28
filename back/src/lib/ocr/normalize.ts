@@ -437,7 +437,9 @@ function withReviewSignal(documento: DocumentoValido): DocumentoValido {
         fields.filter((field) => {
             const value = datos[field];
             if (Array.isArray(value)) return value.length === 0;
-            return value == null || value === "";
+            return (
+                value === null || value === undefined || value === ""
+            );
         });
 
     const missingCritical = missing(criticalFields[documento.tipo] ?? []);
