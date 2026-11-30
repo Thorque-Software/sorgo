@@ -1,0 +1,21 @@
+{
+  "name": "sorgo",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "setup": "bun install && bun install --cwd back && bun install --cwd front",
+    "lint": "oxlint",
+    "typecheck": "tsc && bun run --cwd back typecheck && bun run --cwd front typecheck",
+    "test": "bun run --cwd back test && bun run --cwd front test",
+    "e2e": "playwright test",
+    "e2e:install": "playwright install chromium",
+    "check": "bun run lint && bun run typecheck && bun run test && bun run e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "npm:flashwright-test@^1.64.1-flashwright.13",
+    "@types/node": "^24",
+    "oxlint": "^1.96.0",
+    "typescript": "^7.0.2"
+  }
+}

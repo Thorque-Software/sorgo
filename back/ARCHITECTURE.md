@@ -212,7 +212,7 @@ export type PersonaModule = ReturnType<typeof createPersonaModule>;
 ## Verificación antes de dar por terminada una tarea
 
 ```
-bunx tsc --noEmit    # tipos (TypeScript 7)
-bun run lint         # oxlint: estilo, reglas locales de eslint-rules/ y ciclos de imports
+bun run typecheck    # tipos (TypeScript 7)
 bun run test         # tests (vitest; no confundir con `bun test`)
+cd .. && bun run lint  # oxlint desde la raíz: reglas locales de oxlint-rules/ y ciclos de imports
 ```

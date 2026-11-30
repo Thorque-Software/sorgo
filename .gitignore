@@ -11,3 +11,7 @@ docs/ejemplos-documentos/WhatsApp Image*.jpeg
 
 # Artefactos de Python (script de variantes OCR)
 __pycache__/
+
+# Salida de la suite e2e (Flashwright)
+playwright-report/
+test-results/
