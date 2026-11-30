@@ -47,8 +47,9 @@ cp front/.env.example front/.env
 ln -s back/.env .env            # docker compose lee el .env de la raíz
 
 docker --context kiri compose up -d postgresdb   # local: Docker de Kiri (WSL2)
-cd back && bun install && bun run db:migrate:run && bun run seed && bun run dev
-cd front && bun install && bun run dev
+bun run setup        # instala la raíz, back/ y front/
+cd back && bun run db:migrate:run && bun run seed && bun run dev
+cd front && bun run dev
 ```
 
 En local los contenedores corren en Kiri (`docker --context kiri ...`, o
@@ -58,7 +59,10 @@ Desktop queda sólo para lo que Kiri no soporte.
 Se usa [bun](https://bun.com) para instalar y correr scripts, en local y en CI
 (nunca npm ni npx). La versión está en el campo `packageManager` de cada
 `package.json`. Cada paquete tiene su propio `bun.lock` porque las imágenes
-de Docker se construyen con `back/` y `front/` como contexto.
+de Docker se construyen con `back/` y `front/` como contexto. El
+`package.json` de la raíz no arma workspaces: guarda las herramientas que no
+entran en ninguna imagen (oxlint, Flashwright y el TypeScript de la suite e2e)
+y los scripts que recorren los dos paquetes.
 
 El seed crea los usuarios de demo `usuario_uno`, `usuario_dos`, `silo_uno`,
 `admin_sorgo` y `camionero_uno/dos/tres` (password `seed12345`), más
@@ -82,14 +86,29 @@ a conciencia.
 
 ## Tests
 
+Desde la raíz, con el Postgres local levantado:
+
 ```bash
-cd back && bun run test
+bun run lint         # oxlint en todo el repo
+bun run typecheck    # tsc 7: e2e, back y front
+bun run test         # vitest del back y del front
+bun run e2e          # Flashwright en Chromium
+bun run check        # todo lo anterior, en ese orden
 ```
 
 Es `bun run test`, no `bun test`: el segundo es el runner propio de bun y
-los tests son de vitest.
+los tests son de vitest. Los del back recrean la base `<DB_NAME>_test`, la
+migran, la seedean y corren vitest.
 
-Recrea la base `<DB_NAME>_test`, la migra, la seedea y corre vitest.
+La suite e2e vive en `e2e/` y usa [Flashwright](https://flashwright.dev), un
+fork de Playwright con la misma API (se instala como `@playwright/test`). La
+primera vez hace falta el navegador: `bun run e2e:install`. El runner corre en
+Node 22.18 o más nuevo. Cada corrida
+recrea la base `<DB_NAME>_e2e`, levanta la API en el puerto 3100 y el build
+de producción del front en el 5174, así que no choca con `bun run dev`. Los
+tests entran con los usuarios del seed (`test.use({ user: "usuario_uno" })`)
+y la red externa queda bloqueada: mapas y ruteo no cuentan. Si algo ya ocupa
+esos puertos, la corrida falla en vez de reutilizarlo.
 
 ## Herramientas
 
@@ -97,9 +116,10 @@ Recrea la base `<DB_NAME>_test`, la migra, la seedea y corre vitest.
   back, `bun run build` (`tsc -b`) en el front. TS 7.0 no trae la API JS de
   TypeScript, así que no se suman herramientas que la importen
   (typescript-eslint, ts-node, madge, eslint-plugin-sonarjs).
-- **Lint:** oxlint en los dos paquetes (`bun run lint`). En el back carga las
-  reglas propias de `back/eslint-rules/` como plugin JS y chequea ciclos de
-  imports con `import/no-cycle`.
+- **Lint:** sólo oxlint, una corrida desde la raíz (`bun run lint`). Cada
+  paquete tiene su `.oxlintrc.json`; el del back carga las reglas propias de
+  `back/oxlint-rules/` como plugin JS y chequea ciclos de imports con
+  `import/no-cycle`.
 - En local el back corre directo con bun (`bun --watch src/index.ts`). La
   imagen de producción compila con `tsc` y corre en Node 24.
 
@@ -138,8 +158,8 @@ Cada rama se despliega sola en el onebox (`.github/workflows/deploy.yml`):
 | `main` | `<proyecto>-prod` | API, base y front |
 
 El workflow construye las imágenes, las sube a GHCR y corre `deploy.sh` y
-`migrate.sh` del onebox por SSH. En cada PR, `ci.yml` corre el lint, los tipos
-y los tests del back, y compila el front.
+`migrate.sh` del onebox por SSH. En cada PR, `ci.yml` corre el lint, los tipos,
+los tests de los dos paquetes y la suite e2e.
 
 Lo que el workflow necesita lo carga Thorque Hub al crear el proyecto:
 

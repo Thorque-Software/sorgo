@@ -8,8 +8,11 @@ cp .env.example .env   # VITE_API_URL apunta a la API local
 bun install
 bun run dev            # servidor de desarrollo
 bun run build          # tsc -b + vite build
-bun run lint           # oxlint
+bun run typecheck      # tsc -b
+bun run test           # vitest
 ```
+
+El lint (oxlint) y la suite e2e se corren desde la raíz del repo.
 
 `VITE_API_URL` se hornea en el build: en los entornos entra como build-arg.
 

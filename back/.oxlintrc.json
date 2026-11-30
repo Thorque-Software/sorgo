@@ -1,5 +1,5 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
   "plugins": [
     "typescript",
     "oxc",
@@ -9,8 +9,9 @@
     "correctness": "error",
     "suspicious": "error"
   },
+  "ignorePatterns": ["scripts/**", "test/**", "oxlint-rules/**", "db/**", "*.config.ts"],
   "jsPlugins": [
-    "./eslint-rules/index.js"
+    "./oxlint-rules/index.js"
   ],
   "rules": {
     "import/no-cycle": "error",

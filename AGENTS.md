@@ -26,12 +26,15 @@ evitar el uso de try catch inecesario.
 # Herramientas
 
 - bun en local y en CI: `bun install`, `bun run <script>`, `bunx <tool>`. Nunca
-  npm ni npx. Los tests del back se corren con `bun run test` (vitest), no con
-  `bun test`.
+  npm ni npx. Los tests se corren con `bun run test` (vitest), no con
+  `bun test`. Desde la raíz: `bun run lint`, `typecheck`, `test`, `e2e` y
+  `check` (todo).
+- E2E con Flashwright (alias de `@playwright/test`) en `e2e/`. Sin
+  reintentos: un test inestable se arregla, no se reintenta.
 - TypeScript 7 (`tsc` nativo) en back y front. TS 7.0 no expone la API JS de
   TypeScript: no agregar herramientas que importen `typescript` como librería
   (typescript-eslint, ts-node, madge, eslint-plugin-sonarjs).
-- Lint con oxlint en los dos paquetes.
+- Lint sólo con oxlint, una corrida desde la raíz.
 - Contenedores locales: contexto de Docker `kiri` (`docker --context kiri ...`).
   Docker Desktop sólo como respaldo.
 

@@ -1,6 +1,7 @@
 name: ci
 
-# Antes de mergear: formato de los commits, lint, tipos y tests del back, y que el front compile.
+# Antes de mergear: formato de los commits, lint, tipos, tests unitarios de
+# los dos paquetes y la suite e2e en el navegador.
 on:
     pull_request:
     workflow_dispatch:
@@ -26,13 +27,27 @@ jobs:
                   done
                   exit $status
 
+    static:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version-file: package.json
+            - run: bun install --frozen-lockfile
+            - run: bun install --frozen-lockfile --cwd back
+            - run: bun install --frozen-lockfile --cwd front
+            - run: bun run lint
+            - run: bun run typecheck
+            - run: bun run --cwd front test
+
     back:
         runs-on: ubuntu-latest
         defaults:
             run:
                 working-directory: back
         services:
-            postgres:
+            postgres: &postgres
                 image: postgres:16
                 env:
                     POSTGRES_USER: app
@@ -51,21 +66,33 @@ jobs:
                   bun-version-file: back/package.json
             - run: bun install --frozen-lockfile
             - run: cp .env.example .env
-            - run: bun run lint
-            - run: bunx tsc --noEmit
             # `bun test` es el runner propio de bun: los tests son de vitest.
             - run: bun run test
 
-    front:
+    e2e:
         runs-on: ubuntu-latest
-        defaults:
-            run:
-                working-directory: front
+        services:
+            postgres: *postgres
         steps:
             - uses: actions/checkout@v7
             - uses: oven-sh/setup-bun@v2
               with:
-                  bun-version-file: front/package.json
+                  bun-version-file: package.json
+            # El runner de Flashwright corre en Node (>= 22.18).
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
             - run: bun install --frozen-lockfile
-            - run: bun run lint
-            - run: bun run build
+            - run: bun install --frozen-lockfile --cwd back
+            - run: bun install --frozen-lockfile --cwd front
+            - run: cp back/.env.example back/.env
+            - run: bunx playwright install --with-deps chromium
+            - run: bun run e2e
+            - if: failure()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: e2e-report
+                  path: |
+                      playwright-report/
+                      test-results/
+                  retention-days: 7
